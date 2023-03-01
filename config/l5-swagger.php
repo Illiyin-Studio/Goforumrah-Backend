@@ -61,10 +61,10 @@ return [
              * Middleware allows to prevent unexpected access to API documentation
             */
             'middleware' => [
-                'api' => [],
-                'asset' => [],
-                'docs' => [],
-                'oauth2_callback' => [],
+                'api' => ['web','documentation.session'],
+                'asset' => ['web','documentation.session'],
+                'docs' => ['web','documentation.session'],
+                'oauth2_callback' => ['web','documentation.session'],
             ],
 
             /*

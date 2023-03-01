@@ -34,10 +34,10 @@
 			<div class="wrap-login100">
 				<div class="login100-form-title" style="background-image: url(/assets/images/bg-01.jpg);">
 					<span class="login100-form-title-1">
-						Sign In - SaaS Studio API
+						Sign In - Umara API
 					</span>
 				</div>
-				@if($message = Session::get('gagal'))
+				@if($message = Session::get('error'))
                     <div class="alert alert-danger alert-block">
                         <button class="close" type="button" data-dismiss="alert">x</button>
                         <strong>{{ $message }}</strong>
