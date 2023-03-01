@@ -1,7 +1,5 @@
 stages:
-  - pack
-  - deploy
-  - cleanup
+  - packndeploy
 
 image: faisaladiprayugo/ubuntu:v5
 
@@ -10,36 +8,23 @@ cache:
     - vendor/
     - umarah_api.zip
 
-pack_laravel:
+packndeploy_laravel:
   tags:
     - cicd
     - devops
     - illiyin
     - umarah
-  stage: pack
+  stage: packndeploy
   before_script:
     - source .${CI_COMMIT_REF_NAME}.env
     - apt update -y
     - dpkg-query -W --showformat='${Status}\n' zip | grep "install ok installed" || install zip -y
     - dpkg-query -W --showformat='${Status}\n' unzip | grep "install ok installed" || install unzip -y
-  script:
-    - echo "Creating ZIP file for $ZIP_FILE"
-    - zip -r $ZIP_FILE app bootstrap config database public resources routes storage tests vendor README.md artisan composer.json composer.lock package.json phpunit.xml server.php webpack.mix.js
-  only:
-    - staging
-
-deploy_laravel:
-  tags:
-    - cicd
-    - devops
-    - illiyin
-    - umarah
-  stage: deploy
-  before_script:
-    - source .${CI_COMMIT_REF_NAME}.env
     - eval $(ssh-agent -s)
     - ssh-add <(echo "$UMARAH_API_INSTANCE_KEY")
   script:
+    - echo "Creating ZIP file for $ZIP_FILE"
+    - zip -r $ZIP_FILE *
     - ls -lah
     - sftp -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
     - ssh -o StrictHostKeyChecking=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$UMARAH_API_DEPLOY_TEMP"
@@ -47,25 +32,8 @@ deploy_laravel:
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && $(which php8.1) artisan config:clear'
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'chown -R '"$UMARAH_API_INSTANCE_OWNED"' '"$UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'chmod -R 755 '"$UMARAH_API_DEPLOY_DIR"
-  only:
-    - staging
-  allow_failure: true
-
-cleanup_package:
-  tags:
-    - cicd
-    - devops
-    - illiyin
-    - umarah
-  stage: cleanup
-  before_script:
-    - source .${CI_COMMIT_REF_NAME}.env
-    - eval $(ssh-agent -s)
-    - ssh-add <(echo "$UMARAH_API_INSTANCE_KEY")
-  script:
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'rm -rf '"$UMARAH_API_DEPLOY_TEMP"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'rm -f '"$ZIP_FILE"
     - rm -f $ZIP_FILE
   only:
     - staging
-  when: always
