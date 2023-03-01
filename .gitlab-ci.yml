@@ -27,7 +27,7 @@ packndeploy_laravel:
     - zip -r $ZIP_FILE *
     - ls -lah
     - sftp -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
-    - ssh -o StrictHostKeyChecking=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$UMARAH_API_DEPLOY_TEMP"
+    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$UMARAH_API_DEPLOY_TEMP"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'rsync -av '"$UMARAH_API_DEPLOY_TEMP $UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && $(which php8.1) artisan config:clear'
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'chown -R '"$UMARAH_API_INSTANCE_OWNED"' '"$UMARAH_API_DEPLOY_DIR"
