@@ -24,10 +24,38 @@
       margin:0;
       background: #fafafa;
     }
+
+    .btn-logout{
+      position: absolute;
+      padding:10px 24px;
+      background:#d63031;
+      background-color:#d63031;
+      color:white;
+      right:0;
+      top:60px;
+      z-index:10;
+      text-decoration:none;
+    }
+    .animate-fading{
+      animation:fading 2s ease-in-out;
+    }
+    @keyframes fading{
+      0%{
+        opacity:0
+      }
+      50%{
+        opacity:1
+      }
+      100%{
+        opacity:1
+      }
+    }
     </style>
 </head>
 
 <body>
+    
+<a href="/logout" class="btn-logout animate-fading">Logout</a>
 <div id="swagger-ui"></div>
 
 <script src="{{ l5_swagger_asset($documentation, 'swagger-ui-bundle.js') }}"></script>
@@ -45,6 +73,7 @@
 
             requestInterceptor: function(request) {
                 request.headers['X-CSRF-TOKEN'] = '{{ csrf_token() }}';
+                request.headers['Authorization'] = '{{ \Session::get("token") }}';
                 return request;
             },
 

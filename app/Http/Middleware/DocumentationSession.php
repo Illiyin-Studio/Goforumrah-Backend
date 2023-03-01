@@ -18,7 +18,7 @@ class DocumentationSession
     public function handle(Request $request, Closure $next)
     {
         if (!Session::has('login')) {
-            return redirect('/')->with('alert','To access API must be logged in first.');
+            return redirect('/')->with('error', 'To access API must be logged in first.');
         }
 
         return $next($request);
