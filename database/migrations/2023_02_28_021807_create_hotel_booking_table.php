@@ -29,7 +29,7 @@ return new class extends Migration
             $table->string('guest_title');
             $table->string('guest_fullname');
             $table->double('price_amount')->nullable();
-            $table->smallInteger('status')->default(1);
+            $table->smallInteger('status')->default(0);
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

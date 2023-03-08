@@ -13,15 +13,15 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('business', function (Blueprint $table) {
-            $table->increments('id_business');
+        Schema::create('hotel_business', function (Blueprint $table) {
+            $table->increments('id_hotel_business');
             $table->string('firstname');
             $table->string('lastname');
             $table->string('email');
             $table->string('username');
             $table->string('phone');
             $table->string('password');
-            $table->string('status')->default(1);
+            $table->string('status')->default(0);
             $table->string('email_code')->nullable();
             $table->string('phone_code')->nullable();
             $table->string('forgot_password')->nullable();
@@ -38,6 +38,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('business');
+        Schema::dropIfExists('hotel_business');
     }
 };

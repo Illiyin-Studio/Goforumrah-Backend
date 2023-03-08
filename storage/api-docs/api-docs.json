@@ -15,26 +15,40 @@
         }
     ],
     "paths": {
-        "/greet": {
+        "/admin/store": {
             "post": {
                 "tags": [
-                    "Greet"
+                    "Administrator"
                 ],
-                "summary": "Store new project",
-                "description": "Returns project data",
-                "operationId": "greet",
+                "summary": "Store new or update admin",
+                "description": "Returns admin data",
+                "operationId": "storeAdmin",
                 "requestBody": {
-                    "description": "Provide auth credentials",
+                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\n                    <br> - Fill in the id_admin object for update data Administrator\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "id_admin": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
                                     "email": {
-                                        "format": "int64"
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "solikin"
                                     },
                                     "password": {
-                                        "type": "string"
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
                                     }
                                 },
                                 "type": "object"
@@ -43,17 +57,669 @@
                     }
                 },
                 "responses": {
-                    "201": {
-                        "description": "Successful operation"
+                    "200": {
+                        "description": "Successful Operation"
                     },
                     "400": {
                         "description": "Bad Request"
                     },
                     "401": {
-                        "description": "Unauthenticated"
+                        "description": "Unauthorized"
                     },
-                    "403": {
-                        "description": "Forbidden"
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin/login": {
+            "post": {
+                "tags": [
+                    "Administrator"
+                ],
+                "summary": "Store new or update admin",
+                "description": "Returns admin data",
+                "operationId": "loginAdmin",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email or username",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin/send-email": {
+            "post": {
+                "tags": [
+                    "Administrator"
+                ],
+                "summary": "Send Email admin",
+                "description": "Returns admin data",
+                "operationId": "sendEmailAdmin",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email or username",
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/store": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Store new or update customer",
+                "description": "Returns customer data",
+                "operationId": "storeCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>\n                    <br> - Fill in the id_customer object for update data Customer\n                    <br> - Empty object if you don't want to change data\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "type_login": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "social_ids": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/email-verification/resend": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Resend email verification customer",
+                "description": "Returns customer data",
+                "operationId": "emailVerificationResendCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend email code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/email-verification/verify": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Verify email verification customer",
+                "description": "Returns customer data",
+                "operationId": "emailVerificationVerifyCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/forgot-password/request": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Request email sent for forgot password customer",
+                "description": "Returns customer data",
+                "operationId": "forgotPasswordRequestCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend forgot password code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/forgot-password/submit": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Submit forgot password with code customer",
+                "description": "Returns customer data",
+                "operationId": "forgotPasswordSubmitCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/phone-verification/resend": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Resend phone verification customer",
+                "description": "Returns customer data",
+                "operationId": "phoneVerificationResendCustomer",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/phone-verification/verify": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Verify phone number customer",
+                "description": "Returns customer data",
+                "operationId": "phoneVerificationVerifyCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Phone</b> and <b>Code</b> is required.<br>- Uppercase and lowercase do not matter because they are not case sensitive",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "PS0YPO"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-business/store": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Store new or update hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "storeHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_business object for create new data Hotel Business <b>or</b>\n                    <br> - Fill in the id_hotel_business object for update data Hotel Business\n                    <br> - Empty object if you don't want to change data\n                    <br> - status (0 = need verification, 1 = verified)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-business/email-verification/resend": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Resend email verification hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "emailVerificationResendHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email or username to resend email code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-business/email-verification/verify": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Verify email verification hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "emailVerificationVerifyHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-business/forgot-password/request": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Request email sent for forgot password hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "forgotPasswordRequestHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email or username to resend forgot password code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-business/forgot-password/submit": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Submit forgot password with code hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "forgotPasswordSubmitHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
                     }
                 }
             }

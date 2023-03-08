@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('phone')->nullable();
-            $table->string('status')->default(1);
+            $table->string('status')->default(0);
             $table->string('email_code')->nullable();
             $table->string('phone_code')->nullable();
             $table->string('forgot_password')->nullable();

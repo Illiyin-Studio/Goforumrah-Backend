@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('hotel', function (Blueprint $table) {
             $table->increments('id_hotel');
-            $table->unsignedInteger('id_business');
-            $table->foreign('id_business')->references('id_business')->on('business');
+            $table->unsignedInteger('id_hotel_business');
+            $table->foreign('id_hotel_business')->references('id_hotel_business')->on('hotel_business');
             $table->unsignedInteger('id_hotel_category');
             $table->foreign('id_hotel_category')->references('id_hotel_category')->on('hotel_category');
             $table->smallInteger('type_hotel')->default(1);
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('city');
             $table->string('postcode');
             $table->smallInteger('draft')->default(0);
-            $table->smallInteger('status')->default(1);
+            $table->smallInteger('status')->default(0);
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();
