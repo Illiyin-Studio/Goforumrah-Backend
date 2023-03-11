@@ -19,6 +19,8 @@ return new class extends Migration
             $table->foreign('id_customer')->references('id_customer')->on('customer');
             $table->unsignedInteger('id_hotel');
             $table->foreign('id_hotel')->references('id_hotel')->on('hotel');
+            $table->unsignedInteger('id_hotel_layout');
+            $table->foreign('id_hotel_layout')->references('id_hotel_layout')->on('hotel_layout');
             $table->dateTime('checkin');
             $table->dateTime('checkout');
             $table->string('title');

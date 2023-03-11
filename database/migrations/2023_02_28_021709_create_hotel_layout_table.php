@@ -17,11 +17,10 @@ return new class extends Migration
             $table->increments('id_hotel_layout');
             $table->unsignedInteger('id_hotel');
             $table->foreign('id_hotel')->references('id_hotel')->on('hotel');
-            $table->string('room_name');
             $table->string('room_type');
             $table->integer('number_of_room');
-            $table->string('smoking_policy');
-            $table->integer('guest_count');
+            $table->string('smoking_policy')->nullable();
+            $table->integer('guest_count')->default(0);
             $table->string('room_size');
             $table->double('price');
 

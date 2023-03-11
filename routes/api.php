@@ -4,8 +4,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\HotelBusinessController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\HotelCategoryController;
+use App\Http\Controllers\HotelBusinessController;
+use App\Http\Controllers\HotelController;
+use App\Http\Controllers\HotelLayoutController;
+use App\Http\Controllers\HotelFacilitiesController;
+use App\Http\Controllers\HotelAmenitiesController;
+use App\Http\Controllers\HotelPhotoController;
+use App\Http\Controllers\HotelPoliciesController;
+use App\Http\Controllers\HotelPaymentsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,8 +54,39 @@ Route::post('/customer/phone-verification/verify', [CustomerController::class, '
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');
+
+    Route::post('/hotel-category/store', [HotelCategoryController::class, 'store'])->name('hotel-category--store');
+    Route::post('/hotel-category/show', [HotelCategoryController::class, 'show'])->name('hotel-category--show');
+
+    Route::post('/hotel/store', [HotelController::class, 'store'])->name('hotel--store');
+    Route::post('/hotel/status', [HotelController::class, 'status'])->name('hotel--status');
+    Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
+    Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
+    Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
+    Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
+
+    Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
+    Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
+    Route::post('/hotel-layout/bed/store', [HotelLayoutController::class, 'storeBed'])->name('hotel-bed-layout--store');
+
+    Route::post('/hotel-facilities/store', [HotelFacilitiesController::class, 'store'])->name('hotel-facilities--store');
+    Route::post('/hotel-facilities/show', [HotelFacilitiesController::class, 'show'])->name('hotel-facilities--show');
+
+    Route::post('/hotel-amenities/store', [HotelAmenitiesController::class, 'store'])->name('hotel-amenities--store');
+    Route::post('/hotel-amenities/show', [HotelAmenitiesController::class, 'show'])->name('hotel-amenities--show');
+    
+    Route::post('/hotel-photo/store', [HotelPhotoController::class, 'store'])->name('hotel-photo--store');
+    Route::post('/hotel-photo/show', [HotelPhotoController::class, 'show'])->name('hotel-photo--show');
+    Route::post('/hotel-photo/delete', [HotelPhotoController::class, 'delete'])->name('hotel-photo--delete');
+
+    Route::post('/hotel-policies/store', [HotelPoliciesController::class, 'store'])->name('hotel-policies--store');
+    Route::post('/hotel-policies/show', [HotelPoliciesController::class, 'show'])->name('hotel-policies--show');
+
+    Route::post('/hotel-payments/store', [HotelPaymentsController::class, 'store'])->name('hotel-payments--store');
+    Route::post('/hotel-payments/show', [HotelPaymentsController::class, 'show'])->name('hotel-payments--show');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

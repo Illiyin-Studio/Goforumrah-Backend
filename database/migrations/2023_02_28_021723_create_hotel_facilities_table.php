@@ -17,11 +17,11 @@ return new class extends Migration
             $table->increments('id_hotel_facilities');
             $table->unsignedInteger('id_hotel');
             $table->foreign('id_hotel')->references('id_hotel')->on('hotel');
-            $table->string('parking');
-            $table->string('breakfast');
-            $table->double('breakfast_price');
-            $table->string('languages');
-            $table->string('facilities');
+            $table->string('parking')->nullable();
+            $table->string('breakfast')->nullable();
+            $table->double('breakfast_price')->default(0);
+            $table->string('languages')->nullable();
+            $table->string('facilities')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

@@ -1,0 +1,238 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Helpers\ResultHelpers;
+
+use App\Models\Hotel;
+use App\Models\HotelLayout;
+use App\Models\HotelBed;
+
+class HotelLayoutController extends Controller
+{
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-layout/store",
+     *      operationId="storeHotelLayout",
+     *      tags={"Hotel Layout"},
+     *      summary="Store new or update hotel layout",
+     *      description="Returns hotel layout data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>
+                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout
+                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>
+                    <br> - soft_delete (0 = active, 1 = deleted)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="room_type", type="string", example="Budget single room"),
+     *              @OA\Property(property="number_of_room", type="int", example="2"),
+     *              @OA\Property(property="smoking_policy", type="string", example="There is a place for smoking area"),
+     *              @OA\Property(property="guest_count", type="int", example="3"),
+     *              @OA\Property(property="room_size", type="string", example="40 meters"),
+     *              @OA\Property(property="price", type="double", example="129.5"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function store(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_layout',
+            'id_hotel',
+            'room_type',
+            'number_of_room',
+            'smoking_policy',
+            'guest_count',
+            'room_size',
+            'price',
+            'soft_delete',
+        ]);
+
+        $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $room_type = $requestData['room_type'] ?? null;
+        $number_of_room = $requestData['number_of_room'] ?? null;
+        $smoking_policy = $requestData['smoking_policy'] ?? null;
+        $guest_count = $requestData['guest_count'] ?? null;
+        $room_size = $requestData['room_size'] ?? null;
+        $price = $requestData['price'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if($id_hotel_layout != null){
+            $data = HotelLayout::find($id_hotel_layout);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        }else{
+            if (!$id_hotel) return ResultHelpers::errors('ID Hotel must filled for new data.', 400, false);
+
+            $data = new HotelLayout();
+            $data->soft_delete = 0;
+        }
+
+        $id_hotel && $data->id_hotel = $id_hotel;
+        $room_type && $data->room_type = $room_type;
+        $number_of_room && $data->number_of_room = $number_of_room;
+        $smoking_policy && $data->smoking_policy = $smoking_policy;
+        $guest_count && $data->guest_count = $guest_count;
+        $room_size && $data->room_size = $room_size;
+        $price && $data->price = $price;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
+
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-layout/bed/store",
+     *      operationId="storeHotelLayoutBed",
+     *      tags={"Hotel Layout"},
+     *      summary="Store new or update hotel bed layout",
+     *      description="Returns hotel bed layout data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_hotel_bed object for create new data Hotel Bed <b>or</b>
+                    <br> - Fill in the id_hotel_bed object for update data Hotel Bed
+                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>
+                    <br> - soft_delete (0 = active, 1 = deleted)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_bed", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *              @OA\Property(property="bed_type", type="string", example="Single bed"),
+     *              @OA\Property(property="amount", type="int", example="2"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function storeBed(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_bed',
+            'id_hotel_layout',
+            'bed_type',
+            'amount',
+            'soft_delete',
+        ]);
+
+        $id_hotel_bed = $requestData['id_hotel_bed'] ?? null;
+        $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+        $bed_type = $requestData['bed_type'] ?? null;
+        $amount = $requestData['amount'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if($id_hotel_bed != null){
+            $data = HotelBed::find($id_hotel_bed);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        }else{
+            if (!$id_hotel_layout) return ResultHelpers::errors('ID Hotel Layout must filled for new data.', 400, false);
+
+            $data = new HotelBed();
+            $data->soft_delete = 0;
+        }
+
+        $id_hotel_layout && $data->id_hotel_layout = $id_hotel_layout;
+        $bed_type && $data->bed_type = $bed_type;
+        $amount && $data->amount = $amount;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
+
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-layout/show",
+     *      operationId="showHotelLayout",
+     *      tags={"Hotel Layout"},
+     *      summary="Show hotel layout",
+     *      description="Returns hotel layout data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $data = HotelLayout::where('id_hotel', $id_hotel)
+            ->with(['HotelBed' => function ($with) {
+                $with->where('hotel_bed.soft_delete', 0);
+            }])
+            ->where('hotel_layout.soft_delete', 0)
+            ->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+}

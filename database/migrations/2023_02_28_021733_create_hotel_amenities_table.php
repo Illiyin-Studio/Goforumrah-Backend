@@ -17,7 +17,7 @@ return new class extends Migration
             $table->increments('id_hotel_amenities');
             $table->unsignedInteger('id_hotel');
             $table->foreign('id_hotel')->references('id_hotel')->on('hotel');
-            $table->string('extra_bed');
+            $table->smallInteger('extra_bed')->default(0);
             $table->string('amenities_name');
             $table->unsignedInteger('id_hotel_layout')->nullable();
             $table->foreign('id_hotel_layout')->references('id_hotel_layout')->on('hotel_layout');

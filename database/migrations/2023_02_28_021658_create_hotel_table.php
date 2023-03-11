@@ -24,13 +24,14 @@ return new class extends Migration
             $table->double('star_rating');
             $table->string('contact_name');
             $table->string('phone');
-            $table->string('alternative_phone');
+            $table->string('alternative_phone')->nullable();
             $table->smallInteger('multiple_hotel')->default(0);
             $table->string('street_address');
-            $table->string('street_address2');
+            $table->string('street_address2')->nullable();
             $table->string('country');
             $table->string('city');
             $table->string('postcode');
+            $table->integer('viewed')->default(0);
             $table->smallInteger('draft')->default(0);
             $table->smallInteger('status')->default(0);
 

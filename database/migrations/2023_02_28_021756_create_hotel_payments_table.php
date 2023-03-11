@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreign('id_hotel')->references('id_hotel')->on('hotel');
             $table->string('payments');
             $table->string('commision_name');
-            $table->string('payment_address');
+            $table->string('payment_address')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

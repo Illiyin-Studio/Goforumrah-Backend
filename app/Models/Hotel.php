@@ -11,5 +11,26 @@ class Hotel extends Model
     protected $primaryKey = 'id_hotel';
     protected $fillable = ['id_hotel','id_hotel_business','id_hotel_category','type_hotel','property_name','star_rating','contact_name',
         'phone','alternative_phone','multiple_hotel','street_address','street_address2','country','city',
-        'postcode','draft','status','soft_delete'];
+        'postcode','viewed','draft','status','soft_delete'];
+
+    public function HotelLayout()
+    {
+        return $this->hasMany('App\Models\HotelLayout','id_hotel','id_hotel');
+    }
+    public function HotelFacilities()
+    {
+        return $this->hasOne('App\Models\HotelFacilities','id_hotel','id_hotel');
+    }
+    public function HotelCategory()
+    {
+        return $this->hasOne('App\Models\HotelCategory','id_hotel_category','id_hotel_category');
+    }
+    public function HotelPhoto()
+    {
+        return $this->hasMany('App\Models\HotelPhoto','id_hotel','id_hotel');
+    }
+    public function HotelAmenities()
+    {
+        return $this->hasMany('App\Models\HotelAmenities','id_hotel','id_hotel');
+    }
 }

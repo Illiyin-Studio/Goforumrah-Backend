@@ -1,0 +1,637 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Helpers\ResultHelpers;
+use Illuminate\Support\Facades\Storage;
+
+use App\Models\Hotel;
+use App\Models\HotelCategory;
+use App\Models\HotelBusiness;
+use App\Models\HotelAmenities;
+use App\Models\HotelFacilities;
+use App\Models\HotelPolicies;
+use App\Models\HotelPhoto;
+use App\Models\HotelLayout;
+use App\Models\HotelBed;
+use App\Models\HotelBooking;
+
+class HotelController extends Controller
+{
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/store",
+     *      operationId="storeHotel",
+     *      tags={"Hotel"},
+     *      summary="Store new or update hotel",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>
+                    <br> - Fill in the id_hotel object for update data Hotel
+                    <br> - Empty object if you don't want to change data
+                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>
+                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>
+                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)
+                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>
+                    <br> - draft (0 = Active, 1 = Drafted)
+                    <br> - soft_delete (0 = active, 1 = deleted)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_category", type="int", example="1"),
+     *              @OA\Property(property="type_hotel", type="int", example="1"),
+     *              @OA\Property(property="property_name", type="string", example="Sheraton Makkah Jabal Al Kaaba Hotel"),
+     *              @OA\Property(property="star_rating", type="double", example="4.5"),
+     *              @OA\Property(property="contact_name", type="string", example="Tiffany Watt Smith"),
+     *              @OA\Property(property="phone", type="string", example="+123456789"),
+     *              @OA\Property(property="alternative_phone", type="string", example=null),
+     *              @OA\Property(property="multiple_hotel", type="int", example="0"),
+     *              @OA\Property(property="street_address", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="street_address2", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="city", type="string", example="Mecca"),
+     *              @OA\Property(property="postcode", type="string", example="15121"),
+     *              @OA\Property(property="draft", type="int", example="0"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function store(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+            'id_hotel_business',
+            'id_hotel_category',
+            'type_hotel',
+            'property_name',
+            'star_rating',
+            'contact_name',
+            'phone',
+            'alternative_phone',
+            'multiple_hotel',
+            'street_address',
+            'street_address2',
+            'country',
+            'city',
+            'postcode',
+            'draft',
+            'soft_delete',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
+        $id_hotel_category = $requestData['id_hotel_category'] ?? null;
+        $type_hotel = $requestData['type_hotel'] ?? null;
+        $property_name = $requestData['property_name'] ?? null;
+        $star_rating = $requestData['star_rating'] ?? null;
+        $contact_name = $requestData['contact_name'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+        $alternative_phone = $requestData['alternative_phone'] ?? null;
+        $multiple_hotel = $requestData['multiple_hotel'] ?? null;
+        $street_address = $requestData['street_address'] ?? null;
+        $street_address2 = $requestData['street_address2'] ?? null;
+        $country = $requestData['country'] ?? null;
+        $city = $requestData['city'] ?? null;
+        $postcode = $requestData['postcode'] ?? null;
+        $draft = $requestData['draft'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if($id_hotel != null){
+            $data = Hotel::find($id_hotel);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        }else{
+            $data = new Hotel();
+        }
+
+        $id_hotel_business && $data->id_hotel_business = $id_hotel_business;
+        $id_hotel_category && $data->id_hotel_category = $id_hotel_category;
+        $type_hotel && $data->type_hotel = $type_hotel;
+        $property_name && $data->property_name = $property_name;
+        $star_rating && $data->star_rating = $star_rating;
+        $contact_name && $data->contact_name = $contact_name;
+        $phone && $data->phone = $phone;
+        $alternative_phone && $data->alternative_phone = $alternative_phone;
+        $multiple_hotel && $data->multiple_hotel = $multiple_hotel;
+        $street_address && $data->street_address = $street_address;
+        $street_address2 && $data->street_address2 = $street_address2;
+        $country && $data->country = $country;
+        $city && $data->city = $city;
+        $postcode && $data->postcode = $postcode;
+        $draft && $data->draft = $draft;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
+
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/status",
+     *      operationId="statusHotel",
+     *      tags={"Hotel"},
+     *      summary="Update status hotel",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function status(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+            'status',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $status = $requestData['status'] ?? null;
+
+        if (!$status) return ResultHelpers::errors('Status is required.', 400, false);
+
+        $data = Hotel::find($id_hotel);
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $status && $data->status = $status;
+        $data->save();
+
+        return ResultHelpers::success('Success update data', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/show",
+     *      operationId="showHotel",
+     *      tags={"Hotel"},
+     *      summary="Show list of hotels",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used
+                    <br> - benefits is <b>array datatype</b>
+                    <br> - room_facilities is <b>array datatype</b>
+                    <br> - limit is for set limit retrive data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="city", type="string", example="Mecca"),
+     *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
+     *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
+     *              @OA\Property(property="number_of_person", type="int", example="3"),
+     *              @OA\Property(property="price_range", type="string", example="100-1000"),
+     *              @OA\Property(property="star_rating", type="double", example="4"),
+     *              @OA\Property(property="region", type="double", example="Saudi Arabia"),
+     *              @OA\Property(
+     *                  property="benefits",
+     *                  type="array",
+     *                  example={"Breakfast","Free Cancellation"},
+     *                  @OA\Items(type="string"),
+     *              ),
+     *              @OA\Property(
+     *                  property="room_facilities",
+     *                  type="array",
+     *                  example={"Bathub"},
+     *                  @OA\Items(type="string"),
+     *              ),
+     *              @OA\Property(
+     *                  property="property_type",
+     *                  type="array",
+     *                  example={"Hotel"},
+     *                  @OA\Items(type="string"),
+     *              ),
+     *              @OA\Property(property="limit", type="int", example="50"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'city',
+            'check_in',
+            'check_out',
+            'number_of_person',
+            'price_range',
+            'star_rating',
+            'region',
+            'benefits',
+            'room_facilities',
+            'property_type',
+            'limit',
+        ]);
+
+        $city = $requestData['city'] ?? null;
+        $check_in = $requestData['check_in'] ?? null;
+        $check_out = $requestData['check_out'] ?? null;
+        $number_of_person = $requestData['number_of_person'] ?? null;
+        $price_range = $requestData['price_range'] ?? null;
+        $star_rating = $requestData['star_rating'] ?? null;
+        $region = $requestData['region'] ?? null;
+        $benefits = $requestData['benefits'] ?? null;
+        $room_facilities = $requestData['room_facilities'] ?? null;
+        $property_type = $requestData['property_type'] ?? null;
+        $limit = $requestData['limit'] ?? 50;
+        $limit *= 2;
+
+        $price_low = 0;
+        $price_high = 0;
+        if($price_range){
+            $price_range = explode('-', $price_range);
+            $price_low = $price_range[0];
+            $price_high = $price_range[1];
+        }
+
+        $data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
+                $city && $q->where('hotel.city', $city);
+                $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
+                $region && $q->where('hotel.country', $region);
+
+                if($property_type){
+                    foreach ($property_type as $key => $value) {
+                        $q->orwhere('hotel.id_hotel_category', $value);
+                    }
+                }
+            })
+            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
+                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
+                if($price_range){
+                    $join->where('hotel_layout.price', '>=', $price_low);
+                    $join->where('hotel_layout.price', '<=', $price_high);
+                }
+                $number_of_person && $join->where('guest_count', '>=', $number_of_person);
+
+                $join->orderBy('hotel_layout_price', 'DESC');
+            })
+            ->rightJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
+                $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
+                if($benefits){
+                    $join->where('hotel_facilities.breakfast_price', '>', 0);
+                }
+
+                if($room_facilities){
+                    foreach ($room_facilities as $key => $value) {
+                        $join->orwhere('hotel_facilities.facilities', 'like', '%'.$value.'%');
+                    }
+                }
+            })
+            ->where('hotel.soft_delete', 0)
+            ->select([
+                'hotel.id_hotel',
+                'hotel.property_name',
+                'hotel.star_rating',
+                'hotel.street_address',
+                'hotel.country',
+                'hotel.city',
+                'hotel.postcode',
+                'hotel.viewed',
+                'hotel_layout.room_type',
+                'hotel_layout.price',
+                'hotel_facilities.breakfast',
+                'hotel_facilities.facilities',
+            ])
+            ->orderBy('hotel_layout.price', 'ASC')
+            ->limit($limit)
+            ->get()
+            ->unique('id_hotel');
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/detail",
+     *      operationId="detailHotel",
+     *      tags={"Hotel"},
+     *      summary="Show detail hotel",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
+     *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function detail(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+            'check_in',
+            'check_out',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $check_in = $requestData['check_in'] ?? null;
+        $check_out = $requestData['check_out'] ?? null;
+
+        $data = Hotel::rightJoin('hotel_category', function($join) {
+                $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
+            })
+            ->rightJoin('hotel_layout', function($join) {
+                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
+            })
+            ->where('hotel.soft_delete', 0)
+            ->where('hotel_layout.soft_delete', 0)
+            ->where('hotel.id_hotel', $id_hotel)
+            ->select([
+                'hotel.id_hotel',
+                'hotel.property_name',
+                'hotel.star_rating',
+                'hotel.street_address',
+                'hotel.country',
+                'hotel.city',
+                'hotel.postcode',
+                'hotel.viewed',
+                'hotel_category.name as property_type',
+                'hotel_layout.price',
+            ])
+            ->orderBy('hotel_layout.price', 'ASC')
+            ->first();
+
+        $hotel_amenities = HotelAmenities::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->distinct()
+            ->get([
+                'amenities_name'
+            ]);
+
+        $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->get([
+                'id_hotel_layout',
+                'room_type',
+                'smoking_policy',
+                'guest_count',
+                'room_size',
+                'price',
+                'number_of_room',
+            ]);
+
+        foreach ($hotel_layout as $key => $value) {
+            $bed_layout = HotelBed::where('id_hotel_layout', $value->id_hotel_layout)
+                ->where('soft_delete', 0)
+                ->get([
+                    'bed_type',
+                    'amount',
+                ]);
+
+            $booked_room = HotelBooking::where('id_hotel', $id_hotel)
+                ->where('id_hotel_layout', $value->id_hotel_layout)
+                ->where('checkin', '>=', $check_in)
+                ->where('checkout', '<=', $check_out)
+                ->where('soft_delete', 0)
+                ->where('status', '!=', 3)
+                ->count();
+
+            $available_room = (int)$value->number_of_room - (int)$booked_room;
+            if($available_room > 0) $booking_ready = true;
+            else $booking_ready = false;
+                
+            $value['bed_layout'] = $bed_layout;
+            $value['available_room'] = $available_room;
+            $value['booking_ready'] = $booking_ready;
+        }
+
+        $hotel_facilities = HotelFacilities::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->select([
+                'parking',
+                'breakfast',
+                'breakfast_price',
+                'languages',
+                'facilities',
+            ])
+            ->first();
+
+        $hotel_policies = HotelPolicies::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->select([
+                'cancellation_day',
+                'protect_against',
+                'checkin_from',
+                'checkin_to',
+                'checkout_from',
+                'checkout_to',
+                'children',
+                'pets',
+            ])
+            ->first();
+
+        $hotel_photo = HotelPhoto::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->select([
+                'photo',
+            ])
+            ->get();
+
+        foreach ($hotel_photo as $key => $value) {
+            $url_photo = Storage::disk('public')->url($value->photo);
+            $value['photo'] = $url_photo;
+        }
+
+        $data['hotel_amenities'] = $hotel_amenities;
+        $data['hotel_layout'] = $hotel_layout;
+        $data['hotel_facilities'] = $hotel_facilities;
+        $data['hotel_policies'] = $hotel_policies;
+        $data['hotel_photo'] = $hotel_photo;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/filters/star-rating",
+     *      operationId="filtersStarRatingHotel",
+     *      tags={"Hotel"},
+     *      summary="Show list filters of star rating hotel",
+     *      description="Returns hotel data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function filtersStarRating(Request $request)
+    {
+        $ratings = [1.0, 2.0, 3.0, 4.0, 5.0];
+        $data = [];
+        
+        $nonrating_hotel = Hotel::where(function($w) {
+            $w->orWhere('star_rating', 0);
+            $w->orWhere('star_rating', null);
+            $w->orWhere('star_rating', '<', 1);
+        })
+        ->where('soft_delete', 0)
+        ->count();
+
+        $data_nonrating['rating'] = 'Unrated';
+        $data_nonrating['many_hotels'] = $nonrating_hotel;
+        array_push($data, $data_nonrating);
+        
+        foreach ($ratings as $key => $value) {
+            $name_rating = $value;
+            $end_rating = $value + 0.99;
+            $hotel = Hotel::where('star_rating', '>=', $value)
+                ->where('star_rating', '<=', $end_rating)
+                ->where('soft_delete', 0)
+                ->count();
+            
+            $new_data['rating'] = $name_rating;
+            $new_data['many_hotels'] = $hotel;
+            array_push($data, $new_data);
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/filters/region",
+     *      operationId="filtersRegionHotel",
+     *      tags={"Hotel"},
+     *      summary="Show list filters of region hotel",
+     *      description="Returns hotel data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function filtersRegion(Request $request)
+    {
+        $data = [];
+        $region = Hotel::where('soft_delete', 0)
+            ->select([
+                'country',
+            ])
+            ->distinct()
+            ->get();
+
+        foreach ($region as $key => $value) {
+            $hotel = Hotel::where('soft_delete', 0)
+                ->where('country', $value->country)
+                ->count();
+            
+            $data_region['region'] = $value->country;
+            $data_region['many_hotels'] = $hotel;
+            array_push($data, $data_region);
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+}
