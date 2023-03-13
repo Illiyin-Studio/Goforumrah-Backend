@@ -609,6 +609,379 @@
                 }
             }
         },
+        "/hotel-booking/store": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Store or update hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "storeHotelBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\n                    <br> - special_request is <b>array datatype</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "checkin": {
+                                        "type": "string",
+                                        "example": "2023-03-10"
+                                    },
+                                    "checkout": {
+                                        "type": "string",
+                                        "example": "2023-03-12"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Solikin Title"
+                                    },
+                                    "fullname": {
+                                        "type": "string",
+                                        "example": "Solikin Al Nasr"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+123456789"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@mail.co"
+                                    },
+                                    "guest_title": {
+                                        "type": "string",
+                                        "example": "Solikin Title"
+                                    },
+                                    "guest_fullname": {
+                                        "type": "string",
+                                        "example": "Solikin Al Nasr"
+                                    },
+                                    "special_request": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            "Non-Smoking",
+                                            "'I'd like a large bed",
+                                            "I'd like a room on high floor"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/payment": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Add payment hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "paymentHotelBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - expired_date (e.g: 10/25) format MM/YY",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "card_name": {
+                                        "type": "string",
+                                        "example": "Solikin"
+                                    },
+                                    "card_number": {
+                                        "type": "string",
+                                        "example": "8823994311925543"
+                                    },
+                                    "card_type": {
+                                        "type": "string",
+                                        "example": "Visa"
+                                    },
+                                    "expired_date": {
+                                        "type": "string",
+                                        "example": "10/25"
+                                    },
+                                    "cvv": {
+                                        "type": "string",
+                                        "example": "Solikin Title"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/show": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Show hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "showHotelBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/detail": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Show hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "detailHotelBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>\n                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/confirm": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Update status to confirmed hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "confirmHotelBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/cancel": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Update status to canceled hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "cancelHotelBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-booking/reject": {
+            "post": {
+                "tags": [
+                    "Hotel Booking"
+                ],
+                "summary": "Update status to rejected hotel booking",
+                "description": "Returns hotel booking data",
+                "operationId": "rejectHotelBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>note</b> is <b>the reason</b> why the booking was <b>rejected</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "example": "Credit card not valid"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-business/store": {
             "post": {
                 "tags": [

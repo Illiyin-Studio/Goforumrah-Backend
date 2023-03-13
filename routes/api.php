@@ -14,6 +14,7 @@ use App\Http\Controllers\HotelAmenitiesController;
 use App\Http\Controllers\HotelPhotoController;
 use App\Http\Controllers\HotelPoliciesController;
 use App\Http\Controllers\HotelPaymentsController;
+use App\Http\Controllers\HotelBookingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -87,6 +88,14 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/hotel-payments/store', [HotelPaymentsController::class, 'store'])->name('hotel-payments--store');
     Route::post('/hotel-payments/show', [HotelPaymentsController::class, 'show'])->name('hotel-payments--show');
+
+    Route::post('/hotel-booking/store', [HotelBookingController::class, 'store'])->name('hotel-booking--store');
+    Route::post('/hotel-booking/payment', [HotelBookingController::class, 'payment'])->name('hotel-booking--payment');
+    Route::post('/hotel-booking/show', [HotelBookingController::class, 'show'])->name('hotel-booking--show');
+    Route::post('/hotel-booking/detail', [HotelBookingController::class, 'detail'])->name('hotel-booking--detail');
+    Route::post('/hotel-booking/confirm', [HotelBookingController::class, 'confirm'])->name('hotel-booking--confirm');
+    Route::post('/hotel-booking/reject', [HotelBookingController::class, 'reject'])->name('hotel-booking--reject');
+    Route::post('/hotel-booking/cancel', [HotelBookingController::class, 'cancel'])->name('hotel-booking--cancel');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

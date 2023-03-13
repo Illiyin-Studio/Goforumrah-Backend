@@ -3,8 +3,572 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Helpers\ResultHelpers;
+use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
+
+use App\Models\Customer;
+use App\Models\Hotel;
+use App\Models\HotelLayout;
+use App\Models\HotelBooking;
+use App\Models\HotelBookingPayment;
+use App\Models\HotelBookingSpecialRequest;
 
 class HotelBookingController extends Controller
 {
-    //
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/store",
+     *      operationId="storeHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Store or update hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>
+                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>
+                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>
+                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>
+                    <br> - special_request is <b>array datatype</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *              @OA\Property(property="checkin", type="string", example="2023-03-10"),
+     *              @OA\Property(property="checkout", type="string", example="2023-03-12"),
+     *              @OA\Property(property="title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="fullname", type="string", example="Solikin Al Nasr"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="phone", type="string", example="+123456789"),
+     *              @OA\Property(property="email", type="string", example="solikin@mail.co"),
+     *              @OA\Property(property="guest_title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="guest_fullname", type="string", example="Solikin Al Nasr"),
+     *              @OA\Property(property="special_request", type="object", 
+     *                  type="array", example={"Non-Smoking","'I'd like a large bed","I'd like a room on high floor"},
+     *                  @OA\Items(
+     *                      @OA\Property(type="string"),
+     *                  ),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function store(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+            'id_customer',
+            'id_hotel',
+            'id_hotel_layout',
+            'checkin',
+            'checkout',
+            'title',
+            'fullname',
+            'country',
+            'phone',
+            'email',
+            'guest_title',
+            'guest_fullname',
+            'special_request',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+        $checkin = $requestData['checkin'] ?? null;
+        $checkout = $requestData['checkout'] ?? null;
+        $title = $requestData['title'] ?? null;
+        $fullname = $requestData['fullname'] ?? null;
+        $country = $requestData['country'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+        $email = $requestData['email'] ?? null;
+        $guest_title = $requestData['guest_title'] ?? null;
+        $guest_fullname = $requestData['guest_fullname'] ?? null;
+        $special_request = $requestData['special_request'] ?? null;
+
+        if($id_hotel_booking != null){
+            $data = HotelBooking::find($id_hotel);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+            $new_booking = false;
+
+        }else{
+            $data = new HotelBooking();
+            if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+            if (!$id_hotel) return ResultHelpers::errors('ID Hotel is required.', 400, false);
+            if (!$id_hotel_layout) return ResultHelpers::errors('ID Hotel Layout is required.', 400, false);
+            if (!$checkin) return ResultHelpers::errors('Checkin is required.', 400, false);
+            if (!$checkout) return ResultHelpers::errors('Checkout is required.', 400, false);
+            $new_booking = true;
+
+        }
+
+        $hotel = Hotel::find($id_hotel);
+        $hotel_layout = HotelLayout::find($id_hotel_layout);
+
+        if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
+        if(!$hotel_layout) return ResultHelpers::errors('Hotel Layout not found.', 400, false);
+
+        $id_customer && $data->id_customer = $id_customer;
+        $id_hotel && $data->id_hotel = $id_hotel;
+        $id_hotel_layout && $data->id_hotel_layout = $id_hotel_layout;
+        $checkin && $data->checkin = $checkin;
+        $checkout && $data->checkout = $checkout;
+        $title && $data->title = $title;
+        $fullname && $data->fullname = $fullname;
+        $country && $data->country = $country;
+        $phone && $data->phone = $phone;
+        $email && $data->email = $email;
+        $guest_title && $data->guest_title = $guest_title;
+        $guest_fullname && $data->guest_fullname = $guest_fullname;
+
+        if($checkin && $checkout){
+            $checkin_date = Carbon::parse($checkin);
+            $checkout_date = Carbon::parse($checkout);
+            $booking_days = $checkout_date->diffInDays($checkin_date);
+    
+            $hotel_price = $booking_days * $hotel_layout->price;
+            $data->price_amount = $hotel_price;
+
+            $booked_room_count = HotelBooking::whereDate('checkout', '>=', $checkin_date->format('Y-m-d'))
+                ->where('id_hotel_layout', $hotel_layout->id_hotel_layout)
+                ->where('status', '<=', 2)
+                ->where('soft_delete', 0)
+                ->count();
+
+            if($hotel_layout->number_of_room <= $booked_room_count && $new_booking){
+                return ResultHelpers::errors('This hotel layout was not available on that day', 400, false);
+            }
+        }
+
+        $data->save();
+
+        if($special_request){
+            HotelBookingSpecialRequest::where('id_hotel_booking', $data->id_hotel_booking)
+                ->forceDelete();
+
+            foreach ($special_request as $key => $value) {
+                $data_special_request = new HotelBookingSpecialRequest();
+                $data_special_request->id_hotel_booking = $data->id_hotel_booking;
+                $data_special_request->name = $value;
+                $data_special_request->save();
+            }
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/payment",
+     *      operationId="paymentHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Add payment hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - expired_date (e.g: 10/25) format MM/YY",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="card_name", type="string", example="Solikin"),
+     *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
+     *              @OA\Property(property="card_type", type="string", example="Visa"),
+     *              @OA\Property(property="expired_date", type="string", example="10/25"),
+     *              @OA\Property(property="cvv", type="string", example="Solikin Title"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function payment(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+            'card_name',
+            'card_number',
+            'card_type',
+            'expired_date',
+            'cvv',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $card_name = $requestData['card_name'] ?? null;
+        $card_number = $requestData['card_number'] ?? null;
+        $card_type = $requestData['card_type'] ?? null;
+        $expired_date = $requestData['expired_date'] ?? null;
+        $cvv = $requestData['cvv'] ?? null;
+
+        if($id_hotel_booking != null){
+            $hotel_booking = HotelBooking::find($id_hotel_booking);
+            if (!$hotel_booking) return ResultHelpers::errors('Data not found.', 400, false);
+        }else{
+            return ResultHelpers::errors('ID Hotel Booking is required.', 400, false);
+        }
+
+        $data = HotelBookingPayment::where('id_hotel_booking', $id_hotel_booking)
+            ->first();
+
+        if(!$data) $data = new HotelBookingPayment();
+
+        $id_hotel_booking && $data->id_hotel_booking = $id_hotel_booking;
+        $card_name && $data->card_name = $card_name;
+        $card_number && $data->card_number = $card_number;
+        $card_type && $data->card_type = $card_type;
+        $expired_date && $data->expired_date = $expired_date;
+        $cvv && $data->cvv = $cvv;
+        
+        $data->save();
+
+        if($hotel_booking->status < 1){
+            $hotel_booking->status = 1;
+            $hotel_booking->save();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/show",
+     *      operationId="showHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Show hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer
+                <br> - Remove id_customer to retrieve all booking hotels
+                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        if($id_customer) {
+            $customer = Customer::find($id_customer);
+            if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        }        
+
+        $data = HotelBooking::where(function ($q) use($id_customer) {
+                $id_customer && $q->where('id_customer', $id_customer);
+            })
+            ->where('soft_delete', 0)
+            ->orderBy('id_hotel_booking', 'DESC')
+            ->select([
+                'id_hotel_booking',
+                'id_customer',
+                'id_hotel',
+                'id_hotel_layout',
+                'checkin',
+                'checkout',
+                'title',
+                'fullname',
+                'country',
+                'phone',
+                'email',
+                'guest_title',
+                'guest_fullname',
+                'price_amount',
+                'status',
+                'note',
+            ])
+            ->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/detail",
+     *      operationId="detailHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Show hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>
+                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function detail(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $data = HotelBooking::find($id_hotel_booking);
+
+        $hotel_special_request = HotelBookingSpecialRequest::where('id_hotel_booking', $id_hotel_booking)
+            ->where('soft_delete', 0)
+            ->select([
+                'id_hotel_booking_special_request',
+                'name',
+            ])
+            ->get();
+
+        $hotel_payment = HotelBookingPayment::where('id_hotel_booking', $id_hotel_booking)
+            ->where('soft_delete', 0)
+            ->select([
+                'id_hotel_booking_payment',
+                'card_name',
+                'card_number',
+                'card_type',
+                'expired_date',
+                'cvv',
+            ])
+            ->first();
+
+        $data['special_request'] = $hotel_special_request;
+        $data['payment'] = $hotel_payment;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/confirm",
+     *      operationId="confirmHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Update status to confirmed hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function confirm(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+
+        $data = HotelBooking::find($id_hotel_booking);
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $data->status = 2;
+        $data->save();
+
+        return ResultHelpers::success('Data booking hotel was confirmed', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/cancel",
+     *      operationId="cancelHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Update status to canceled hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function cancel(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+
+        $data = HotelBooking::find($id_hotel_booking);
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $data->status = 4;
+        $data->save();
+
+        return ResultHelpers::success('Data booking hotel was canceled', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-booking/reject",
+     *      operationId="rejectHotelBooking",
+     *      tags={"Hotel Booking"},
+     *      summary="Update status to rejected hotel booking",
+     *      description="Returns hotel booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>note</b> is <b>the reason</b> why the booking was <b>rejected</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="note", type="string", example="Credit card not valid"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function reject(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+            'note',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $note = $requestData['note'] ?? null;
+
+        $data = HotelBooking::find($id_hotel_booking);
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $data->status = 3;
+        $data->note = $note;
+        $data->save();
+
+        return ResultHelpers::success('Data booking hotel was rejected', 200, true);
+    }
 }

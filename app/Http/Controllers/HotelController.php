@@ -464,10 +464,9 @@ class HotelController extends Controller
 
             $booked_room = HotelBooking::where('id_hotel', $id_hotel)
                 ->where('id_hotel_layout', $value->id_hotel_layout)
-                ->where('checkin', '>=', $check_in)
-                ->where('checkout', '<=', $check_out)
+                ->where('checkout', '>=', $checkin)
                 ->where('soft_delete', 0)
-                ->where('status', '!=', 3)
+                ->where('status', '<=', 2)
                 ->count();
 
             $available_room = (int)$value->number_of_room - (int)$booked_room;
