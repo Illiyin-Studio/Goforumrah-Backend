@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('username');
             $table->string('phone');
             $table->string('password');
-            $table->string('status')->default(0);
+            $table->smallInteger('status')->default(0);
             $table->string('email_code')->nullable();
             $table->string('phone_code')->nullable();
             $table->string('forgot_password')->nullable();

@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
+use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
 use App\Http\Controllers\HotelFacilitiesController;
@@ -40,6 +41,12 @@ Route::post('/hotel-business/email-verification/resend', [HotelBusinessControlle
 Route::post('/hotel-business/email-verification/verify', [HotelBusinessController::class, 'emailVerificationVerify'])->name('hotel-customer--email-verification-verify');
 Route::post('/hotel-business/forgot-password/request', [HotelBusinessController::class, 'forgotPasswordRequest'])->name('hotel-customer--forgot-password-request');
 Route::post('/hotel-business/forgot-password/submit', [HotelBusinessController::class, 'forgotPasswordSubmit'])->name('hotel-customer--forgot-password-submit');
+
+Route::post('/car-business/store', [CarBusinessController::class, 'store'])->name('car-customer--store');
+Route::post('/car-business/email-verification/resend', [CarBusinessController::class, 'emailVerificationResend'])->name('car-customer--email-verification-resend');
+Route::post('/car-business/email-verification/verify', [CarBusinessController::class, 'emailVerificationVerify'])->name('car-customer--email-verification-verify');
+Route::post('/car-business/forgot-password/request', [CarBusinessController::class, 'forgotPasswordRequest'])->name('car-customer--forgot-password-request');
+Route::post('/car-business/forgot-password/submit', [CarBusinessController::class, 'forgotPasswordSubmit'])->name('car-customer--forgot-password-submit');
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/email-verification/resend', [CustomerController::class, 'emailVerificationResend'])->name('customer--email-verification-resend');
