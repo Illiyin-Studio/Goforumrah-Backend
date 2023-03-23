@@ -105,6 +105,7 @@ class CustomerController extends Controller
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
                 $usedData = Customer::where('social_ids', $social_ids)
+                    ->where('type_customer', 1)
                     ->first();
 
                 if ($usedData) $data = $usedData;
@@ -114,6 +115,7 @@ class CustomerController extends Controller
                 if (!$phone) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
                 $usedData = Customer::where('phone', $phone)
+                    ->where('type_customer', 1)
                     ->first();
 
                 if ($usedData) $data = $usedData;
@@ -129,6 +131,7 @@ class CustomerController extends Controller
         $phone && $data->phone = $phone;
         $status && $data->status = $status;
         $soft_delete != null && $data->soft_delete = $soft_delete;
+        $data->type_customer = 1;
         $data->save();
 
         if($data->status == 0 && $type_login == 1){
@@ -246,6 +249,7 @@ class CustomerController extends Controller
         if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
 
         $data = Customer::where('email', $email)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         
@@ -356,6 +360,7 @@ class CustomerController extends Controller
         if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
 
         $data = Customer::where('email', $email)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
@@ -413,6 +418,7 @@ class CustomerController extends Controller
         if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
 
         $data = Customer::where('email', $email)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         
@@ -523,6 +529,7 @@ class CustomerController extends Controller
         if (!$new_password) return ResultHelpers::errors('New Password must filled.', 400, false);
 
         $data = Customer::where('email', $email)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
@@ -580,6 +587,7 @@ class CustomerController extends Controller
         if (!$phone) return ResultHelpers::errors('Phone must filled.', 400, false);
 
         $data = Customer::where('phone', $phone)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         
@@ -668,6 +676,7 @@ class CustomerController extends Controller
         if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
 
         $data = Customer::where('phone', $phone)
+            ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 

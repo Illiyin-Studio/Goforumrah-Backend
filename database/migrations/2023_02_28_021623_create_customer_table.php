@@ -17,6 +17,7 @@ return new class extends Migration
             $table->increments('id_customer');
             $table->string('social_ids')->nullable();
             $table->smallInteger('type_login');
+            $table->smallInteger('type_customer')->default(1);
             $table->string('email')->nullable();
             $table->string('password')->nullable();
             $table->string('phone')->nullable();

@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\AgentController;
 use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
 use App\Http\Controllers\CarBusinessController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\HotelPhotoController;
 use App\Http\Controllers\HotelPoliciesController;
 use App\Http\Controllers\HotelPaymentsController;
 use App\Http\Controllers\HotelBookingController;
+use App\Http\Controllers\BlogCategoryController;
+use App\Http\Controllers\BlogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -56,6 +59,20 @@ Route::post('/customer/forgot-password/submit', [CustomerController::class, 'for
 Route::post('/customer/phone-verification/resend', [CustomerController::class, 'phoneVerificationResend'])->name('customer--phone-verification-resend');
 Route::post('/customer/phone-verification/verify', [CustomerController::class, 'phoneVerificationVerify'])->name('customer--phone-verification-verify');
 
+Route::post('/agent/store', [AgentController::class, 'store'])->name('agent--store');
+Route::post('/agent/email-verification/resend', [AgentController::class, 'emailVerificationResend'])->name('agent--email-verification-resend');
+Route::post('/agent/email-verification/verify', [AgentController::class, 'emailVerificationVerify'])->name('agent--email-verification-verify');
+Route::post('/agent/forgot-password/request', [AgentController::class, 'forgotPasswordRequest'])->name('agent--forgot-password-request');
+Route::post('/agent/forgot-password/submit', [AgentController::class, 'forgotPasswordSubmit'])->name('agent--forgot-password-submit');
+Route::post('/agent/phone-verification/resend', [AgentController::class, 'phoneVerificationResend'])->name('agent--phone-verification-resend');
+Route::post('/agent/phone-verification/verify', [AgentController::class, 'phoneVerificationVerify'])->name('agent--phone-verification-verify');
+
+
+
+Route::post('/blog-category/show', [BlogCategoryController::class, 'show'])->name('blog-category--show');
+
+Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
+
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -72,7 +89,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/store', [HotelController::class, 'store'])->name('hotel--store');
     Route::post('/hotel/status', [HotelController::class, 'status'])->name('hotel--status');
     Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
+    Route::post('/hotel/showByStatus', [HotelController::class, 'showByStatus'])->name('hotel--show-by-status');
     Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
+    Route::post('/hotel/detailForAdmin', [HotelController::class, 'detailForAdmin'])->name('hotel--detail-for-admin');
     Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
     Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
 
@@ -103,6 +122,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-booking/confirm', [HotelBookingController::class, 'confirm'])->name('hotel-booking--confirm');
     Route::post('/hotel-booking/reject', [HotelBookingController::class, 'reject'])->name('hotel-booking--reject');
     Route::post('/hotel-booking/cancel', [HotelBookingController::class, 'cancel'])->name('hotel-booking--cancel');
+
+
+    Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
+
+    Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

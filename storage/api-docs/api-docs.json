@@ -145,6 +145,531 @@
                 }
             }
         },
+        "/agent/store": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Store new or update agent",
+                "description": "Returns agent data",
+                "operationId": "storeAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_agent object for create new data Agent <b>or</b>\n                    <br> - Fill in the id_agent object for update data Agent\n                    <br> - Empty object if you don't want to change data\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "type_login": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "social_ids": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/email-verification/resend": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Resend email verification agent",
+                "description": "Returns agent data",
+                "operationId": "emailVerificationResendAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend email code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/email-verification/verify": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Verify email verification agent",
+                "description": "Returns agent data",
+                "operationId": "emailVerificationVerifyAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/forgot-password/request": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Request email sent for forgot password agent",
+                "description": "Returns agent data",
+                "operationId": "forgotPasswordRequestAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend forgot password code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/forgot-password/submit": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Submit forgot password with code agent",
+                "description": "Returns agent data",
+                "operationId": "forgotPasswordSubmitAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/phone-verification/resend": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Resend phone verification agent",
+                "description": "Returns agent data",
+                "operationId": "phoneVerificationResendAgent",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent/phone-verification/verify": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "Verify phone number agent",
+                "description": "Returns agent data",
+                "operationId": "phoneVerificationVerifyAgent",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Phone</b> and <b>Code</b> is required.<br>- Uppercase and lowercase do not matter because they are not case sensitive",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "PS0YPO"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/blog-category/store": {
+            "post": {
+                "tags": [
+                    "Blog Category"
+                ],
+                "summary": "Store new or update blog category",
+                "description": "Returns blog category data",
+                "operationId": "storeBlogCategory",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_blog_category object for create new data Blog Category <b>or</b>\n                    <br> - Fill in the id_blog_category object for update data Blog Category\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_blog_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Travel Tips"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/blog-category/show": {
+            "post": {
+                "tags": [
+                    "Blog Category"
+                ],
+                "summary": "Show blog category",
+                "description": "Returns blog category data",
+                "operationId": "showBlogCategory",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/blog/store": {
+            "post": {
+                "tags": [
+                    "Blog"
+                ],
+                "summary": "Store new or update blog",
+                "description": "Returns blog data",
+                "operationId": "storeBlog",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_blog object for create new data Blog <b>or</b>\n                    <br> - Fill in the id_blog object for update data Blog\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_blog_category is get from Blog Category <b>(required for new data)</b>\n                    <br> - title_icon must be base64 string\n                    <br> - featured (0 = normal blog, 1 = featured blog)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_blog": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_blog_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Three Festivals to Experience in Saudi Arabia"
+                                    },
+                                    "title_icon": {
+                                        "type": "string",
+                                        "example": "base_64string"
+                                    },
+                                    "datetime": {
+                                        "type": "string",
+                                        "example": "2023-03-10 13:52"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "With a long history that goes back thousands of years, the Kingdom of Saudi Arabia is home to a number of cultural festivals that date back centuries. Many visitors will want to plan a visit around one of these event. Here are three that stand out."
+                                    },
+                                    "featured": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/blog/show": {
+            "post": {
+                "tags": [
+                    "Blog"
+                ],
+                "summary": "Show blog",
+                "description": "Returns blog data",
+                "operationId": "showBlog",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                <br> - id_blog for only retrieve 1 data blog\n                <br> - id_blog_category for retrieve by category blog\n                <br> - featured (1 = featured blog)\n                <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_blog": {
+                                        "type": "integer",
+                                        "example": "null"
+                                    },
+                                    "id_blog_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "featured": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "limit": {
+                                        "type": "integer",
+                                        "example": "8"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/store": {
             "post": {
                 "tags": [
@@ -1672,7 +2197,7 @@
                 "description": "Returns hotel data",
                 "operationId": "statusHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online)",
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1807,6 +2332,51 @@
                 }
             }
         },
+        "/hotel/showByStatus": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Show list of hotels by status",
+                "description": "Returns hotel data",
+                "operationId": "showByStatusHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "limit": {
+                                        "type": "integer",
+                                        "example": "-1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel/detail": {
             "post": {
                 "tags": [
@@ -1833,6 +2403,47 @@
                                     "check_out": {
                                         "type": "string",
                                         "example": "2023-03-12"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel/detailForAdmin": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Show detail hotel for admin page",
+                "description": "Returns hotel data",
+                "operationId": "detailForAdminHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
