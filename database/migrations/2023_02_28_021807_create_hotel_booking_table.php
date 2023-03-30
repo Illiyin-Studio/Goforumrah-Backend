@@ -31,7 +31,9 @@ return new class extends Migration
             $table->string('guest_title');
             $table->string('guest_fullname');
             $table->double('price_amount')->nullable();
+            $table->string('room_number')->nullable();
             $table->smallInteger('status')->default(0);
+            $table->smallInteger('reservation_status')->default(0);
             $table->string('note')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);

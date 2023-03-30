@@ -8,6 +8,8 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
+use App\Http\Controllers\HotelBusinessDashboardController;
+use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
@@ -123,6 +125,17 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-booking/reject', [HotelBookingController::class, 'reject'])->name('hotel-booking--reject');
     Route::post('/hotel-booking/cancel', [HotelBookingController::class, 'cancel'])->name('hotel-booking--cancel');
 
+    Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
+    Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
+
+    Route::post('/hotel-business-reservation/show', [HotelBusinessReservationController::class, 'show'])->name('hotel-business-reservation--show');
+    Route::post('/hotel-business-reservation/detail', [HotelBusinessReservationController::class, 'detail'])->name('hotel-business-reservation--detail');
+    Route::post('/hotel-business-reservation/update-note', [HotelBusinessReservationController::class, 'updateNote'])->name('hotel-business-reservation--update-note');
+    Route::post('/hotel-business-reservation/mark-as-checkin', [HotelBusinessReservationController::class, 'markAsCheckin'])->name('hotel-business-reservation--mark-as-checkin');
+    Route::post('/hotel-business-reservation/mark-as-checkout', [HotelBusinessReservationController::class, 'markAsCheckout'])->name('hotel-business-reservation--mark-as-checkout');
+    Route::post('/hotel-business-reservation/mark-as-noshow', [HotelBusinessReservationController::class, 'markAsNoshow'])->name('hotel-business-reservation--mark-as-noshow');
+    Route::post('/hotel-business-reservation/mark-invalid-creditcard', [HotelBusinessReservationController::class, 'markInvalidCreditcard'])->name('hotel-business-reservation--mark-invalid-creditcard');
+    Route::post('/hotel-business-reservation/report-guest-misconduct', [HotelBusinessReservationController::class, 'reportGuestMisconduct'])->name('hotel-business-reservation--report-guest-misconduct');
 
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
