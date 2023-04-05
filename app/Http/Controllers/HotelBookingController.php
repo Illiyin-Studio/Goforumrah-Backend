@@ -196,7 +196,7 @@ class HotelBookingController extends Controller
      *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
      *              @OA\Property(property="card_type", type="string", example="Visa"),
      *              @OA\Property(property="expired_date", type="string", example="10/25"),
-     *              @OA\Property(property="cvv", type="string", example="Solikin Title"),
+     *              @OA\Property(property="cvv", type="string", example="122"),
      *          )
      *      ),
      *      @OA\Response(

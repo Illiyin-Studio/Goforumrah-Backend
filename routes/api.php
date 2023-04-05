@@ -10,7 +10,9 @@ use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
 use App\Http\Controllers\HotelBusinessDashboardController;
 use App\Http\Controllers\HotelBusinessReservationController;
+use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
+use App\Http\Controllers\CarBusinessBookingController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
 use App\Http\Controllers\HotelFacilitiesController;
@@ -47,13 +49,18 @@ Route::post('/hotel-business/email-verification/verify', [HotelBusinessControlle
 Route::post('/hotel-business/forgot-password/request', [HotelBusinessController::class, 'forgotPasswordRequest'])->name('hotel-customer--forgot-password-request');
 Route::post('/hotel-business/forgot-password/submit', [HotelBusinessController::class, 'forgotPasswordSubmit'])->name('hotel-customer--forgot-password-submit');
 
-Route::post('/car-business/store', [CarBusinessController::class, 'store'])->name('car-customer--store');
-Route::post('/car-business/email-verification/resend', [CarBusinessController::class, 'emailVerificationResend'])->name('car-customer--email-verification-resend');
-Route::post('/car-business/email-verification/verify', [CarBusinessController::class, 'emailVerificationVerify'])->name('car-customer--email-verification-verify');
-Route::post('/car-business/forgot-password/request', [CarBusinessController::class, 'forgotPasswordRequest'])->name('car-customer--forgot-password-request');
-Route::post('/car-business/forgot-password/submit', [CarBusinessController::class, 'forgotPasswordSubmit'])->name('car-customer--forgot-password-submit');
+Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-customer--store');
+Route::post('/car-business/login', [CarBusinessAccountController::class, 'login'])->name('car-customer--login');
+Route::post('/car-business/email-verification/resend', [CarBusinessAccountController::class, 'emailVerificationResend'])->name('car-customer--email-verification-resend');
+Route::post('/car-business/email-verification/verify', [CarBusinessAccountController::class, 'emailVerificationVerify'])->name('car-customer--email-verification-verify');
+Route::post('/car-business/forgot-password/request', [CarBusinessAccountController::class, 'forgotPasswordRequest'])->name('car-customer--forgot-password-request');
+Route::post('/car-business/forgot-password/submit', [CarBusinessAccountController::class, 'forgotPasswordSubmit'])->name('car-customer--forgot-password-submit');
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
+Route::post('/customer/login', [CustomerController::class, 'login'])->name('customer--login');
+Route::post('/customer/social-login', [CustomerController::class, 'socialLogin'])->name('customer--social-login');
+Route::post('/customer/phone-login-request', [CustomerController::class, 'phoneLoginRequest'])->name('customer--phone-login-request');
+Route::post('/customer/phone-login-verify', [CustomerController::class, 'phoneLoginVerify'])->name('customer--phone-login-verify');
 Route::post('/customer/email-verification/resend', [CustomerController::class, 'emailVerificationResend'])->name('customer--email-verification-resend');
 Route::post('/customer/email-verification/verify', [CustomerController::class, 'emailVerificationVerify'])->name('customer--email-verification-verify');
 Route::post('/customer/forgot-password/request', [CustomerController::class, 'forgotPasswordRequest'])->name('customer--forgot-password-request');
@@ -81,6 +88,28 @@ Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+
+    Route::post('/customer/personal/show', [CustomerController::class, 'personalShow'])->name('customer--personal-show');
+    Route::post('/customer/personal/update', [CustomerController::class, 'personalUpdate'])->name('customer--personal-update');
+    Route::post('/customer/payment/show', [CustomerController::class, 'paymentShow'])->name('customer--payment-show');
+    Route::post('/customer/payment/update', [CustomerController::class, 'paymentUpdate'])->name('customer--payment-update');
+    Route::post('/customer/notification/show', [CustomerController::class, 'notificationShow'])->name('customer--notification-show');
+    Route::post('/customer/notification/update', [CustomerController::class, 'notificationUpdate'])->name('customer--notification-update');
+    Route::post('/customer/remove-active-session', [CustomerController::class, 'removeActiveSession'])->name('customer--remove-active-session');
+
+    Route::post('/car-business/details/store', [CarBusinessController::class, 'detailsStore'])->name('car-customer--details-store');
+    Route::post('/car-business/details/show', [CarBusinessController::class, 'detailsShow'])->name('car-customer--details-show');
+    Route::post('/car-business/location/store', [CarBusinessController::class, 'locationStore'])->name('car-customer--location-store');
+    Route::post('/car-business/location/show', [CarBusinessController::class, 'locationShow'])->name('car-customer--location-show');
+    Route::post('/car-business/working-time/store', [CarBusinessController::class, 'workingTimeStore'])->name('car-customer--working-time-store');
+    Route::post('/car-business/working-time/show', [CarBusinessController::class, 'workingTimeShow'])->name('car-customer--working-time-show');
+    Route::post('/car-business/fleet/store', [CarBusinessController::class, 'fleetStore'])->name('car-customer--fleet-store');
+    Route::post('/car-business/fleet/show', [CarBusinessController::class, 'fleetShow'])->name('car-customer--fleet-show');
+    Route::post('/car-business/allocate-fleet', [CarBusinessController::class, 'allocateFleet'])->name('car-customer--allocate-fleet');
+    Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-customer--set-pricing');
+
+    Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
+    Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
 
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');

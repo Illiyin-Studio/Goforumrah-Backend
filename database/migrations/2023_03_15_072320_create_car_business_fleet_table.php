@@ -22,8 +22,12 @@ return new class extends Migration
             $table->string('model');
             $table->string('edition');
             $table->string('transmission');
-            $table->integer('aircon')->default(0);
+            $table->smallInteger('aircon')->default(0);
             $table->integer('quantity')->default(0);
+            $table->integer('total_car')->nullable();
+            $table->double('price')->nullable();
+            $table->double('price_pay')->nullable();
+            $table->integer('rented_count')->default(0);
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

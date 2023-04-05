@@ -739,6 +739,51 @@
                 }
             }
         },
+        "/car-business/login": {
+            "post": {
+                "tags": [
+                    "Car Business Account"
+                ],
+                "summary": "Login of car business",
+                "description": "Returns car business data",
+                "operationId": "loginCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/email-verification/resend": {
             "post": {
                 "tags": [
@@ -915,6 +960,646 @@
                 }
             }
         },
+        "/car-business-booking/filters": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "Show filters of cars car business booking",
+                "description": "Returns cars car business booking data",
+                "operationId": "filtersCarBusinessBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - This API is for retrieve list filters at booking car page"
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business-booking/show": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "Show list of fleet car business",
+                "description": "Returns fleet car business data",
+                "operationId": "showFleetCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - supplier is <b>array datatype</b>\n                    <br> - car_brand is <b>array datatype</b>\n                    <br> - specification is <b>array datatype</b>\n                    <br> - passenger (1 = <5 passenger) / (2 = 5-6 passenger) / (3 = >6 passenger)\n                    <br> - remove passenger object for retrieve with all passenger filter\n                    <br> - sort_by (1 = cheapest, 2 = most expensive, 3 = most rented) default = 1",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "drop_off": {
+                                        "type": "string",
+                                        "example": "Riyadh"
+                                    },
+                                    "check_in": {
+                                        "type": "string",
+                                        "example": "2023-03-11"
+                                    },
+                                    "check_out": {
+                                        "type": "string",
+                                        "example": "2023-03-12"
+                                    },
+                                    "price_range": {
+                                        "type": "string",
+                                        "example": "100-1000"
+                                    },
+                                    "passenger": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    },
+                                    "sort_by": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "supplier": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "SC Cars",
+                                            "SC Cars 2"
+                                        ]
+                                    },
+                                    "car_brand": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "BMW",
+                                            "Toyota"
+                                        ]
+                                    },
+                                    "specification": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "Air-Conditioning",
+                                            "Manual"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/details/store": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Store new or update car business details",
+                "description": "Returns car business details data",
+                "operationId": "storeDetailsBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "company_name": {
+                                        "type": "string",
+                                        "example": "Solikin Company"
+                                    },
+                                    "trading_as": {
+                                        "type": "string",
+                                        "example": "SC Cars"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "Riyal"
+                                    },
+                                    "language": {
+                                        "type": "string",
+                                        "example": "Arab"
+                                    },
+                                    "vat_number": {
+                                        "type": "string",
+                                        "example": "SA0123456789"
+                                    },
+                                    "registration_number": {
+                                        "type": "string",
+                                        "example": "CSA987654321"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/details/show": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Show new or update car business details",
+                "description": "Returns car business details data",
+                "operationId": "showDetailsBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/location/store": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Store new or update car business location",
+                "description": "Returns car business location data",
+                "operationId": "storeLocationBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "address_line1": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
+                                    },
+                                    "address_line2": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
+                                    },
+                                    "direction": {
+                                        "type": "string",
+                                        "example": "Left hand side of the car park is the main gate."
+                                    },
+                                    "region": {
+                                        "type": "string",
+                                        "example": "Riyadh"
+                                    },
+                                    "postcode": {
+                                        "type": "string",
+                                        "example": "11461"
+                                    },
+                                    "emergency_contact": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/location/show": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Show new or update car business location",
+                "description": "Returns car business location data",
+                "operationId": "showLocationBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/working-time/store": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Store new or update car business working time",
+                "description": "Returns car business working time data",
+                "operationId": "storeWorkingTimeBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - day_name is <b>required</b>\n                    <br> - Empty object if you don't want to change data\n                    <br> - Status (0 = closed, 1 = open)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "day_name": {
+                                        "type": "string",
+                                        "example": "Monday"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "from": {
+                                        "type": "string",
+                                        "example": "09:00"
+                                    },
+                                    "to": {
+                                        "type": "string",
+                                        "example": "20:00"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/working-time/show": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Show new or update car business working time",
+                "description": "Returns car business working time data",
+                "operationId": "showWorkingTimeBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/fleet/store": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Store new or update car business fleet",
+                "description": "Returns car business fleet data",
+                "operationId": "storeFleetBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_car_business_fleet object for create new data Car Business Fleet <b>or</b>\n                    <br> - Fill in the id_car_business_fleet object for update data Car Business Fleet\n                    <br> - id_car_business is required for new data\n                    <br> - fuel_type is required for new data\n                    <br> - car_brand is required for new data\n                    <br> - model is required for new data\n                    <br> - edition is required for new data\n                    <br> - transmission is required for new data\n                    <br> - aircon (1 = yes, 0 = no)\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "fuel_type": {
+                                        "type": "string",
+                                        "example": "Hydrogen"
+                                    },
+                                    "car_brand": {
+                                        "type": "string",
+                                        "example": "BMW"
+                                    },
+                                    "model": {
+                                        "type": "string",
+                                        "example": "1 Series"
+                                    },
+                                    "edition": {
+                                        "type": "string",
+                                        "example": "11 6i 5dr"
+                                    },
+                                    "transmission": {
+                                        "type": "string",
+                                        "example": "Automatic"
+                                    },
+                                    "aircon": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "quantity": {
+                                        "type": "string",
+                                        "example": "4"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/fleet/show": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Show new or update car business fleet",
+                "description": "Returns car business fleet data",
+                "operationId": "showFleetBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data\n                    <br> - Fill id_car_business to retrieve group by id_car_business",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/allocate-fleet": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Allocate car business fleet",
+                "description": "Returns car business fleet data",
+                "operationId": "allocateFleetBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "total_car": {
+                                        "type": "integer",
+                                        "example": "6"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business/set-pricing": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Set pricing of car business",
+                "description": "Returns car business data",
+                "operationId": "setPricingBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "price": {
+                                        "type": "integer",
+                                        "example": "112.75"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/store": {
             "post": {
                 "tags": [
@@ -952,7 +1637,7 @@
                                     },
                                     "phone": {
                                         "type": "string",
-                                        "example": "+62896875448312"
+                                        "example": "+6289687058734"
                                     },
                                     "status": {
                                         "type": "string",
@@ -961,6 +1646,337 @@
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/personal/show": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Show personal data of customer",
+                "description": "Returns personal customer data",
+                "operationId": "personalShowCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/personal/update": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Update personal data of customer",
+                "description": "Returns personal customer data",
+                "operationId": "personalUpdateCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Solikin"
+                                    },
+                                    "fullname": {
+                                        "type": "string",
+                                        "example": "Muhammad Solikin Al Ori"
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    },
+                                    "nationality": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "birth": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2001-01-01"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia"
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "example": "Male"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Mecca"
+                                    },
+                                    "postcode": {
+                                        "type": "string",
+                                        "example": "15121"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/payment/show": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Show payment data of customer",
+                "description": "Returns payment customer data",
+                "operationId": "paymentShowCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/payment/update": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Update payment data of customer",
+                "description": "Returns payment customer data",
+                "operationId": "paymentUpdateCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "card_name": {
+                                        "type": "string",
+                                        "example": "Solikin"
+                                    },
+                                    "card_number": {
+                                        "type": "string",
+                                        "example": "8823994311925543"
+                                    },
+                                    "card_type": {
+                                        "type": "string",
+                                        "example": "Visa"
+                                    },
+                                    "expired_date": {
+                                        "type": "string",
+                                        "example": "10/25"
+                                    },
+                                    "cvv": {
+                                        "type": "string",
+                                        "example": "122"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/notification/show": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Show notification data of customer",
+                "description": "Returns notification customer data",
+                "operationId": "notificationShowCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/notification/update": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Update notification data of customer",
+                "description": "Returns notification customer data",
+                "operationId": "notificationUpdateCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "card_name": {
+                                        "type": "string",
+                                        "example": "Solikin"
+                                    },
+                                    "card_number": {
+                                        "type": "string",
+                                        "example": "8823994311925543"
+                                    },
+                                    "card_type": {
+                                        "type": "string",
+                                        "example": "Visa"
+                                    },
+                                    "expired_date": {
+                                        "type": "string",
+                                        "example": "10/25"
+                                    },
+                                    "cvv": {
+                                        "type": "string",
+                                        "example": "122"
                                     }
                                 },
                                 "type": "object"
@@ -1176,7 +2192,7 @@
                                 "properties": {
                                     "phone": {
                                         "type": "string",
-                                        "example": "+62896875448312"
+                                        "example": "+6289687058734"
                                     }
                                 },
                                 "type": "object"
@@ -1217,11 +2233,228 @@
                                 "properties": {
                                     "phone": {
                                         "type": "string",
-                                        "example": "+62896875448312"
+                                        "example": "+6289687058734"
                                     },
                                     "code": {
                                         "type": "string",
                                         "example": "PS0YPO"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/login": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Login of customer",
+                "description": "Returns customer data",
+                "operationId": "loginCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/social-login": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Login with social account of customer",
+                "description": "Returns customer data",
+                "operationId": "socialLoginCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - social_ids is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "social_ids": {
+                                        "type": "string",
+                                        "example": "jkasI223AKJSD"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/phone-login-request": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Login request with phone account of customer",
+                "description": "Returns customer data",
+                "operationId": "phoneLoginRequestCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - phone is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/phone-login-verify": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Login verify with phone account of customer",
+                "description": "Returns customer data",
+                "operationId": "phoneLoginVerifyCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - phone is <b>required</b>\n                    <br> - code is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "RT92F1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/remove-active-session": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Remove active session of customer",
+                "description": "Returns customer data",
+                "operationId": "removeActiveSessionCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -1521,7 +2754,7 @@
                                     },
                                     "cvv": {
                                         "type": "string",
-                                        "example": "Solikin Title"
+                                        "example": "122"
                                     }
                                 },
                                 "type": "object"
@@ -2185,6 +3418,51 @@
                 }
             }
         },
+        "/hotel-business-reservation/update-note": {
+            "post": {
+                "tags": [
+                    "Hotel Business Reservation"
+                ],
+                "summary": "Update note of hotel business reservation",
+                "description": "Returns hotel business reservation data",
+                "operationId": "updateNoteHotelBusinessReservation",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - note is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "example": "Additional information"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-business-reservation/mark-as-checkin": {
             "post": {
                 "tags": [
@@ -2370,7 +3648,7 @@
                                     },
                                     "note": {
                                         "type": "string",
-                                        "example": "Guest mistakenly attempted theft"
+                                        "example": "Guest mistakenly attempted theft."
                                     }
                                 },
                                 "type": "object"

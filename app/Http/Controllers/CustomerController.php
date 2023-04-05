@@ -13,6 +13,9 @@ use PHPMailer\PHPMailer\Exception;
 use Twilio\Rest\Client;
 
 use App\Models\Customer;
+use App\Models\CustomerPersonal;
+use App\Models\CustomerPayment;
+use App\Models\CustomerNotification;
 use App\Models\AuthenticationToken;
 
 class CustomerController extends Controller
@@ -41,7 +44,7 @@ class CustomerController extends Controller
      *              @OA\Property(property="social_ids", type="string", example=null),
      *              @OA\Property(property="email", type="email", example="solikin@test.co"),
      *              @OA\Property(property="password", type="string", example="solikin"),
-     *              @OA\Property(property="phone", type="string", example="+62896875448312"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="status", type="string", example=null),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
      *          )
@@ -103,12 +106,13 @@ class CustomerController extends Controller
 
             }else if($type_login == 2 || $type_login == 3){
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
-
+                
                 $usedData = Customer::where('social_ids', $social_ids)
                     ->where('type_customer', 1)
                     ->first();
 
                 if ($usedData) $data = $usedData;
+                else {if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);}
                 $data->status = $status;
 
             }else{
@@ -181,7 +185,7 @@ class CustomerController extends Controller
             $data->phone_code = $phone_code;
             $data->save();
 
-            $receiverNumber = "+6289687058734";
+            $receiverNumber = $data->phone;
             $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
       
             try {
@@ -200,6 +204,458 @@ class CustomerController extends Controller
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
         }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/personal/show",
+     *      operationId="personalShowCustomer",
+     *      tags={"Customer"},
+     *      summary="Show personal data of customer",
+     *      description="Returns personal customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function personalShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerPersonal::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) {
+            $data = new CustomerPersonal();
+            $data->id_customer = $id_customer;
+            $data->email = $customer->email;
+            $data->phone = $customer->phone;
+            $data->save();
+
+            $data = CustomerPayment::where('id_customer', $id_customer)
+                ->first();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/personal/update",
+     *      operationId="personalUpdateCustomer",
+     *      tags={"Customer"},
+     *      summary="Update personal data of customer",
+     *      description="Returns personal customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="title", type="string", example="Solikin"),
+     *              @OA\Property(property="fullname", type="string", example="Muhammad Solikin Al Ori"),
+     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *              @OA\Property(property="nationality", type="string", example=""),
+     *              @OA\Property(property="birth", type="date", example="2001-01-01"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="gender", type="string", example="Male"),
+     *              @OA\Property(property="address", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="city", type="string", example="Mecca"),
+     *              @OA\Property(property="postcode", type="string", example="15121"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function personalUpdate(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'title',
+            'fullname',
+            'email',
+            'phone',
+            'nationality',
+            'birth',
+            'country',
+            'gender',
+            'address',
+            'city',
+            'postcode',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $title = $requestData['title'] ?? null;
+        $fullname = $requestData['fullname'] ?? null;
+        $email = $requestData['email'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+        $nationality = $requestData['nationality'] ?? null;
+        $birth = $requestData['birth'] ?? null;
+        $country = $requestData['country'] ?? null;
+        $gender = $requestData['gender'] ?? null;
+        $address = $requestData['address'] ?? null;
+        $city = $requestData['city'] ?? null;
+        $postcode = $requestData['postcode'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerPersonal::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) $data = new CustomerPersonal();
+
+        $id_customer && $data->id_customer = $id_customer;
+        $title && $data->title = $title;
+        $fullname && $data->fullname = $fullname;
+        $email && $data->email = $email;
+        $phone && $data->phone = $phone;
+        $nationality && $data->nationality = $nationality;
+        $birth && $data->birth = $birth;
+        $country && $data->country = $country;
+        $gender && $data->gender = $gender;
+        $address && $data->address = $address;
+        $city && $data->city = $city;
+        $postcode && $data->postcode = $postcode;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/payment/show",
+     *      operationId="paymentShowCustomer",
+     *      tags={"Customer"},
+     *      summary="Show payment data of customer",
+     *      description="Returns payment customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function paymentShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerPayment::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) {
+            $data = new CustomerPayment();
+            $data->id_customer = $id_customer;
+            $data->save();
+
+            $data = CustomerPayment::where('id_customer', $id_customer)
+                ->first();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/payment/update",
+     *      operationId="paymentUpdateCustomer",
+     *      tags={"Customer"},
+     *      summary="Update payment data of customer",
+     *      description="Returns payment customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="card_name", type="string", example="Solikin"),
+     *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
+     *              @OA\Property(property="card_type", type="string", example="Visa"),
+     *              @OA\Property(property="expired_date", type="string", example="10/25"),
+     *              @OA\Property(property="cvv", type="string", example="122"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function paymentUpdate(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'card_name',
+            'card_number',
+            'card_type',
+            'expired_date',
+            'cvv',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $card_name = $requestData['card_name'] ?? null;
+        $card_number = $requestData['card_number'] ?? null;
+        $card_type = $requestData['card_type'] ?? null;
+        $expired_date = $requestData['expired_date'] ?? null;
+        $cvv = $requestData['cvv'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerPayment::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) $data = new CustomerPayment();
+
+        $id_customer && $data->id_customer = $id_customer;
+        $card_name && $data->card_name = $card_name;
+        $card_number && $data->card_number = $card_number;
+        $card_type && $data->card_type = $card_type;
+        $expired_date && $data->expired_date = $expired_date;
+        $cvv && $data->cvv = $cvv;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/notification/show",
+     *      operationId="notificationShowCustomer",
+     *      tags={"Customer"},
+     *      summary="Show notification data of customer",
+     *      description="Returns notification customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function notificationShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerNotification::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) {
+            $data = new CustomerNotification();
+            $data->id_customer = $id_customer;
+            $data->save();
+
+            $data = CustomerNotification::where('id_customer', $id_customer)
+                ->first();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/notification/update",
+     *      operationId="notificationUpdateCustomer",
+     *      tags={"Customer"},
+     *      summary="Update notification data of customer",
+     *      description="Returns notification customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="card_name", type="string", example="Solikin"),
+     *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
+     *              @OA\Property(property="card_type", type="string", example="Visa"),
+     *              @OA\Property(property="expired_date", type="string", example="10/25"),
+     *              @OA\Property(property="cvv", type="string", example="122"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function notificationUpdate(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'card_name',
+            'card_number',
+            'card_type',
+            'expired_date',
+            'cvv',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $card_name = $requestData['card_name'] ?? null;
+        $card_number = $requestData['card_number'] ?? null;
+        $card_type = $requestData['card_type'] ?? null;
+        $expired_date = $requestData['expired_date'] ?? null;
+        $cvv = $requestData['cvv'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $data = CustomerNotification::where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) $data = new CustomerNotification();
+
+        $id_customer && $data->id_customer = $id_customer;
+        $card_name && $data->card_name = $card_name;
+        $card_number && $data->card_number = $card_number;
+        $card_type && $data->card_type = $card_type;
+        $expired_date && $data->expired_date = $expired_date;
+        $cvv && $data->cvv = $cvv;
+        $data->save();
 
         return ResultHelpers::success($data, 200, true);
     }
@@ -556,7 +1012,7 @@ class CustomerController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="phone", type="string", example="+62896875448312"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *          )
      *      ),
      *      @OA\Response(
@@ -596,7 +1052,7 @@ class CustomerController extends Controller
                 $phone_code = strtoupper(Str::random(6));
                 $data->phone_code = $phone_code;
 
-                $receiverNumber = "+6289687058734";
+                $receiverNumber = $data->phone;
                 $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
 
                 try {
@@ -641,7 +1097,7 @@ class CustomerController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="phone", type="string", example="+62896875448312"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="code", type="string", example="PS0YPO"),
      *          )
      *      ),
@@ -687,5 +1143,367 @@ class CustomerController extends Controller
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
             
         return ResultHelpers::success('Account has been activated.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/login",
+     *      operationId="loginCustomer",
+     *      tags={"Customer"},
+     *      summary="Login of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email is <b>required</b>
+                    <br> - password is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function login(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $password = $requestData['password'] ?? null;
+
+        $data = Customer::where('email', $email)
+            ->select([
+                'id_customer',
+                'email',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+        $decrypt = Hash::check($password, $data->password);
+        if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/social-login",
+     *      operationId="socialLoginCustomer",
+     *      tags={"Customer"},
+     *      summary="Login with social account of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email is <b>required</b>
+                    <br> - social_ids is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="social_ids", type="string", example="jkasI223AKJSD"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function socialLogin(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'social_ids',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $social_ids = $requestData['social_ids'] ?? null;
+
+        $data = Customer::where('email', $email)
+            ->where('social_ids', $social_ids)
+            ->select([
+                'id_customer',
+                'email',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/phone-login-request",
+     *      operationId="phoneLoginRequestCustomer",
+     *      tags={"Customer"},
+     *      summary="Login request with phone account of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - phone is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function phoneLoginRequest(Request $request)
+    {
+        $requestData = $request->only([
+            'phone',
+        ]);
+
+        $phone = $requestData['phone'] ?? null;
+
+        $data = Customer::where('phone', $phone)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+            $phone_code = strtoupper(Str::random(6));
+            $data->phone_code = $phone_code;
+
+            $receiverNumber = $data->phone;
+            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+
+            try {
+                $account_sid = env("TWILIO_SID");
+                $auth_token = env("TWILIO_TOKEN");
+                $twilio_number = env("TWILIO_FROM");
+      
+                $client = new Client($account_sid, $auth_token);
+                $client->messages->create($receiverNumber, [
+                    'from' => $twilio_number, 
+                    'body' => $message]);
+      
+                $data->save();
+                return ResultHelpers::success('SMS Sent Successfully.', 200, true);
+      
+            } catch (Exception $e) {
+                return ResultHelpers::success('Error sent SMS.', 200, true);
+            }
+
+        }else{
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+        }
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/phone-login-verify",
+     *      operationId="phoneLoginVerifyCustomer",
+     *      tags={"Customer"},
+     *      summary="Login verify with phone account of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - phone is <b>required</b>
+                    <br> - code is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *              @OA\Property(property="code", type="string", example="RT92F1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function phoneLoginVerify(Request $request)
+    {
+        $requestData = $request->only([
+            'phone',
+            'code',
+        ]);
+
+        $phone = $requestData['phone'] ?? null;
+        $code = $requestData['code'] ?? null;
+
+        if($code) $code = strtoupper($code);
+        $data = Customer::where('phone', $phone)
+            ->select([
+                'id_customer',
+                'phone',
+                'phone_code',
+            ])
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        if($code == $data->phone_code){
+            $str_token = Str::random(100);
+            $expired = Carbon::now()->endOfDay();
+
+            $auth_token = new AuthenticationToken();
+            $auth_token->user_auth = "customer-".$data->id_customer;
+            $auth_token->token = $str_token;
+            $auth_token->expired = $expired;
+            $auth_token->save();
+
+            $data->phone_code = null;
+            $data->status == 0 && $data->status = 1;
+            $data->save();
+            $data['token'] = $str_token;
+            unset($data['phone_code']);
+
+            return ResultHelpers::success($data, 200, true);
+        }else{
+            return ResultHelpers::errors('Wrong code.', 400, false);
+        }
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/remove-active-session",
+     *      operationId="removeActiveSessionCustomer",
+     *      tags={"Customer"},
+     *      summary="Remove active session of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function removeActiveSession(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
+            ->forceDelete();
+
+        return ResultHelpers::success('Remove active session from all device successfully.', 200, true);
     }
 }

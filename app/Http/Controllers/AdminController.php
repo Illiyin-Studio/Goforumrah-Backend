@@ -176,7 +176,7 @@ class AdminController extends Controller
 
         AuthenticationToken::where('user_auth', 'api')
             ->where('expired', '<=', $expired->copy()->subDays(3))
-            ->delete();
+            ->forceDelete();
 
         return ResultHelpers::success($data, 200, true);
     }

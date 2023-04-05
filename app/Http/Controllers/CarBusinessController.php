@@ -4,43 +4,38 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Carbon\Carbon;
 
-use PHPMailer\PHPMailer\PHPMailer;  
-use PHPMailer\PHPMailer\Exception;
-
 use App\Models\CarBusiness;
-use App\Models\AuthenticationToken;
+use App\Models\CarBusinessCompanyDetails;
+use App\Models\CarBusinessFleet;
+use App\Models\CarBusinessLocation;
+use App\Models\CarBusinessWorkingTime;
 
 class CarBusinessController extends Controller
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/car-business/store",
-     *      operationId="storeCarBusiness",
-     *      tags={"Car Business Account"},
-     *      summary="Store new or update car business",
-     *      description="Returns car business data",
+     *      path="/car-business/details/store",
+     *      operationId="storeDetailsBusiness",
+     *      tags={"Car Business"},
+     *      summary="Store new or update car business details",
+     *      description="Returns car business details data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - Remove the id_car_business object for create new data Car Business <b>or</b>
-                    <br> - Fill in the id_car_business object for update data Car Business
-                    <br> - Empty object if you don't want to change data
-                    <br> - status (0 = need verification, 1 = verified)
-                    <br> - soft_delete (0 = active, 1 = deleted)",
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_car_business", type="int", example="1"),
-     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
-     *              @OA\Property(property="firstname", type="string", example="solikin"),
-     *              @OA\Property(property="lastname", type="string", example="solikin"),
-     *              @OA\Property(property="phone", type="string", example="+62896875448312"),
-     *              @OA\Property(property="password", type="string", example="solikin"),
-     *              @OA\Property(property="status", type="string", example=null),
-     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *              @OA\Property(property="company_name", type="string", example="Solikin Company"),
+     *              @OA\Property(property="trading_as", type="string", example="SC Cars"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="currency", type="string", example="Riyal"),
+     *              @OA\Property(property="language", type="string", example="Arab"),
+     *              @OA\Property(property="vat_number", type="string", example="SA0123456789"),
+     *              @OA\Property(property="registration_number", type="string", example="CSA987654321"),
      *          )
      *      ),
      *      @OA\Response(
@@ -61,101 +56,465 @@ class CarBusinessController extends Controller
      *      )
      * )
      */
-    public function store(Request $request)
+    public function detailsStore(Request $request)
     {
         $requestData = $request->only([
             'id_car_business',
-            'email',
-            'firstname',
-            'lastname',
-            'phone',
-            'password',
-            'status',
-            'soft_delete',
+            'company_name',
+            'trading_as',
+            'country',
+            'currency',
+            'language',
+            'vat_number',
+            'registration_number',
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
-        $email = $requestData['email'] ?? null;
-        $firstname = $requestData['firstname'] ?? null;
-        $lastname = $requestData['lastname'] ?? null;
-        $phone = $requestData['phone'] ?? null;
-        $password = $requestData['password'] ?? null;
-        $status = $requestData['status'] ?? null;
-        $soft_delete = $requestData['soft_delete'] ?? null;
+        $company_name = $requestData['company_name'] ?? null;
+        $trading_as = $requestData['trading_as'] ?? null;
+        $country = $requestData['country'] ?? null;
+        $currency = $requestData['currency'] ?? null;
+        $language = $requestData['language'] ?? null;
+        $vat_number = $requestData['vat_number'] ?? null;
+        $registration_number = $requestData['registration_number'] ?? null;
 
-        if($id_car_business != null){
-            $data = CarBusiness::find($id_car_business);
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        $data = CarBusinessCompanyDetails::where('id_car_business', $id_car_business)
+            ->first();
+
+        if(!$data){
+            $data = new CarBusinessCompanyDetails();
+            $data->id_car_business = $id_car_business;
+        }
+
+        $company_name && $data->company_name = $company_name;
+        $trading_as && $data->trading_as = $trading_as;
+        $country && $data->country = $country;
+        $currency && $data->currency = $currency;
+        $language && $data->language = $language;
+        $vat_number && $data->vat_number = $vat_number;
+        $registration_number && $data->registration_number = $registration_number;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/details/show",
+     *      operationId="showDetailsBusiness",
+     *      tags={"Car Business"},
+     *      summary="Show new or update car business details",
+     *      description="Returns car business details data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function detailsShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        $data = CarBusinessCompanyDetails::where('id_car_business', $id_car_business)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/location/store",
+     *      operationId="storeLocationBusiness",
+     *      tags={"Car Business"},
+     *      summary="Store new or update car business location",
+     *      description="Returns car business location data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *              @OA\Property(property="address_line1", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="address_line2", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="direction", type="string", example="Left hand side of the car park is the main gate."),
+     *              @OA\Property(property="region", type="string", example="Riyadh"),
+     *              @OA\Property(property="postcode", type="string", example="11461"),
+     *              @OA\Property(property="emergency_contact", type="string", example="+6289687058734"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function locationStore(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+            'address_line1',
+            'address_line2',
+            'direction',
+            'region',
+            'postcode',
+            'emergency_contact',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $address_line1 = $requestData['address_line1'] ?? null;
+        $address_line2 = $requestData['address_line2'] ?? null;
+        $direction = $requestData['direction'] ?? null;
+        $region = $requestData['region'] ?? null;
+        $postcode = $requestData['postcode'] ?? null;
+        $emergency_contact = $requestData['emergency_contact'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        $data = CarBusinessLocation::where('id_car_business', $id_car_business)
+            ->first();
+
+        if(!$data){
+            $data = new CarBusinessLocation();
+            $data->id_car_business = $id_car_business;
+        }
+
+        $address_line1 && $data->address_line1 = $address_line1;
+        $address_line2 && $data->address_line2 = $address_line2;
+        $direction && $data->direction = $direction;
+        $region && $data->region = $region;
+        $postcode && $data->postcode = $postcode;
+        $emergency_contact && $data->emergency_contact = $emergency_contact;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/location/show",
+     *      operationId="showLocationBusiness",
+     *      tags={"Car Business"},
+     *      summary="Show new or update car business location",
+     *      description="Returns car business location data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function locationShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        $data = CarBusinessCompanyLocation::where('id_car_business', $id_car_business)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/working-time/store",
+     *      operationId="storeWorkingTimeBusiness",
+     *      tags={"Car Business"},
+     *      summary="Store new or update car business working time",
+     *      description="Returns car business working time data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - day_name is <b>required</b>
+                    <br> - Empty object if you don't want to change data
+                    <br> - Status (0 = closed, 1 = open)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *              @OA\Property(property="day_name", type="string", example="Monday"),
+     *              @OA\Property(property="status", type="string", example="1"),
+     *              @OA\Property(property="from", type="string", example="09:00"),
+     *              @OA\Property(property="to", type="string", example="20:00"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function workingTimeStore(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+            'day_name',
+            'status',
+            'from',
+            'to',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $day_name = $requestData['day_name'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $from = $requestData['from'] ?? null;
+        $to = $requestData['to'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        if (!$day_name) return ResultHelpers::errors('Day Name is required.', 400, false);
+        $data = CarBusinessWorkingTime::where('id_car_business', $id_car_business)
+            ->where('day_name', $day_name)
+            ->first();
+
+        if(!$data){
+            $data = new CarBusinessWorkingTime();
+            $data->id_car_business = $id_car_business;
+            $data->day_name = $day_name;
+        }
+
+        $status != null && $data->status = $status;
+        $from && $data->from = $from;
+        $to && $data->to = $to;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/working-time/show",
+     *      operationId="showWorkingTimeBusiness",
+     *      tags={"Car Business"},
+     *      summary="Show new or update car business working time",
+     *      description="Returns car business working time data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function workingTimeShow(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+        $data = CarBusinessWorkingTime::where('id_car_business', $id_car_business)
+            ->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/fleet/store",
+     *      operationId="storeFleetBusiness",
+     *      tags={"Car Business"},
+     *      summary="Store new or update car business fleet",
+     *      description="Returns car business fleet data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_car_business_fleet object for create new data Car Business Fleet <b>or</b>
+                    <br> - Fill in the id_car_business_fleet object for update data Car Business Fleet
+                    <br> - id_car_business is required for new data
+                    <br> - fuel_type is required for new data
+                    <br> - car_brand is required for new data
+                    <br> - model is required for new data
+                    <br> - edition is required for new data
+                    <br> - transmission is required for new data
+                    <br> - aircon (1 = yes, 0 = no)
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *              @OA\Property(property="fuel_type", type="string", example="Hydrogen"),
+     *              @OA\Property(property="car_brand", type="string", example="BMW"),
+     *              @OA\Property(property="model", type="string", example="1 Series"),
+     *              @OA\Property(property="edition", type="string", example="11 6i 5dr"),
+     *              @OA\Property(property="transmission", type="string", example="Automatic"),
+     *              @OA\Property(property="aircon", type="string", example="1"),
+     *              @OA\Property(property="quantity", type="string", example="4"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function fleetStore(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business_fleet',
+            'id_car_business',
+            'fuel_type',
+            'car_brand',
+            'model',
+            'edition',
+            'transmission',
+            'aircon',
+            'quantity',
+        ]);
+
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $fuel_type = $requestData['fuel_type'] ?? null;
+        $car_brand = $requestData['car_brand'] ?? null;
+        $model = $requestData['model'] ?? null;
+        $edition = $requestData['edition'] ?? null;
+        $transmission = $requestData['transmission'] ?? null;
+        $aircon = $requestData['aircon'] ?? null;
+        $quantity = $requestData['quantity'] ?? null;
+
+        if($id_car_business_fleet != null){
+            $data = CarBusinessFleet::find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
         }else{
-            if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
-            if (!$firstname) return ResultHelpers::errors('Firstname must filled for new data.', 400, false);
-            if (!$lastname) return ResultHelpers::errors('Lastname must filled for new data.', 400, false);
-            if (!$phone) return ResultHelpers::errors('Phone number must filled for new data', 400, false);
-            if (!$password) return ResultHelpers::errors('Password must filled for new data', 400, false);
-
-            $usedData = CarBusiness::where('email', $email)
-                ->first();
-
-            if ($usedData) return ResultHelpers::errors('Email or Username is already in use.', 400, false);
+            if (!$id_car_business) return ResultHelpers::errors('ID Car Business must filled for new data.', 400, false);
+            if (!$fuel_type) return ResultHelpers::errors('Fuel Type must filled for new data.', 400, false);
+            if (!$car_brand) return ResultHelpers::errors('Car Brand must filled for new data.', 400, false);
+            if (!$model) return ResultHelpers::errors('Model must filled for new data', 400, false);
+            if (!$edition) return ResultHelpers::errors('Edition must filled for new data', 400, false);
+            if (!$transmission) return ResultHelpers::errors('Transmission must filled for new data', 400, false);
             
-            $data = new CarBusiness();
+            $data = new CarBusinessFleet();
         }
 
-        $email && $data->email = $email;
-        $firstname && $data->firstname = $firstname;
-        $lastname && $data->lastname = $lastname;
-        $password && $password = Hash::make($password);
-        $password && $data->password = $password;
-        $phone && $data->phone = $phone;
-        $status && $data->status = $status;
-        $soft_delete != null && $data->soft_delete = $soft_delete;
+        $id_car_business && $data->id_car_business = $id_car_business;
+        $fuel_type && $data->fuel_type = $fuel_type;
+        $car_brand && $data->car_brand = $car_brand;
+        $model && $data->model = $model;
+        $edition && $data->edition = $edition;
+        $transmission && $data->transmission = $transmission;
+        $aircon && $data->aircon = $aircon;
+        $quantity && $data->quantity = $quantity;
         $data->save();
 
-        if($data->status == 0){
-            $email_code = Str::random(25);
-            $data->email_code = $email_code;
-            $data->save();
-
-            require base_path("vendor/autoload.php");
-            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
-            try {
-                $mail->SMTPDebug = 0;
-                $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
-                $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                $mail->addAddress($email);
-                $mail->addCC($email);
-                $mail->addBCC($email);
-    
-                $mail->isHTML(true);               
-    
-                $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to verif your account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>'.env("CAR_BUSINESS_URL").'/verif-account?u='.$email.'&c='.$email_code.'</p>
-                    </body>
-                ';
-    
-                // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  return ResultHelpers::success('Email has been sent.', 200, true);
-    
-            } catch (Exception $e) {
-                return ResultHelpers::errors('Message could not be sent.', 400, false);
-            }
-        }
-
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -163,17 +522,19 @@ class CarBusinessController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/car-business/email-verification/resend",
-     *      operationId="emailVerificationResendCarBusiness",
-     *      tags={"Car Business Account"},
-     *      summary="Resend email verification car business",
-     *      description="Returns car business data",
+     *      path="/car-business/fleet/show",
+     *      operationId="showFleetBusiness",
+     *      tags={"Car Business"},
+     *      summary="Show new or update car business fleet",
+     *      description="Returns car business fleet data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email or username to resend email code",
+     *          description="<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data
+                    <br> - Fill id_car_business to retrieve group by id_car_business",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -182,7 +543,7 @@ class CarBusinessController extends Controller
      *       ),
      *      @OA\Response(
      *          response=400,
-     *          description="Bad Request"
+     *          description="Bad Request",
      *      ),
      *      @OA\Response(
      *          response=401,
@@ -194,93 +555,49 @@ class CarBusinessController extends Controller
      *      )
      * )
      */
-    public function emailVerificationResend(Request $request)
+    public function fleetShow(Request $request)
     {
         $requestData = $request->only([
-            'email',
+            'id_car_business_fleet',
+            'id_car_business',
         ]);
 
-        $email = $requestData['email'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $id_car_business = $requestData['id_car_business'] ?? null;
 
-        $data = CarBusiness::where('email', $email)
-            ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
-                $email_code = Str::random(25);
-                $data->email_code = $email_code;
+        $data = CarBusinessFleet::where('id_car_business', $id_car_business)
+            ->get();
 
-                require base_path("vendor/autoload.php");
-                $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-        
-                try {
-                    $mail->SMTPDebug = 0;
-                    $mail->isSMTP();
-                    $mail->Host = env('MAIL_HOST');             
-                    $mail->SMTPAuth = true;
-                    $mail->Username = env('MAIL_USERNAME');   
-                    $mail->Password = env('MAIL_PASSWORD');       
-                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                    $mail->Port = env('MAIL_PORT');                          
-        
-                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                    $mail->addAddress($data->email);
-                    $mail->addCC($data->email);
-                    $mail->addBCC($data->email);
-        
-                    $mail->isHTML(true);               
-        
-                    $mail->Subject = 'GoforUmrah Mailer';
-                    $mail->Body = '  
-                        <body>
-                        <h1>Click link below to verif your account</h1>
-                        <p>--------------------------------------------------------------</p>
-                        <p>'.env("CAR_BUSINESS_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'</p>
-                        </body>
-                    ';
-        
-                    // $mail->AltBody = plain text version of email body;
-        
-                    if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                    else  {
-                        $data->save();
-                        return ResultHelpers::success('Email has been sent.', 200, true);
-                    }
-        
-                } catch (Exception $e) {
-                    return ResultHelpers::errors('Message could not be sent.', 400, false);
-                }
-
-            }else{
-                $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
-            }
+        if($id_car_business_fleet){
+            $data = CarBusinessFleet::find($id_car_business_fleet);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }else{
-            return ResultHelpers::errors('Can\'t resend email code, because account was verified.', 400, false);
+            $data = CarBusinessFleet::where('soft_delete', 0)
+                ->where(function($q) use ($id_car_business) {
+                    $id_car_business && $q->where('id_car_business', $id_car_business);
+                })
+                ->get();
         }
 
         return ResultHelpers::success($data, 200, true);
     }
 
 
-
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/car-business/email-verification/verify",
-     *      operationId="emailVerificationVerifyCarBusiness",
-     *      tags={"Car Business Account"},
-     *      summary="Verify email verification car business",
-     *      description="Returns car business data",
+     *      path="/car-business/allocate-fleet",
+     *      operationId="allocateFleetBusiness",
+     *      tags={"Car Business"},
+     *      summary="Allocate car business fleet",
+     *      description="Returns car business fleet data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+     *          description="<b>Note:</b><br> - id_car_business_fleet is <b>required</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
-     *              @OA\Property(property="code", type="string", example="aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"),
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="total_car", type="int", example="6"),
      *          )
      *      ),
      *      @OA\Response(
@@ -301,150 +618,43 @@ class CarBusinessController extends Controller
      *      )
      * )
      */
-    public function emailVerificationVerify(Request $request)
+    public function allocateFleet(Request $request)
     {
         $requestData = $request->only([
-            'email',
-            'code',
+            'id_car_business_fleet',
+            'total_car',
         ]);
 
-        $email = $requestData['email'] ?? null;
-        $code = $requestData['code'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
-        if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $total_car = $requestData['total_car'] ?? null;
 
-        $data = CarBusiness::where('email', $email)
-            ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        if($data->email_code == $code) {
-            $data->email_code = null;
-            $data->status = 1;
-            $data->save();
-        } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
-        return ResultHelpers::success('Account has been activated.', 200, true);
-    }
-
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Post(
-     *      path="/car-business/forgot-password/request",
-     *      operationId="forgotPasswordRequestCarBusiness",
-     *      tags={"Car Business Account"},
-     *      summary="Request email sent for forgot password car business",
-     *      description="Returns car business data",
-     *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email or username to resend forgot password code",
-     *          required=true,
-     *          @OA\JsonContent(
-     *              type="object",
-     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
-     *          )
-     *      ),
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function forgotPasswordRequest(Request $request)
-    {
-        $requestData = $request->only([
-            'email',
-        ]);
-
-        $email = $requestData['email'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
-
-        $data = CarBusiness::where('email', $email)
-            ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
-            $forgot_code = Str::random(25);
-            $data->forgot_password = $forgot_code;
-
-            require base_path("vendor/autoload.php");
-            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
-            try {
-                $mail->SMTPDebug = 0;
-                $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
-                $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                $mail->addAddress($data->email);
-                $mail->addCC($data->email);
-                $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
-                $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to change your password account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>'.env("CAR_BUSINESS_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
-                    </body>
-                ';
-    
-                // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
-                    $data->save();
-                    return ResultHelpers::success('Email has been sent.', 200, true);
-                }
-    
-            } catch (Exception $e) {
-                return ResultHelpers::errors('Message could not be sent.', 400, false);
-            }
-
-        }else{
-            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+        if($id_car_business_fleet != null){
+            $data = CarBusinessFleet::find($id_car_business_fleet);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }
+
+        $total_car != null && $data->total_car = $total_car;
+        $data->save();
 
         return ResultHelpers::success($data, 200, true);
     }
 
 
-
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/car-business/forgot-password/submit",
-     *      operationId="forgotPasswordSubmitCarBusiness",
-     *      tags={"Car Business Account"},
-     *      summary="Submit forgot password with code car business",
+     *      path="/car-business/set-pricing",
+     *      operationId="setPricingBusiness",
+     *      tags={"Car Business"},
+     *      summary="Set pricing of car business",
      *      description="Returns car business data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+     *          description="<b>Note:</b><br> - id_car_business_fleet is <b>required</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="email", type="email", example="solikin@test.co"),
-     *              @OA\Property(property="code", type="string", example="aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"),
-     *              @OA\Property(property="new_password", type="string", example="solikin"),
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="price", type="int", example="112.75"),
      *          )
      *      ),
      *      @OA\Response(
@@ -465,32 +675,30 @@ class CarBusinessController extends Controller
      *      )
      * )
      */
-    public function forgotPasswordSubmit(Request $request)
+    public function setPricing(Request $request)
     {
         $requestData = $request->only([
-            'email',
-            'code',
-            'new_password',
+            'id_car_business_fleet',
+            'price',
         ]);
 
-        $email = $requestData['email'] ?? null;
-        $code = $requestData['code'] ?? null;
-        $new_password = $requestData['new_password'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
-        if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
-        if (!$new_password) return ResultHelpers::errors('New Password must filled.', 400, false);
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $price = $requestData['price'] ?? null;
 
-        $data = CarBusiness::where('email', $email)
-            ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if($id_car_business_fleet != null){
+            $data = CarBusinessFleet::find($id_car_business_fleet);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        }
 
-        if($data->forgot_password == $code) {
-            $password = Hash::make($new_password);
-            $data->forgot_password = null;
-            $data->password = $password;
-            $data->save();
-        } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
-        return ResultHelpers::success('Password has been changed.', 200, true);
+        if($price){
+            $price_pay = 0.85 * $price;
+            $price_pay = number_format((float)$price_pay, 2, '.', '');
+
+            $data->price = $price;
+            $data->price_pay = $price_pay;
+        }
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
     }
 }

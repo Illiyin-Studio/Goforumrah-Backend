@@ -19,8 +19,8 @@ return new class extends Migration
             $table->foreign('id_car_business')->references('id_car_business')->on('car_business');
             $table->string('day_name');
             $table->smallInteger('status')->default(0);
-            $table->string('from')->nullable();
-            $table->string('to')->nullable();
+            $table->time('from')->nullable();
+            $table->time('to')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();
