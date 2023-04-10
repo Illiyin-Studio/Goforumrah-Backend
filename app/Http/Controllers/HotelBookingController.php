@@ -52,6 +52,7 @@ class HotelBookingController extends Controller
      *                      @OA\Property(type="string"),
      *                  ),
      *              ),
+     *              @OA\Property(property="note", type="string", example="This for note field."),
      *          )
      *      ),
      *      @OA\Response(
@@ -89,6 +90,7 @@ class HotelBookingController extends Controller
             'guest_title',
             'guest_fullname',
             'special_request',
+            'note',
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
@@ -105,6 +107,7 @@ class HotelBookingController extends Controller
         $guest_title = $requestData['guest_title'] ?? null;
         $guest_fullname = $requestData['guest_fullname'] ?? null;
         $special_request = $requestData['special_request'] ?? null;
+        $note = $requestData['note'] ?? null;
 
         if($id_hotel_booking != null){
             $data = HotelBooking::find($id_hotel);
@@ -140,6 +143,7 @@ class HotelBookingController extends Controller
         $email && $data->email = $email;
         $guest_title && $data->guest_title = $guest_title;
         $guest_fullname && $data->guest_fullname = $guest_fullname;
+        $note && $data->note = $note;
 
         if($checkin && $checkout){
             $checkin_date = Carbon::parse($checkin);
