@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use Carbon\Carbon;
 
 use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
@@ -219,6 +220,7 @@ class CarBusinessBookingController extends Controller
             ->where('car_business_fleet.soft_delete', 0)
             ->select([
                 'car_business_fleet.id_car_business',
+                'car_business_fleet.id_car_business_fleet',
                 'car_business_fleet.fuel_type',
                 'car_business_fleet.car_brand',
                 'car_business_fleet.model',
@@ -238,6 +240,122 @@ class CarBusinessBookingController extends Controller
         if($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
         else $data = $data->orderBy('car_business_fleet.rented_count', "DESC");
         $data = $data->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/car-details",
+     *      operationId="showCarDetailsFleetCarBusiness",
+     *      tags={"Car Business Booking"},
+     *      summary="Show car details of car business",
+     *      description="Returns car car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business_fleet is <b>required</b>
+                    <br> - pickup_date_time is <b>required</b>
+                    <br> - dropoff_date_time is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="pickup_date_time", type="string", example="2023-03-01 09:00"),
+     *              @OA\Property(property="dropoff_date_time", type="string", example="2023-03-04 15:00"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function carDetails(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business_fleet',
+            'pickup_date_time',
+            'dropoff_date_time',
+        ]);
+
+        $id_car_business_fleet = $requestData['id_car_business_fleet'];
+        $pickup_date_time = $requestData['pickup_date_time'];
+        $dropoff_date_time = $requestData['dropoff_date_time'];
+
+        $data = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+            ->where('car_business_fleet.soft_delete', 0)
+            ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet)
+            ->select([
+                'car_business_fleet.id_car_business_fleet',
+                'car_business_fleet.id_car_business',
+                'car_business_fleet.fuel_type',
+                'car_business_fleet.car_brand',
+                'car_business_fleet.model',
+                'car_business_fleet.edition',
+                'car_business_fleet.transmission',
+                'car_business_fleet.aircon',
+                'car_business_fleet.quantity',
+                'car_business_fleet.total_car',
+                'car_business_fleet.price',
+                'car_business_location.address_line1',
+                'car_business_location.address_line2',
+            ])
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $carbon_pickup = Carbon::parse($pickup_date_time);
+        $carbon_dropoff = Carbon::parse($dropoff_date_time);
+
+        $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
+        if($diff_day == 0) $diff_day = 1;
+
+        $book_details['pickup'] = $data->address_line1;
+        $book_details['dropoff'] = $data->address_line2;
+        $book_details['pickup_date_time'] = $carbon_pickup->copy()->toDateTimeString();
+        $book_details['dropoff_date_time'] = $carbon_dropoff->copy()->toDateTimeString();
+        $book_details['total_day_for_rent'] = $diff_day;
+        $book_details['total_price'] = $diff_day * $data->price;
+
+        $data['book_details'] = $book_details;
+        unset($data['address_line1']);
+        unset($data['address_line2']);
+
+        $related_car = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+            ->where('car_business_fleet.soft_delete', 0)
+            ->where('car_business_fleet.id_car_business_fleet', '!=', $data->id_car_business_fleet)
+            ->where('car_business_fleet.transmission', 'LIKE', '%'.$data->transmission.'%')
+            ->select([
+                'car_business_fleet.id_car_business_fleet',
+                'car_business_fleet.id_car_business',
+                'car_business_fleet.fuel_type',
+                'car_business_fleet.car_brand',
+                'car_business_fleet.model',
+                'car_business_fleet.edition',
+                'car_business_fleet.transmission',
+                'car_business_fleet.aircon',
+                'car_business_fleet.quantity',
+                'car_business_fleet.total_car',
+                'car_business_fleet.price',
+                'car_business_location.address_line1',
+            ])
+            ->inRandomOrder()
+            ->limit(4)
+            ->get();
+
+        $data['related_car'] = $related_car;
 
         return ResultHelpers::success($data, 200, true);
     }

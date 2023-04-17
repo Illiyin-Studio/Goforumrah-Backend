@@ -110,6 +110,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
     Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
+    Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-customer-booking--car-details');
 
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');

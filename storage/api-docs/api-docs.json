@@ -1078,6 +1078,55 @@
                 }
             }
         },
+        "/car-business-booking/car-details": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "Show car details of car business",
+                "description": "Returns car car business data",
+                "operationId": "showCarDetailsFleetCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\n                    <br> - pickup_date_time is <b>required</b>\n                    <br> - dropoff_date_time is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "pickup_date_time": {
+                                        "type": "string",
+                                        "example": "2023-03-01 09:00"
+                                    },
+                                    "dropoff_date_time": {
+                                        "type": "string",
+                                        "example": "2023-03-04 15:00"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/details/store": {
             "post": {
                 "tags": [
@@ -2694,6 +2743,10 @@
                                             "'I'd like a large bed",
                                             "I'd like a room on high floor"
                                         ]
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "example": "This for note field."
                                     }
                                 },
                                 "type": "object"
