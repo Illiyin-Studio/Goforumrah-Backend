@@ -9,6 +9,9 @@ use Carbon\Carbon;
 use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessLocation;
+use App\Models\Customer;
+use App\Models\CarBooking;
+use App\Models\CarBookingPayment;
 
 class CarBusinessBookingController extends Controller
 {
@@ -83,7 +86,7 @@ class CarBusinessBookingController extends Controller
     /**
      * @OA\Post(
      *      path="/car-business-booking/show",
-     *      operationId="showFleetCarBusiness",
+     *      operationId="showFleetCarBusinessBooking",
      *      tags={"Car Business Booking"},
      *      summary="Show list of fleet car business",
      *      description="Returns fleet car business data",
@@ -249,10 +252,10 @@ class CarBusinessBookingController extends Controller
     /**
      * @OA\Post(
      *      path="/car-business-booking/car-details",
-     *      operationId="showCarDetailsFleetCarBusiness",
+     *      operationId="showCarDetailsFleetCarBusinessBooking",
      *      tags={"Car Business Booking"},
      *      summary="Show car details of car business",
-     *      description="Returns car car business data",
+     *      description="Returns car business data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - id_car_business_fleet is <b>required</b>
                     <br> - pickup_date_time is <b>required</b>
@@ -359,4 +362,674 @@ class CarBusinessBookingController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/show-booking",
+     *      operationId="showBookingCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Show list booking of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking
+                <br> - Fill id_car_business to retrieve based on id_car_business account
+                <br> - Fill id_customer to retrieve based on id_customer account
+                <br> - Remove all object to retrieve all cars booking
+                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showBooking(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'id_car_business',
+            'id_customer',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'] ?? null;
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if($id_customer) {
+            $customer = Customer::find($id_customer);
+            if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        }
+        if($id_car_booking) {
+            $car_booking = CarBooking::find($id_car_booking);
+            if(!$car_booking) return ResultHelpers::errors('Car booking not found.', 400, false);
+        }    
+        if($id_car_business) {
+            $car_business = CarBusiness::find($id_car_business);
+            if(!$car_business) return ResultHelpers::errors('Car business account not found.', 400, false);
+        }        
+
+        $data = CarBooking::where(function ($q) use($id_car_booking, $id_customer) {
+                $id_car_booking && $q->where('id_car_booking', $id_car_booking);
+                $id_customer && $q->where('id_customer', $id_customer);
+            })
+            ->leftjoin('car_business', function($join) use($id_car_business) {
+                $join->on('car_business.id_car_business', '=', 'car_booking.id_car_business');
+                $id_car_business && $join->where('id_car_business', $id_car_business);
+            })
+            ->where('soft_delete', 0)
+            ->orderBy('id_car_booking', 'DESC')
+            ->select([
+                'id_hotel_booking',
+                'id_customer',
+                'id_hotel',
+                'id_hotel_layout',
+                'checkin',
+                'checkout',
+                'title',
+                'fullname',
+                'country',
+                'phone',
+                'email',
+                'guest_title',
+                'guest_fullname',
+                'price_amount',
+                'status',
+                'note',
+            ])
+            ->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/add-booking",
+     *      operationId="addBookingCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Add booking of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - id_car_business_fleet is <b>required</b>
+                    <br> - pickup_date_time is <b>required</b>
+                    <br> - dropoff_date_time is <b>required</b>
+                    <br> - title is <b>required</b>
+                    <br> - fullname is <b>required</b>
+                    <br> - country is <b>required</b>
+                    <br> - phone is <b>required</b>
+                    <br> - email is <b>required</b>
+                    <br> - insurance (1 = Yes, 0 = No)
+                    <br> - smoking (1 = Smoking, 0 = Non-smoking)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="pickup_date_time", type="string", example="2023-03-01 09:00"),
+     *              @OA\Property(property="dropoff_date_time", type="string", example="2023-03-04 15:00"),
+     *              @OA\Property(property="title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="fullname", type="string", example="Solikin Al Nasr"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="phone", type="string", example="+123456789"),
+     *              @OA\Property(property="email", type="string", example="solikin@mail.co"),
+     *              @OA\Property(property="passenger_title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="passenger_firstname", type="string", example="Solikin"),
+     *              @OA\Property(property="passenger_lastname", type="string", example="Nasr"),
+     *              @OA\Property(property="passenger_nationality", type="string", example="Saudis"),
+     *              @OA\Property(property="passenger_datebirth", type="string", example="1997-01-10"),
+     *              @OA\Property(property="passenger_passport", type="string", example="771IDN8123889123"),
+     *              @OA\Property(property="passenger_issued_date", type="string", example="2022-10-10"),
+     *              @OA\Property(property="passenger_issueing_country", type="string", example="Indonesia"),
+     *              @OA\Property(property="passenger_expiry_date", type="string", example="2024-10-09"),
+     *              @OA\Property(property="insurance", type="int", example="0"),
+     *              @OA\Property(property="smoking", type="int", example="0"),
+     *              @OA\Property(property="personal_request", type="string", example="Special request example"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function addBooking(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'id_car_business_fleet',
+            'pickup_date_time',
+            'dropoff_date_time',
+            'title',
+            'fullname',
+            'country',
+            'phone',
+            'email',
+            'passenger_title',
+            'passenger_firstname',
+            'passenger_lastname',
+            'passenger_nationality',
+            'passenger_datebirth',
+            'passenger_passport',
+            'passenger_issued_date',
+            'passenger_issueing_country',
+            'passenger_expiry_date',
+            'insurance',
+            'smoking',
+            'personal_request',
+        ]);
+
+        $id_customer = $requestData['id_customer'];
+        $id_car_business_fleet = $requestData['id_car_business_fleet'];
+        $pickup_date_time = $requestData['pickup_date_time'];
+        $dropoff_date_time = $requestData['dropoff_date_time'];
+        $title = $requestData['title'];
+        $fullname = $requestData['fullname'];
+        $country = $requestData['country'];
+        $phone = $requestData['phone'];
+        $email = $requestData['email'];
+        $passenger_title = $requestData['passenger_title'];
+        $passenger_firstname = $requestData['passenger_firstname'];
+        $passenger_lastname = $requestData['passenger_lastname'];
+        $passenger_nationality = $requestData['passenger_nationality'];
+        $passenger_datebirth = $requestData['passenger_datebirth'];
+        $passenger_passport = $requestData['passenger_passport'];
+        $passenger_issued_date = $requestData['passenger_issued_date'];
+        $passenger_issueing_country = $requestData['passenger_issueing_country'];
+        $passenger_expiry_date = $requestData['passenger_expiry_date'];
+        $insurance = $requestData['insurance'];
+        $smoking = $requestData['smoking'];
+        $personal_request = $requestData['personal_request'];
+
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
+        $car_business_fleet = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+            ->where('car_business_fleet.soft_delete', 0)
+            ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet)
+            ->select([
+                'car_business_fleet.id_car_business_fleet',
+                'car_business_fleet.id_car_business',
+                'car_business_fleet.fuel_type',
+                'car_business_fleet.car_brand',
+                'car_business_fleet.model',
+                'car_business_fleet.edition',
+                'car_business_fleet.transmission',
+                'car_business_fleet.aircon',
+                'car_business_fleet.quantity',
+                'car_business_fleet.total_car',
+                'car_business_fleet.price',
+                'car_business_location.address_line1',
+                'car_business_location.address_line2',
+            ])
+            ->first();
+        if (!$car_business_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
+
+        if (!$pickup_date_time) return ResultHelpers::errors('Pickup date time is required.', 400, false);
+        if (!$dropoff_date_time) return ResultHelpers::errors('Dropoff date time is required.', 400, false);
+        if (!$title) return ResultHelpers::errors('Title is required.', 400, false);
+        if (!$fullname) return ResultHelpers::errors('Fullname is required.', 400, false);
+        if (!$country) return ResultHelpers::errors('Country is required.', 400, false);
+        if (!$phone) return ResultHelpers::errors('Phone is required.', 400, false);
+        if (!$email) return ResultHelpers::errors('Email is required.', 400, false);
+
+        $carbon_pickup = Carbon::parse($pickup_date_time);
+        $carbon_dropoff = Carbon::parse($dropoff_date_time);
+
+        $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
+        if($diff_day == 0) $diff_day = 1;
+
+        $total_price = $diff_day * $car_business_fleet->price;
+        if($insurance == 1) $total_price += 40;
+
+        $data = new CarBooking();
+        $data->id_customer = $id_customer;
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->title = $title;
+        $data->fullname = $fullname;
+        $data->country = $country;
+        $data->phone = $phone;
+        $data->email = $email;
+        $data->passenger_title = $passenger_title;
+        $data->passenger_firstname = $passenger_firstname;
+        $data->passenger_lastname = $passenger_lastname;
+        $data->passenger_nationality = $passenger_nationality;
+        $data->passenger_datebirth = $passenger_datebirth;
+        $data->passenger_passport = $passenger_passport;
+        $data->passenger_issued_date = $passenger_issued_date;
+        $data->passenger_issueing_country = $passenger_issueing_country;
+        $data->passenger_expiry_date = $passenger_expiry_date;
+        $data->insurance = $insurance;
+        $data->smoking = $smoking;
+        $data->personal_request = $personal_request;
+
+        $data->pickup = $car_business_fleet->address_line1;
+        $data->dropoff = $car_business_fleet->address_line2;
+        $data->pickup_date_time = $carbon_pickup->copy()->toDateTimeString();
+        $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
+        $data->total_day_for_rent = $diff_day;
+        $data->total_price = $total_price;
+        
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/update-booking-details",
+     *      operationId="updateBookingDetailsCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Update booking details of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="fullname", type="string", example="Solikin Al Nasr"),
+     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
+     *              @OA\Property(property="phone", type="string", example="+123456789"),
+     *              @OA\Property(property="email", type="string", example="solikin@mail.co"),
+     *              @OA\Property(property="passenger_title", type="string", example="Solikin Title"),
+     *              @OA\Property(property="passenger_firstname", type="string", example="Solikin"),
+     *              @OA\Property(property="passenger_lastname", type="string", example="Nasr"),
+     *              @OA\Property(property="passenger_nationality", type="string", example="Saudis"),
+     *              @OA\Property(property="passenger_datebirth", type="string", example="1997-01-10"),
+     *              @OA\Property(property="passenger_passport", type="string", example="771IDN8123889123"),
+     *              @OA\Property(property="passenger_issued_date", type="string", example="2022-10-10"),
+     *              @OA\Property(property="passenger_issueing_country", type="string", example="Indonesia"),
+     *              @OA\Property(property="passenger_expiry_date", type="string", example="2024-10-09"),
+     *              @OA\Property(property="personal_request", type="string", example="Special request example"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function updateBookingDetails(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'title',
+            'fullname',
+            'country',
+            'phone',
+            'email',
+            'passenger_title',
+            'passenger_firstname',
+            'passenger_lastname',
+            'passenger_nationality',
+            'passenger_datebirth',
+            'passenger_passport',
+            'passenger_issued_date',
+            'passenger_issueing_country',
+            'passenger_expiry_date',
+            'personal_request',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'];
+        $title = $requestData['title'];
+        $fullname = $requestData['fullname'];
+        $country = $requestData['country'];
+        $phone = $requestData['phone'];
+        $email = $requestData['email'];
+        $passenger_title = $requestData['passenger_title'];
+        $passenger_firstname = $requestData['passenger_firstname'];
+        $passenger_lastname = $requestData['passenger_lastname'];
+        $passenger_nationality = $requestData['passenger_nationality'];
+        $passenger_datebirth = $requestData['passenger_datebirth'];
+        $passenger_passport = $requestData['passenger_passport'];
+        $passenger_issued_date = $requestData['passenger_issued_date'];
+        $passenger_issueing_country = $requestData['passenger_issueing_country'];
+        $passenger_expiry_date = $requestData['passenger_expiry_date'];
+        $personal_request = $requestData['personal_request'];
+
+        $data = CarBooking::find($id_car_booking);
+        if (!$data) return ResultHelpers::errors('Data booking not found.', 400, false);
+
+        $id_car_booking && $data->id_car_booking = $id_car_booking;
+        $title && $data->title = $title;
+        $fullname && $data->fullname = $fullname;
+        $country && $data->country = $country;
+        $phone && $data->phone = $phone;
+        $email && $data->email = $email;
+        $passenger_title && $data->passenger_title = $passenger_title;
+        $passenger_firstname && $data->passenger_firstname = $passenger_firstname;
+        $passenger_lastname && $data->passenger_lastname = $passenger_lastname;
+        $passenger_nationality && $data->passenger_nationality = $passenger_nationality;
+        $passenger_datebirth && $data->passenger_datebirth = $passenger_datebirth;
+        $passenger_passport && $data->passenger_passport = $passenger_passport;
+        $passenger_issued_date && $data->passenger_issued_date = $passenger_issued_date;
+        $passenger_issueing_country && $data->passenger_issueing_country = $passenger_issueing_country;
+        $passenger_expiry_date && $data->passenger_expiry_date = $passenger_expiry_date;
+        $personal_request && $data->personal_request = $personal_request;
+        
+        $data->save();
+
+        return ResultHelpers::success('Car booking updated successfully.', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/add-payment",
+     *      operationId="addPaymentCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Add payment of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>
+                    <br> - Empty object if you don't want to change data",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="card_name", type="string", example="Solikin"),
+     *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
+     *              @OA\Property(property="card_type", type="string", example="Visa"),
+     *              @OA\Property(property="expired_date", type="string", example="10/25"),
+     *              @OA\Property(property="cvv", type="string", example="122"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function addPayment(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'card_name',
+            'card_number',
+            'card_type',
+            'expired_date',
+            'cvv',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'];
+        $card_name = $requestData['card_name'] ?? null;
+        $card_number = $requestData['card_number'] ?? null;
+        $card_type = $requestData['card_type'] ?? null;
+        $expired_date = $requestData['expired_date'] ?? null;
+        $cvv = $requestData['cvv'] ?? null;
+
+        $car_booking = CarBooking::find($id_car_booking);
+        if (!$car_booking) return ResultHelpers::errors('Data booking not found.', 400, false);
+
+        $data = CarBookingPayment::where('id_car_booking', $id_car_booking)
+            ->first();
+        if(!$data) $data = new CarBookingPayment();
+
+        $id_car_booking && $data->id_car_booking = $id_car_booking;
+        $card_name && $data->card_name = $card_name;
+        $card_number && $data->card_number = $card_number;
+        $card_type && $data->card_type = $card_type;
+        $expired_date && $data->expired_date = $expired_date;
+        $cvv && $data->cvv = $cvv;
+        
+        $data->save();
+
+        if($car_booking->status < 1){
+            $car_booking->status = 1;
+            $car_booking->save();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/confirm",
+     *      operationId="confirmCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Confirm booking of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function confirm(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'];
+
+        $data = CarBooking::find($id_car_booking);
+        if (!$data) return ResultHelpers::errors('Data booking not found.', 400, false);
+
+        $data->status = 2;
+        $data->save();
+
+        return ResultHelpers::success('Data car booking was confirmed', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/cancel",
+     *      operationId="cancelCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Cancel booking of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="note", type="string", example="Aant to change to a bigger car."),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function cancel(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'note',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'];
+        $note = $requestData['note'];
+
+        $data = CarBooking::find($id_car_booking);
+        if (!$data) return ResultHelpers::errors('Data booking not found.', 400, false);
+
+        $data->status = 4;
+        $data->note = $note;
+        $data->save();
+
+        return ResultHelpers::success('Data car booking was cancelled', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/reschedule",
+     *      operationId="rescheduleCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="Add booking of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>
+                    <br> - <b>total rental days must be the same as the previous booking</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="pickup_date_time", type="string", example="2023-03-01 09:00"),
+     *              @OA\Property(property="dropoff_date_time", type="string", example="2023-03-04 15:00"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function reschedule(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'pickup_date_time',
+            'dropoff_date_time',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'];
+        $pickup_date_time = $requestData['pickup_date_time'];
+        $dropoff_date_time = $requestData['dropoff_date_time'];
+
+        if (!$id_car_booking) return ResultHelpers::errors('ID car booking is required.', 400, false);
+        if (!$pickup_date_time) return ResultHelpers::errors('Pickup date time is required.', 400, false);
+        if (!$dropoff_date_time) return ResultHelpers::errors('Dropoff date time is required.', 400, false);
+
+        $data = CarBooking::find($id_car_booking);
+        if (!$data) return ResultHelpers::errors('Data booking not found.', 400, false);
+
+        $carbon_pickup = Carbon::parse($pickup_date_time);
+        $carbon_dropoff = Carbon::parse($dropoff_date_time);
+
+        $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
+        if($diff_day == 0) $diff_day = 1;
+
+        if($data->total_day_for_rent == $diff_day){
+            $data->pickup_date_time = $carbon_pickup->copy()->toDateTimeString();
+            $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
+            $data->save();
+
+            return ResultHelpers::success($data, 200, true);
+
+        }else{
+            return ResultHelpers::errors('Total rental days must be the same as the previous booking!', 400, false);
+        }
+    }
+
 }

@@ -111,6 +111,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
     Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
     Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-customer-booking--car-details');
+    Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-customer-booking--show-booking');
+    Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-customer-booking--add-booking');
+    Route::post('/car-business-booking/update-booking-details', [CarBusinessBookingController::class, 'updateBookingDetails'])->name('car-customer-booking--update-booking-details');
+    Route::post('/car-business-booking/add-payment', [CarBusinessBookingController::class, 'addPayment'])->name('car-customer-booking--add-payment');
+    Route::post('/car-business-booking/confirm', [CarBusinessBookingController::class, 'confirm'])->name('car-customer-booking--confirm');
+    Route::post('/car-business-booking/cancel', [CarBusinessBookingController::class, 'cancel'])->name('car-customer-booking--cancel');
+    Route::post('/car-business-booking/reschedule', [CarBusinessBookingController::class, 'reschedule'])->name('car-customer-booking--reschedule');
 
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');
