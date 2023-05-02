@@ -23,6 +23,7 @@ use App\Http\Controllers\HotelPaymentsController;
 use App\Http\Controllers\HotelBookingController;
 use App\Http\Controllers\BlogCategoryController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\EmailSubscriptionsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -177,6 +178,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
+
+    Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

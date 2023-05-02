@@ -1084,7 +1084,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Show car details of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "showCarDetailsFleetCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\n                    <br> - pickup_date_time is <b>required</b>\n                    <br> - dropoff_date_time is <b>required</b>",
@@ -1127,13 +1127,62 @@
                 }
             }
         },
+        "/car-business-booking/show-booking": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "Show list booking of car business",
+                "description": "Returns car business data",
+                "operationId": "showBookingCarBusinessBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking\n                <br> - Fill id_car_business to retrieve based on id_car_business account\n                <br> - Fill id_customer to retrieve based on id_customer account\n                <br> - Remove all object to retrieve all cars booking\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business-booking/add-booking": {
             "post": {
                 "tags": [
                     "Car Business Booking"
                 ],
                 "summary": "Add booking of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "addBookingCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - id_car_business_fleet is <b>required</b>\n                    <br> - pickup_date_time is <b>required</b>\n                    <br> - dropoff_date_time is <b>required</b>\n                    <br> - title is <b>required</b>\n                    <br> - fullname is <b>required</b>\n                    <br> - country is <b>required</b>\n                    <br> - phone is <b>required</b>\n                    <br> - email is <b>required</b>\n                    <br> - insurance (1 = Yes, 0 = No)\n                    <br> - smoking (1 = Smoking, 0 = Non-smoking)",
@@ -1254,7 +1303,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Update booking details of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "updateBookingDetailsCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
@@ -1355,7 +1404,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Add payment of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "addPaymentCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
@@ -1416,7 +1465,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Confirm booking of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "confirmCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>",
@@ -1457,7 +1506,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Cancel booking of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "cancelCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>",
@@ -1502,7 +1551,7 @@
                     "Car Business Booking"
                 ],
                 "summary": "Add booking of car business",
-                "description": "Returns car car business data",
+                "description": "Returns car business data",
                 "operationId": "rescheduleCarBusinessBooking",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - <b>total rental days must be the same as the previous booking</b>",
@@ -2922,6 +2971,51 @@
                                     "id_customer": {
                                         "type": "integer",
                                         "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/email-subscriptions/store": {
+            "post": {
+                "tags": [
+                    "Email Subscriptions"
+                ],
+                "summary": "Store email subscriptions response",
+                "description": "Returns email subscriptions data",
+                "operationId": "storeEmailSubscriptions",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - redirect_to is optional\n                    <br> - remove object to change to default value\n                    <br> - redirect_to has default value 'abubakr@goforumrah.com'",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "redirect_to": {
+                                        "type": "email",
+                                        "example": "solikinikilos1@gmail.com"
                                     }
                                 },
                                 "type": "object"
