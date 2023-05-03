@@ -83,6 +83,8 @@ Route::post('/blog-category/show', [BlogCategoryController::class, 'show'])->nam
 
 Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
 
+Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
+
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -178,8 +180,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
-
-    Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
