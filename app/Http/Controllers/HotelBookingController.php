@@ -9,6 +9,7 @@ use Carbon\Carbon;
 
 use App\Models\Customer;
 use App\Models\Hotel;
+use App\Models\HotelAvailability;
 use App\Models\HotelLayout;
 use App\Models\HotelBooking;
 use App\Models\HotelBookingPayment;
@@ -162,9 +163,42 @@ class HotelBookingController extends Controller
             if($hotel_layout->number_of_room <= $booked_room_count && $new_booking){
                 return ResultHelpers::errors('This hotel layout was not available on that day', 400, false);
             }
-        }
 
-        $data->save();
+            $data->save();
+
+            $carbon_start = Carbon::parse($checkin);
+            $carbon_end = Carbon::parse($checkout);
+            $diff_date = $carbon_start->diff($carbon_end)->days;
+            $date_now = $carbon_start->copy();
+            if($diff_date == 0) $diff_date = 1;
+            for($i = 0; $i < $diff_date; $i++){
+                $hotel_availability = HotelAvailability::where('id_hotel_layout', $id_hotel_layout)
+                    ->whereDate('date', $date_now->copy()->toDateString())
+                    ->first();
+
+                if($hotel_availability == null) {
+                    $hotel_availability = new HotelAvailability();
+                    $hotel_availability->status_available = 1;
+                }
+                $hotel_availability->id_hotel_layout = $id_hotel_layout;
+                $hotel_availability->total_room = $hotel_layout->number_of_room;
+
+                $booked_room = HotelBooking::where('id_hotel', $hotel_layout->id_hotel)
+                    ->where('id_hotel_layout', $id_hotel_layout)
+                    ->whereDate('checkin', '<=', $date_now->copy()->toDateString())
+                    ->whereDate('checkout', '>=', $date_now->copy()->toDateString())
+                    ->where('soft_delete', 0)
+                    ->where('status', '<=', 2)
+                    ->count();
+
+                $hotel_availability->booked = $booked_room;
+                $hotel_availability->price = $hotel_layout->price;
+
+                $hotel_availability->date = $date_now->copy()->toDateString();
+                $hotel_availability->save();
+                $date_now->addDays(1);
+            }
+        }
 
         if($special_request){
             HotelBookingSpecialRequest::where('id_hotel_booking', $data->id_hotel_booking)

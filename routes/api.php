@@ -15,6 +15,7 @@ use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
+use App\Http\Controllers\HotelAvailabilityController;
 use App\Http\Controllers\HotelFacilitiesController;
 use App\Http\Controllers\HotelAmenitiesController;
 use App\Http\Controllers\HotelPhotoController;
@@ -140,6 +141,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
     Route::post('/hotel-layout/bed/store', [HotelLayoutController::class, 'storeBed'])->name('hotel-bed-layout--store');
+
+    Route::post('/hotel-availability/show', [HotelAvailabilityController::class, 'show'])->name('hotel-availability--show');
+    Route::post('/hotel-availability/store', [HotelAvailabilityController::class, 'store'])->name('hotel-availability--store');
 
     Route::post('/hotel-facilities/store', [HotelFacilitiesController::class, 'store'])->name('hotel-facilities--store');
     Route::post('/hotel-facilities/show', [HotelFacilitiesController::class, 'show'])->name('hotel-facilities--show');

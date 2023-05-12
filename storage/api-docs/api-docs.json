@@ -3173,6 +3173,124 @@
                 }
             }
         },
+        "/hotel-availability/show": {
+            "post": {
+                "tags": [
+                    "Hotel Availability"
+                ],
+                "summary": "Show new or update hotel availability",
+                "description": "Returns hotel availability data",
+                "operationId": "showHotelAvailability",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is required\n                    <br> - date default this month",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "date": {
+                                        "type": "string",
+                                        "example": "2023-05-01"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-availability/store": {
+            "post": {
+                "tags": [
+                    "Hotel Availability"
+                ],
+                "summary": "Store new or update hotel availability",
+                "description": "Returns hotel availability data",
+                "operationId": "storeHotelAvailability",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is required\n                    <br> - start_date & end date is required\n                    <br> - Remove price object to set default price for that room\n                    <br> - status_available (0 = closed, 1 = open)\n                    <br> - non_refundable default = 0 (0 = No, 1 = Yes)\n                    <br> - minimum_stay default = 1 (1 = 1night)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "total_room": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "status_available": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "start_date": {
+                                        "type": "string",
+                                        "example": "2023-05-10"
+                                    },
+                                    "end_date": {
+                                        "type": "string",
+                                        "example": "2023-05-10"
+                                    },
+                                    "price": {
+                                        "type": "integer",
+                                        "example": "null"
+                                    },
+                                    "non_refundable": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    },
+                                    "minimum_stay": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-booking/store": {
             "post": {
                 "tags": [

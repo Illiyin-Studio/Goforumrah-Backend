@@ -16,6 +16,7 @@ use App\Models\HotelPhoto;
 use App\Models\HotelLayout;
 use App\Models\HotelBed;
 use App\Models\HotelBooking;
+use App\Models\HotelAvailability;
 
 class HotelController extends Controller
 {
@@ -544,7 +545,20 @@ class HotelController extends Controller
                 ->count();
 
             $available_room = (int)$value->number_of_room - (int)$booked_room;
-            if($available_room > 0) $booking_ready = true;
+            if($available_room > 0) {
+                $hotel_availability = HotelAvailability::where('id_hotel_layout', $value->id_hotel_layout)
+                    ->whereDate('date', $check_in)
+                    ->where('soft_delete', 0)
+                    ->first();
+
+                if($hotel_availability){
+                    if($hotel_availability->status_availability == 1) $booking_ready = true;
+                    else $booking_ready = false;
+                }else {
+                    $booking_ready = true;
+                }
+                
+            }
             else $booking_ready = false;
                 
             $value['bed_layout'] = $bed_layout;
