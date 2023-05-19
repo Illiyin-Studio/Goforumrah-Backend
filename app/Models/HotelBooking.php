@@ -16,6 +16,10 @@ class HotelBooking extends Model
     {
         return $this->hasOne('App\Models\Customer','id_customer','id_customer');
     }
+    public function Hotel()
+    {
+        return $this->hasOne('App\Models\Hotel','id_hotel','id_hotel');
+    }
     public function HotelBookingSpecialRequest()
     {
         return $this->hasMany('App\Models\HotelBookingSpecialRequest','id_hotel_booking','id_hotel_booking');
@@ -27,5 +31,9 @@ class HotelBooking extends Model
     public function HotelLayout()
     {
         return $this->hasOne('App\Models\HotelLayout','id_hotel_layout','id_hotel_layout');
+    }
+    public function HotelReview()
+    {
+        return $this->hasOne('App\Models\HotelReview','id_hotel_booking','id_hotel_booking');
     }
 }

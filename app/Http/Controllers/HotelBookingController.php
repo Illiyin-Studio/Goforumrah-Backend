@@ -154,7 +154,7 @@ class HotelBookingController extends Controller
             $hotel_price = $booking_days * $hotel_layout->price;
             $data->price_amount = $hotel_price;
 
-            $booked_room_count = HotelBooking::whereDate('checkout', '>=', $checkin_date->format('Y-m-d'))
+            $booked_room_count = HotelBooking::whereDate('checkout', $checkin_date->format('Y-m-d'))
                 ->where('id_hotel_layout', $hotel_layout->id_hotel_layout)
                 ->where('status', '<=', 2)
                 ->where('soft_delete', 0)

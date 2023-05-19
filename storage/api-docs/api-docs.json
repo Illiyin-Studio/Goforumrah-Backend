@@ -2994,6 +2994,128 @@
                 }
             }
         },
+        "/my-review/show": {
+            "post": {
+                "tags": [
+                    "Customer Review"
+                ],
+                "summary": "Show my review",
+                "description": "Returns my review data",
+                "operationId": "showMyReview",
+                "requestBody": {
+                    "description": "<b>Note:<br> - id_customer is get from Customer <b>(required)</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-review/store": {
+            "post": {
+                "tags": [
+                    "Customer Review"
+                ],
+                "summary": "Store or update hotel review",
+                "description": "Returns hotel review data",
+                "operationId": "storeHotelReview",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_review object for create new data Review <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel_booking is get from Hotel Booking <b>(required for new data)</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_review": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "star": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "staff": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "facilities": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "clean": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "comfortable": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "money": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "5.0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/email-subscriptions/store": {
             "post": {
                 "tags": [

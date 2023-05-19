@@ -22,6 +22,7 @@ use App\Http\Controllers\HotelPhotoController;
 use App\Http\Controllers\HotelPoliciesController;
 use App\Http\Controllers\HotelPaymentsController;
 use App\Http\Controllers\HotelBookingController;
+use App\Http\Controllers\CustomerReviewController;
 use App\Http\Controllers\BlogCategoryController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\EmailSubscriptionsController;
@@ -168,6 +169,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-booking/confirm', [HotelBookingController::class, 'confirm'])->name('hotel-booking--confirm');
     Route::post('/hotel-booking/reject', [HotelBookingController::class, 'reject'])->name('hotel-booking--reject');
     Route::post('/hotel-booking/cancel', [HotelBookingController::class, 'cancel'])->name('hotel-booking--cancel');
+
+    Route::post('/my-review/show', [CustomerReviewController::class, 'show'])->name('my-review--show');
+    Route::post('/hotel-review/store', [CustomerReviewController::class, 'storeHotel'])->name('hotel-review--store');
 
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
