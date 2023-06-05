@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Models\BlogCategory;
 use App\Models\Blog;
+use App\Models\Newsletter;
 
 class BlogController extends Controller
 {
@@ -116,7 +117,7 @@ class BlogController extends Controller
 
         if($title_icon != null){
             try {
-                Storage::disk('public')->delete($data->title_icon);
+                if($data->title_icon != null) Storage::disk('public')->delete($data->title_icon);
                 $image_64 = $title_icon; //your base64 encoded data
     
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
@@ -136,11 +137,20 @@ class BlogController extends Controller
                 $data->title_icon = $image_path;
 
             } catch (\Throwable $th) {
-                //throw $th;
+                // throw $th;
             }
         }
 
         $data->save();
+
+        $newsletter = Newsletter::where('id_blog', $data->id_blog)
+            ->first();
+
+        if($newsletter == null){
+            $newsletter = new Newsletter();
+            $newsletter->id_blog = $data->id_blog;
+            $newsletter->save();
+        }
 
         return ResultHelpers::success($data, 200, true);
     }

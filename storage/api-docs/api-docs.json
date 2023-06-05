@@ -172,6 +172,10 @@
                                         "type": "string",
                                         "example": null
                                     },
+                                    "agency_name": {
+                                        "type": "string",
+                                        "example": "Solikin Agent"
+                                    },
                                     "email": {
                                         "type": "email",
                                         "example": "solikin@test.co"
@@ -2116,6 +2120,30 @@
                 }
             }
         },
+        "/cronjob/newsletter": {
+            "get": {
+                "tags": [
+                    "Cronjob"
+                ],
+                "summary": "Menjalankan tugas mengirim broadcast blog baru kepada pengguna yang berlangganan newsletter response",
+                "description": "Menjalankan tugas mengirim broadcast blog baru kepada pengguna yang berlangganan newsletter response",
+                "operationId": "newsletterCronjob",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/store": {
             "post": {
                 "tags": [
@@ -2142,6 +2170,10 @@
                                     "social_ids": {
                                         "type": "string",
                                         "example": null
+                                    },
+                                    "agency_name": {
+                                        "type": "string",
+                                        "example": "Solikin Agent"
                                     },
                                     "email": {
                                         "type": "email",
@@ -2777,6 +2809,51 @@
                 }
             }
         },
+        "/customer/check-account": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Check account of customer",
+                "description": "Returns check account customer data",
+                "operationId": "checkAccountCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - email or phone is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+628123123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/login": {
             "post": {
                 "tags": [
@@ -2831,7 +2908,7 @@
                 "description": "Returns customer data",
                 "operationId": "socialLoginCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - social_ids is <b>required</b>",
+                    "description": "<b>Note:</b><br> - email or phone is <b>required</b>\n                    <br> - social_ids is <b>required</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2840,6 +2917,10 @@
                                     "email": {
                                         "type": "string",
                                         "example": "solikin@test.co"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62123123"
                                     },
                                     "social_ids": {
                                         "type": "string",

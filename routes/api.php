@@ -26,6 +26,8 @@ use App\Http\Controllers\CustomerReviewController;
 use App\Http\Controllers\BlogCategoryController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\EmailSubscriptionsController;
+use App\Http\Controllers\CronjobController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -70,14 +72,20 @@ Route::post('/customer/forgot-password/request', [CustomerController::class, 'fo
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 Route::post('/customer/phone-verification/resend', [CustomerController::class, 'phoneVerificationResend'])->name('customer--phone-verification-resend');
 Route::post('/customer/phone-verification/verify', [CustomerController::class, 'phoneVerificationVerify'])->name('customer--phone-verification-verify');
+Route::post('/customer/check-account', [CustomerController::class, 'checkAccount'])->name('customer--check-account');
 
 Route::post('/agent/store', [AgentController::class, 'store'])->name('agent--store');
+Route::post('/agent/login', [AgentController::class, 'login'])->name('agent--login');
+Route::post('/agent/social-login', [AgentController::class, 'socialLogin'])->name('agent--social-login');
+Route::post('/agent/phone-login-request', [AgentController::class, 'phoneLoginRequest'])->name('agent--phone-login-request');
+Route::post('/agent/phone-login-verify', [AgentController::class, 'phoneLoginVerify'])->name('agent--phone-login-verify');
 Route::post('/agent/email-verification/resend', [AgentController::class, 'emailVerificationResend'])->name('agent--email-verification-resend');
 Route::post('/agent/email-verification/verify', [AgentController::class, 'emailVerificationVerify'])->name('agent--email-verification-verify');
 Route::post('/agent/forgot-password/request', [AgentController::class, 'forgotPasswordRequest'])->name('agent--forgot-password-request');
 Route::post('/agent/forgot-password/submit', [AgentController::class, 'forgotPasswordSubmit'])->name('agent--forgot-password-submit');
 Route::post('/agent/phone-verification/resend', [AgentController::class, 'phoneVerificationResend'])->name('agent--phone-verification-resend');
 Route::post('/agent/phone-verification/verify', [AgentController::class, 'phoneVerificationVerify'])->name('agent--phone-verification-verify');
+Route::post('/agent/check-account', [AgentController::class, 'checkAccount'])->name('agent--check-account');
 
 
 
@@ -86,6 +94,8 @@ Route::post('/blog-category/show', [BlogCategoryController::class, 'show'])->nam
 Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
 
 Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
+
+Route::get('/cronjob/newsletter', [CronjobController::class, 'newsletter'])->name('cronjob--newsletter');
 
 
 

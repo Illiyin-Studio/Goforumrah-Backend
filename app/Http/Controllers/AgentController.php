@@ -39,6 +39,7 @@ class AgentController extends Controller
      *              @OA\Property(property="id_agent", type="int", example="1"),
      *              @OA\Property(property="type_login", type="int", example="1"),
      *              @OA\Property(property="social_ids", type="string", example=null),
+     *              @OA\Property(property="agency_name", type="string", example="Solikin Agent"),
      *              @OA\Property(property="email", type="email", example="solikin@test.co"),
      *              @OA\Property(property="password", type="string", example="solikin"),
      *              @OA\Property(property="phone", type="string", example="+62896875448312"),
@@ -70,6 +71,7 @@ class AgentController extends Controller
             'id_agent',
             'type_login',
             'social_ids',
+            'agency_name',
             'email',
             'phone',
             'password',
@@ -80,6 +82,7 @@ class AgentController extends Controller
         $id_agent = $requestData['id_agent'] ?? null;
         $type_login = $requestData['type_login'] ?? null;
         $social_ids = $requestData['social_ids'] ?? null;
+        $agency_name = $requestData['agency_name'] ?? null;
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
         $password = $requestData['password'] ?? null;
@@ -104,7 +107,10 @@ class AgentController extends Controller
             }else if($type_login == 2 || $type_login == 3){
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
-                $usedData = Customer::where('social_ids', $social_ids)
+                $usedData = Customer::where(function($query) use($social_ids) {
+                        $query->where('gsocial_ids', $social_ids);
+                        $query->orwhere('fsocial_ids', $social_ids);
+                    })
                     ->where('type_customer', 2)
                     ->first();
 
@@ -124,7 +130,11 @@ class AgentController extends Controller
         }
 
         $type_login && $data->type_login = $type_login;
-        $social_ids && $data->social_ids = $social_ids;
+        if($social_ids){
+            if($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
+            else if($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
+        }
+        $agency_name && $data->agency_name = $agency_name;
         $email && $data->email = $email;
         $password && $password = Hash::make($password);
         $password && $data->password = $password;
@@ -687,5 +697,390 @@ class AgentController extends Controller
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
             
         return ResultHelpers::success('Account has been activated.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent/check-account",
+     *      operationId="checkAccountAgent",
+     *      tags={"Agent"},
+     *      summary="Check account of agent",
+     *      description="Returns check account agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email or phone is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+628123123"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function checkAccount(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'phone',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+
+        $data = Customer::where(function($query) use($email, $phone) {
+                $email && $query->where('email', $email);
+                $phone && $query->where('phone', $phone);
+            })
+            ->select([
+                'id_customer',
+                'email',
+                'phone',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data agent not registered.', 400, false);
+        else return ResultHelpers::success('Data agent already registered.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent/login",
+     *      operationId="loginAgent",
+     *      tags={"Agent"},
+     *      summary="Login of agent",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email is <b>required</b>
+                    <br> - password is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function login(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $password = $requestData['password'] ?? null;
+
+        $data = Customer::where('email', $email)
+            ->where('type_customer', 2)
+            ->select([
+                'id_customer',
+                'email',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data agent not registered.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+        $decrypt = Hash::check($password, $data->password);
+        if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "agent-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent/social-login",
+     *      operationId="socialLoginAgent",
+     *      tags={"Agent"},
+     *      summary="Login with social account of agent",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email or phone is <b>required</b>
+                    <br> - social_ids is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+62123123"),
+     *              @OA\Property(property="social_ids", type="string", example="jkasI223AKJSD"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function socialLogin(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'phone',
+            'social_ids',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+        $social_ids = $requestData['social_ids'] ?? null;
+
+        $data = Customer::where(function($query) use($social_ids) {
+                $query->where('gsocial_ids', $social_ids);
+                $query->orwhere('fsocial_ids', $social_ids);
+            })
+            ->where(function($query2) use($email, $phone) {
+                $email && $query2->where('email', $email);
+                $phone && $query2->where('phone', $phone);
+            })
+            ->where('type_customer', 2)
+            ->select([
+                'id_customer',
+                'email',
+                'phone',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "agent-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent/phone-login-request",
+     *      operationId="phoneLoginRequestAgent",
+     *      tags={"Agent"},
+     *      summary="Login request with phone account of agent",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - phone is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function phoneLoginRequest(Request $request)
+    {
+        $requestData = $request->only([
+            'phone',
+        ]);
+
+        $phone = $requestData['phone'] ?? null;
+
+        $data = Customer::where('phone', $phone)
+            ->where('type_customer', 2)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data agent not registered.', 400, false);
+
+        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+            $phone_code = strtoupper(Str::random(6));
+            $data->phone_code = $phone_code;
+
+            $receiverNumber = $data->phone;
+            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+
+            try {
+                $account_sid = env("TWILIO_SID");
+                $auth_token = env("TWILIO_TOKEN");
+                $twilio_number = env("TWILIO_FROM");
+      
+                $client = new Client($account_sid, $auth_token);
+                $client->messages->create($receiverNumber, [
+                    'from' => $twilio_number, 
+                    'body' => $message]);
+      
+                $data->save();
+                return ResultHelpers::success('SMS Sent Successfully.', 200, true);
+      
+            } catch (Exception $e) {
+                return ResultHelpers::success('Error sent SMS.', 200, true);
+            }
+
+        }else{
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+        }
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent/phone-login-verify",
+     *      operationId="phoneLoginVerifyAgent",
+     *      tags={"Agent"},
+     *      summary="Login verify with phone account of agent",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - phone is <b>required</b>
+                    <br> - code is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *              @OA\Property(property="code", type="string", example="RT92F1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function phoneLoginVerify(Request $request)
+    {
+        $requestData = $request->only([
+            'phone',
+            'code',
+        ]);
+
+        $phone = $requestData['phone'] ?? null;
+        $code = $requestData['code'] ?? null;
+
+        if($code) $code = strtoupper($code);
+        $data = Customer::where('phone', $phone)
+            ->select([
+                'id_customer',
+                'phone',
+                'phone_code',
+            ])
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data agent not found.', 400, false);
+
+        if($code == $data->phone_code){
+            $str_token = Str::random(100);
+            $expired = Carbon::now()->endOfDay();
+
+            $auth_token = new AuthenticationToken();
+            $auth_token->user_auth = "agent-".$data->id_customer;
+            $auth_token->token = $str_token;
+            $auth_token->expired = $expired;
+            $auth_token->save();
+
+            $data->phone_code = null;
+            $data->status == 0 && $data->status = 1;
+            $data->save();
+            $data['token'] = $str_token;
+            unset($data['phone_code']);
+
+            return ResultHelpers::success($data, 200, true);
+        }else{
+            return ResultHelpers::errors('Wrong code.', 400, false);
+        }
     }
 }

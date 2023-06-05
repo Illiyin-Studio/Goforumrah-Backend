@@ -42,6 +42,7 @@ class CustomerController extends Controller
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="type_login", type="int", example="1"),
      *              @OA\Property(property="social_ids", type="string", example=null),
+     *              @OA\Property(property="agency_name", type="string", example="Solikin Agent"),
      *              @OA\Property(property="email", type="email", example="solikin@test.co"),
      *              @OA\Property(property="password", type="string", example="solikin"),
      *              @OA\Property(property="phone", type="string", example="+6289687058734"),
@@ -73,6 +74,7 @@ class CustomerController extends Controller
             'id_customer',
             'type_login',
             'social_ids',
+            'agency_name',
             'email',
             'phone',
             'password',
@@ -83,6 +85,7 @@ class CustomerController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
         $type_login = $requestData['type_login'] ?? null;
         $social_ids = $requestData['social_ids'] ?? null;
+        $agency_name = $requestData['agency_name'] ?? null;
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
         $password = $requestData['password'] ?? null;
@@ -107,10 +110,13 @@ class CustomerController extends Controller
             }else if($type_login == 2 || $type_login == 3){
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
                 
-                $usedData = Customer::where('social_ids', $social_ids)
+                $usedData = Customer::where(function($query) use($social_ids) {
+                        $query->where('gsocial_ids', $social_ids);
+                        $query->orwhere('fsocial_ids', $social_ids);
+                    })
                     ->where('type_customer', 1)
                     ->first();
-
+                
                 if ($usedData) $data = $usedData;
                 else {if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);}
                 $data->status = $status;
@@ -128,7 +134,11 @@ class CustomerController extends Controller
         }
 
         $type_login && $data->type_login = $type_login;
-        $social_ids && $data->social_ids = $social_ids;
+        if($social_ids){
+            if($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
+            else if($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
+        }
+        $agency_name && $data->agency_name = $agency_name;
         $email && $data->email = $email;
         $password && $password = Hash::make($password);
         $password && $data->password = $password;
@@ -1149,6 +1159,69 @@ class CustomerController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/customer/check-account",
+     *      operationId="checkAccountCustomer",
+     *      tags={"Customer"},
+     *      summary="Check account of customer",
+     *      description="Returns check account customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email or phone is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+628123123"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function checkAccount(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'phone',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+
+        $data = Customer::where(function($query) use($email, $phone) {
+                $email && $query->where('email', $email);
+                $phone && $query->where('phone', $phone);
+            })
+            ->select([
+                'id_customer',
+                'email',
+                'phone',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data customer not registered.', 400, false);
+        else return ResultHelpers::success('Data customer already registered.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/customer/login",
      *      operationId="loginCustomer",
      *      tags={"Customer"},
@@ -1193,6 +1266,7 @@ class CustomerController extends Controller
         $password = $requestData['password'] ?? null;
 
         $data = Customer::where('email', $email)
+            ->where('type_customer', 1)
             ->select([
                 'id_customer',
                 'email',
@@ -1201,7 +1275,7 @@ class CustomerController extends Controller
             ])
             ->first();
 
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not registered.', 400, false);
         if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
         $decrypt = Hash::check($password, $data->password);
         if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
@@ -1232,12 +1306,13 @@ class CustomerController extends Controller
      *      summary="Login with social account of customer",
      *      description="Returns customer data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - email is <b>required</b>
+     *          description="<b>Note:</b><br> - email or phone is <b>required</b>
                     <br> - social_ids is <b>required</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+62123123"),
      *              @OA\Property(property="social_ids", type="string", example="jkasI223AKJSD"),
      *          )
      *      ),
@@ -1263,23 +1338,33 @@ class CustomerController extends Controller
     {
         $requestData = $request->only([
             'email',
+            'phone',
             'social_ids',
         ]);
 
         $email = $requestData['email'] ?? null;
+        $phone = $requestData['phone'] ?? null;
         $social_ids = $requestData['social_ids'] ?? null;
 
-        $data = Customer::where('email', $email)
-            ->where('social_ids', $social_ids)
+        $data = Customer::where(function($query) use($social_ids) {
+                $query->where('gsocial_ids', $social_ids);
+                $query->orwhere('fsocial_ids', $social_ids);
+            })
+            ->where(function($query2) use($email, $phone) {
+                $email && $query2->where('email', $email);
+                $phone && $query2->where('phone', $phone);
+            })
+            ->where('type_customer', 1)
             ->select([
                 'id_customer',
                 'email',
+                'phone',
                 'password',
                 'status',
             ])
             ->first();
 
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
         if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
 
         $str_token = Str::random(100);
@@ -1342,8 +1427,9 @@ class CustomerController extends Controller
         $phone = $requestData['phone'] ?? null;
 
         $data = Customer::where('phone', $phone)
+            ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not registered.', 400, false);
 
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
             $phone_code = strtoupper(Str::random(6));
@@ -1430,7 +1516,7 @@ class CustomerController extends Controller
                 'phone_code',
             ])
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         if($code == $data->phone_code){
             $str_token = Str::random(100);

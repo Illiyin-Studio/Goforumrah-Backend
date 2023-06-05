@@ -106,7 +106,7 @@ class EmailSubscriptionsController extends Controller
             }
  
         } catch (Exception $e) {
-            return ResultHelpers::errors($e, 400, false);
+            // return ResultHelpers::errors($e, 400, false);
             return ResultHelpers::errors('Message could not be sent.', 400, false);
         }
     }
