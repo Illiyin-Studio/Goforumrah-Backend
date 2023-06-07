@@ -117,7 +117,7 @@ class BlogController extends Controller
 
         if($title_icon != null){
             try {
-                if($data->title_icon != null) Storage::disk('public')->delete($data->title_icon);
+                if($data->title_icon) Storage::disk('public')->delete($data->title_icon);
                 $image_64 = $title_icon; //your base64 encoded data
     
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
@@ -213,6 +213,10 @@ class BlogController extends Controller
 
         if($id_blog){
             $data = Blog::find($id_blog);
+            if ($data->title_icon) {
+                $url_photo = Storage::disk('public')->url($value->title_icon);
+                $value['title_icon'] = $url_photo;
+            }
 
         }else{
             if($id_blog_category){
@@ -227,6 +231,13 @@ class BlogController extends Controller
                 ->where('soft_delete', 0)
                 ->limit($limit)
                 ->get();
+
+            foreach ($data as $key => $value) {
+                if ($value->title_icon) {
+                    $url_photo = Storage::disk('public')->url($value->title_icon);
+                    $value['title_icon'] = $url_photo;
+                }
+            }
         }
 
         return ResultHelpers::success($data, 200, true);

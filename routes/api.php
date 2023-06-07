@@ -27,6 +27,10 @@ use App\Http\Controllers\BlogCategoryController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\EmailSubscriptionsController;
 use App\Http\Controllers\CronjobController;
+use App\Http\Controllers\AirlinePartnersController;
+use App\Http\Controllers\CarBrandsController;
+use App\Http\Controllers\HomepageController;
+use App\Http\Controllers\FeaturedCityController;
 
 
 /*
@@ -87,8 +91,6 @@ Route::post('/agent/phone-verification/resend', [AgentController::class, 'phoneV
 Route::post('/agent/phone-verification/verify', [AgentController::class, 'phoneVerificationVerify'])->name('agent--phone-verification-verify');
 Route::post('/agent/check-account', [AgentController::class, 'checkAccount'])->name('agent--check-account');
 
-
-
 Route::post('/blog-category/show', [BlogCategoryController::class, 'show'])->name('blog-category--show');
 
 Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
@@ -96,6 +98,12 @@ Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
 Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
 
 Route::get('/cronjob/newsletter', [CronjobController::class, 'newsletter'])->name('cronjob--newsletter');
+
+Route::get('/homepage/airline-partners', [HomepageController::class, 'airlinePartners'])->name('homepage--airline-partners');
+Route::get('/homepage/car-brands', [HomepageController::class, 'carBrands'])->name('homepage--car-brands');
+Route::get('/homepage/blogs', [HomepageController::class, 'blogs'])->name('homepage--blogs');
+Route::get('/homepage/perfect-trip', [HomepageController::class, 'perfectTrip'])->name('homepage--perfect-trip');
+Route::get('/homepage/featured-hotels', [HomepageController::class, 'featuredHotels'])->name('homepage--featured-hotels');
 
 
 
@@ -198,6 +206,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
+
+    Route::post('/airline-partners/store', [AirlinePartnersController::class, 'store'])->name('airline-partners--store');
+
+    Route::post('/car-brands/store', [CarBrandsController::class, 'store'])->name('car-brands--store');
+
+    Route::post('/featured-city/store', [FeaturedCityController::class, 'store'])->name('featured-city--store');
+    Route::post('/featured-city/show', [FeaturedCityController::class, 'show'])->name('featured-city--show');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
