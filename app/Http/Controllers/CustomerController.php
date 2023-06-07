@@ -94,7 +94,7 @@ class CustomerController extends Controller
 
         if($id_customer != null){
             $data = Customer::find($id_customer);
-            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+            if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         }else{
             if (!$type_login) return ResultHelpers::errors('Type login must filled for new data.', 400, false);
@@ -717,7 +717,7 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
         
         if($data->status == 0){
             if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
@@ -828,7 +828,7 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         if($data->email_code == $code) {
             $data->email_code = null;
@@ -886,7 +886,7 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
         
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
             $forgot_code = Str::random(25);
@@ -997,9 +997,12 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         if($data->forgot_password == $code) {
+            $check_same_password = Hash::check($new_password, $data->password);
+            if($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
+
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
@@ -1055,7 +1058,7 @@ class CustomerController extends Controller
         $data = Customer::where('phone', $phone)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
         
         if($data->status == 0){
             if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
@@ -1144,7 +1147,7 @@ class CustomerController extends Controller
         $data = Customer::where('phone', $phone)
             ->where('type_customer', 1)
             ->first();
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         if($data->phone_code == $code) {
             $data->phone_code = null;
