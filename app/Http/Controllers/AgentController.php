@@ -174,7 +174,7 @@ class AgentController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("AGENT_URL").'/verif-account?u='.$email.'&c='.$email_code.'</p>
+                    <p>'.env("AGENT_URL").'/verif-account?u='.$email.'&c='.$email_code.'&t="agent"</p>
                     </body>
                 ';
     
@@ -293,7 +293,7 @@ class AgentController extends Controller
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("AGENT_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'</p>
+                        <p>'.env("AGENT_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'&t="agent"</p>
                         </body>
                     ';
         
@@ -461,7 +461,7 @@ class AgentController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("AGENT_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
+                    <p>'.env("AGENT_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'&t="agent"</p>
                     </body>
                 ';
     
@@ -544,6 +544,9 @@ class AgentController extends Controller
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
         if($data->forgot_password == $code) {
+            $check_same_password = Hash::check($new_password, $data->password);
+            if($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
+            
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
@@ -687,6 +690,10 @@ class AgentController extends Controller
 
         $data = Customer::where('phone', $phone)
             ->where('type_customer', 2)
+            ->select([
+                'phone_code',
+                'status',
+            ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
@@ -695,8 +702,21 @@ class AgentController extends Controller
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['phone'] = $phone;
+        $data['token'] = $str_token;
+        unset($data['phone_code']);
             
-        return ResultHelpers::success('Account has been activated.', 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 
 

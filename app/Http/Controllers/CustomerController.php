@@ -178,7 +178,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/verif-account?u='.$email.'&c='.$email_code.'</p>
+                    <p>'.env("CUSTOMER_URL").'/verif-account?u='.$email.'&c='.$email_code.'&t="customer"</p>
                     </body>
                 ';
     
@@ -749,7 +749,7 @@ class CustomerController extends Controller
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("CUSTOMER_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'</p>
+                        <p>'.env("CUSTOMER_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'&t="customer"</p>
                         </body>
                     ';
         
@@ -917,7 +917,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
+                    <p>'.env("CUSTOMER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'&t="customer"</p>
                     </body>
                 ';
     
@@ -1146,6 +1146,10 @@ class CustomerController extends Controller
 
         $data = Customer::where('phone', $phone)
             ->where('type_customer', 1)
+            ->select([
+                'phone_code',
+                'status',
+            ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
@@ -1154,8 +1158,21 @@ class CustomerController extends Controller
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['phone'] = $phone;
+        $data['token'] = $str_token;
+        unset($data['phone_code']);
             
-        return ResultHelpers::success('Account has been activated.', 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 
 
