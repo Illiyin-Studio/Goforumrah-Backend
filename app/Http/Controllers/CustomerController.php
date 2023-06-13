@@ -1333,7 +1333,8 @@ class CustomerController extends Controller
      *              type="object",
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
      *              @OA\Property(property="phone", type="string", example="+62123123"),
-     *              @OA\Property(property="social_ids", type="string", example="jkasI223AKJSD"),
+     *              @OA\Property(property="gsocial_ids", type="string", example="jkasI223AKJSD"),
+     *              @OA\Property(property="fsocial_ids", type="string", example="jkasI223AKJSD"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1359,26 +1360,26 @@ class CustomerController extends Controller
         $requestData = $request->only([
             'email',
             'phone',
-            'social_ids',
+            'fsocial_ids',
+            'gsocial_ids',
         ]);
 
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
-        $social_ids = $requestData['social_ids'] ?? null;
+        $fsocial_ids = $requestData['fsocial_ids'] ?? null;
+        $gsocial_ids = $requestData['gsocial_ids'] ?? null;
 
-        $data = Customer::where(function($query) use($social_ids) {
-                $query->where('gsocial_ids', $social_ids);
-                $query->orwhere('fsocial_ids', $social_ids);
-            })
-            ->where(function($query2) use($email, $phone) {
+        $data = Customer::where(function($query2) use($email, $phone) {
                 $email && $query2->where('email', $email);
-                $phone && $query2->where('phone', $phone);
+                $phone && $query2->orWhere('phone', $phone);
             })
             ->where('type_customer', 1)
             ->select([
                 'id_customer',
                 'email',
                 'phone',
+                'gsocial_ids',
+                'fsocial_ids',
                 'password',
                 'status',
             ])
@@ -1386,6 +1387,13 @@ class CustomerController extends Controller
 
         if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
         if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+
+        if(!$data->gsocial_ids && $gsocial_ids) $data->gsocial_ids = $gsocial_ids;
+        if(!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
+        $data->save();
+
+        if($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
+        if($fsocial_ids && $data->fsocial_ids != $fsocial_ids) return ResultHelpers::errors('Wrong facebook social ids.', 400, false);
 
         $str_token = Str::random(100);
         $expired = Carbon::now()->endOfDay();
@@ -1399,6 +1407,8 @@ class CustomerController extends Controller
         $data['token'] = $str_token;
         unset($data['password']);
         unset($data['status']);
+        unset($data['gsocial_ids']);
+        unset($data['fsocial_ids']);
 
         return ResultHelpers::success($data, 200, true);
     }
