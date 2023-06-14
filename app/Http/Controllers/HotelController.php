@@ -224,6 +224,7 @@ class HotelController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="autocomplete", type="string", example="Makkah"),
      *              @OA\Property(property="city", type="string", example="Al-Hawiyah"),
      *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
      *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
@@ -273,6 +274,7 @@ class HotelController extends Controller
     public function show(Request $request)
     {
         $requestData = $request->only([
+            'autocomplete',
             'city',
             'check_in',
             'check_out',
@@ -286,6 +288,7 @@ class HotelController extends Controller
             'limit',
         ]);
 
+        $autocomplete = $requestData['autocomplete'] ?? null;
         $city = $requestData['city'] ?? null;
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
@@ -296,8 +299,8 @@ class HotelController extends Controller
         $benefits = $requestData['benefits'] ?? null;
         $room_facilities = $requestData['room_facilities'] ?? null;
         $property_type = $requestData['property_type'] ?? null;
-        $limit = $requestData['limit'] ?? 50;
-        $limit *= 2;
+        $limit = $requestData['limit'] ?? 100;
+        // $limit *= 2;
 
         $price_low = 0;
         $price_high = 0;
@@ -317,6 +320,13 @@ class HotelController extends Controller
                         $q->orwhere('hotel.id_hotel_category', $value);
                     }
                 }
+            })
+            ->where(function($q) use($autocomplete){
+                $autocomplete && $q->where('hotel.property_name', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.street_address', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.street_address2', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
             })
             ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
                 $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');

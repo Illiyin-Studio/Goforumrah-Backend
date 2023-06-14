@@ -592,7 +592,11 @@
                                         "type": "string",
                                         "example": "+62123123"
                                     },
-                                    "social_ids": {
+                                    "gsocial_ids": {
+                                        "type": "string",
+                                        "example": "jkasI223AKJSD"
+                                    },
+                                    "fsocial_ids": {
                                         "type": "string",
                                         "example": "jkasI223AKJSD"
                                     }
@@ -1329,6 +1333,10 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "autocomplete": {
+                                        "type": "string",
+                                        "example": "saudi"
+                                    },
                                     "drop_off": {
                                         "type": "string",
                                         "example": "Riyadh"
@@ -3245,7 +3253,11 @@
                                         "type": "string",
                                         "example": "+62123123"
                                     },
-                                    "social_ids": {
+                                    "gsocial_ids": {
+                                        "type": "string",
+                                        "example": "jkasI223AKJSD"
+                                    },
+                                    "fsocial_ids": {
                                         "type": "string",
                                         "example": "jkasI223AKJSD"
                                     }
@@ -5342,6 +5354,10 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "autocomplete": {
+                                        "type": "string",
+                                        "example": "Makkah"
+                                    },
                                     "city": {
                                         "type": "string",
                                         "example": "Al-Hawiyah"

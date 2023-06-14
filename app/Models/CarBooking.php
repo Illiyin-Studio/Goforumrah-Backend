@@ -14,4 +14,9 @@ class CarBooking extends Model
         'passenger_passport','passenger_issued_date','passenger_issueing_country','passenger_expiry_date','insurance',
         'smoking','personal_request','pickup','dropoff','pickup_date_time','dropoff_date_time','total_day_for_rent',
         'total_price','status','reservation_status','note','soft_delete'];
+
+    public function CarBusinessFleet()
+    {
+        return $this->hasOne('App\Models\CarBusinessFleet','id_car_business_fleet','id_car_business_fleet');
+    }
 }

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Carbon\Carbon;
 
+use App\Models\CarBusiness;
 use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessLocation;
@@ -101,6 +102,7 @@ class CarBusinessBookingController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="autocomplete", type="string", example="saudi"),
      *              @OA\Property(property="drop_off", type="string", example="Riyadh"),
      *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
      *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
@@ -148,6 +150,7 @@ class CarBusinessBookingController extends Controller
     public function show(Request $request)
     {
         $requestData = $request->only([
+            'autocomplete',
             'drop_off',
             'check_in',
             'check_out',
@@ -159,6 +162,7 @@ class CarBusinessBookingController extends Controller
             'sort_by',
         ]);
 
+        $autocomplete = $requestData['autocomplete'] ?? null;
         $drop_off = $requestData['drop_off'] ?? null;
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
@@ -220,6 +224,13 @@ class CarBusinessBookingController extends Controller
                     }
                 }
             })
+            ->where(function($q) use($autocomplete){
+                $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('car_business_company_details.country', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('car_business_location.address_line1', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('car_business_location.region', 'LIKE', '%'.$autocomplete.'%');
+            })
             ->where('car_business_fleet.soft_delete', 0)
             ->select([
                 'car_business_fleet.id_car_business',
@@ -234,6 +245,7 @@ class CarBusinessBookingController extends Controller
                 'car_business_fleet.total_car',
                 'car_business_fleet.price',
                 'car_business_fleet.rented_count',
+                'car_business_company_details.company_name',
                 'car_business_company_details.trading_as',
                 'car_business_company_details.country',
                 'car_business_location.address_line1',
@@ -433,29 +445,55 @@ class CarBusinessBookingController extends Controller
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
             })
-            ->leftjoin('car_business', function($join) use($id_car_business) {
-                $join->on('car_business.id_car_business', '=', 'car_booking.id_car_business');
-                $id_car_business && $join->where('id_car_business', $id_car_business);
+            ->leftjoin('car_business_fleet', function($join) use($id_car_business) {
+                $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
             })
-            ->where('soft_delete', 0)
-            ->orderBy('id_car_booking', 'DESC')
+            ->leftjoin('car_business', function($join) use($id_car_business) {
+                $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
+                $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
+            })
+            ->where('car_booking.soft_delete', 0)
+            ->orderBy('car_booking.id_car_booking', 'DESC')
             ->select([
-                'id_hotel_booking',
-                'id_customer',
-                'id_hotel',
-                'id_hotel_layout',
-                'checkin',
-                'checkout',
-                'title',
-                'fullname',
-                'country',
-                'phone',
-                'email',
-                'guest_title',
-                'guest_fullname',
-                'price_amount',
-                'status',
-                'note',
+                'car_booking.id_car_booking',
+                'car_booking.id_customer',
+                'car_booking.id_car_business_fleet',
+                'car_booking.title',
+                'car_booking.fullname',
+                'car_booking.country',
+                'car_booking.phone',
+                'car_booking.email',
+                'car_booking.passenger_title',
+                'car_booking.passenger_firstname',
+                'car_booking.passenger_lastname',
+                'car_booking.passenger_nationality',
+                'car_booking.passenger_datebirth',
+                'car_booking.passenger_passport',
+                'car_booking.passenger_issued_date',
+                'car_booking.passenger_issueing_country',
+                'car_booking.passenger_expiry_date',
+                'car_booking.insurance',
+                'car_booking.smoking',
+                'car_booking.personal_request',
+                'car_booking.pickup',
+                'car_booking.dropoff',
+                'car_booking.pickup_date_time',
+                'car_booking.dropoff_date_time',
+                'car_booking.total_day_for_rent',
+                'car_booking.total_price',
+                'car_booking.status',
+                'car_booking.reservation_status',
+                'car_booking.note',
+                'car_business_fleet.fuel_type',
+                'car_business_fleet.car_brand',
+                'car_business_fleet.model',
+                'car_business_fleet.edition',
+                'car_business_fleet.transmission',
+                'car_business_fleet.aircon',
+                'car_business_fleet.quantity',
+                'car_business_fleet.total_car',
+                'car_business_fleet.price',
+                'car_business_fleet.price_pay',
             ])
             ->get();
 
