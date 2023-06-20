@@ -31,6 +31,7 @@ use App\Http\Controllers\AirlinePartnersController;
 use App\Http\Controllers\CarBrandsController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\FeaturedCityController;
+use App\Http\Controllers\CitiesController;
 
 
 /*
@@ -58,12 +59,16 @@ Route::post('/hotel-business/email-verification/verify', [HotelBusinessControlle
 Route::post('/hotel-business/forgot-password/request', [HotelBusinessController::class, 'forgotPasswordRequest'])->name('hotel-customer--forgot-password-request');
 Route::post('/hotel-business/forgot-password/submit', [HotelBusinessController::class, 'forgotPasswordSubmit'])->name('hotel-customer--forgot-password-submit');
 
+Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
+
 Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-customer--store');
 Route::post('/car-business/login', [CarBusinessAccountController::class, 'login'])->name('car-customer--login');
 Route::post('/car-business/email-verification/resend', [CarBusinessAccountController::class, 'emailVerificationResend'])->name('car-customer--email-verification-resend');
 Route::post('/car-business/email-verification/verify', [CarBusinessAccountController::class, 'emailVerificationVerify'])->name('car-customer--email-verification-verify');
 Route::post('/car-business/forgot-password/request', [CarBusinessAccountController::class, 'forgotPasswordRequest'])->name('car-customer--forgot-password-request');
 Route::post('/car-business/forgot-password/submit', [CarBusinessAccountController::class, 'forgotPasswordSubmit'])->name('car-customer--forgot-password-submit');
+
+Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/login', [CustomerController::class, 'login'])->name('customer--login');
@@ -105,6 +110,7 @@ Route::get('/homepage/blogs', [HomepageController::class, 'blogs'])->name('homep
 Route::get('/homepage/perfect-trip', [HomepageController::class, 'perfectTrip'])->name('homepage--perfect-trip');
 Route::get('/homepage/featured-hotels', [HomepageController::class, 'featuredHotels'])->name('homepage--featured-hotels');
 
+Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->name('cities--autocomplete');
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -132,7 +138,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-customer--set-pricing');
 
     Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
-    Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
     Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-customer-booking--car-details');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-customer-booking--show-booking');
     Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-customer-booking--add-booking');
@@ -150,7 +155,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/hotel/store', [HotelController::class, 'store'])->name('hotel--store');
     Route::post('/hotel/status', [HotelController::class, 'status'])->name('hotel--status');
-    Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
     Route::post('/hotel/showByStatus', [HotelController::class, 'showByStatus'])->name('hotel--show-by-status');
     Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
     Route::post('/hotel/detailForAdmin', [HotelController::class, 'detailForAdmin'])->name('hotel--detail-for-admin');

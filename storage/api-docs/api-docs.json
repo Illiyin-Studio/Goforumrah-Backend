@@ -2451,6 +2451,51 @@
                 }
             }
         },
+        "/cities/autocomplete": {
+            "post": {
+                "tags": [
+                    "Cities"
+                ],
+                "summary": "Show cities autocomplete",
+                "description": "Returns cities autocomplete data",
+                "operationId": "autocompleteCities",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - search is <b>required</b>\n                    <br> - default limit is 5",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "search": {
+                                        "type": "string",
+                                        "example": "bal"
+                                    },
+                                    "limit": {
+                                        "type": "integer",
+                                        "example": "3"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/cronjob/newsletter": {
             "get": {
                 "tags": [
