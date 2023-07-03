@@ -2468,7 +2468,7 @@
                                 "properties": {
                                     "search": {
                                         "type": "string",
-                                        "example": "bal"
+                                        "example": "Denpasar"
                                     },
                                     "limit": {
                                         "type": "integer",
@@ -5461,9 +5461,13 @@
                                             "Hotel"
                                         ]
                                     },
-                                    "limit": {
+                                    "page_number": {
                                         "type": "integer",
-                                        "example": "50"
+                                        "example": "1"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
                                     }
                                 },
                                 "type": "object"

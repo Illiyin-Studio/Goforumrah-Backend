@@ -250,7 +250,8 @@ class HotelController extends Controller
      *                  example={"Hotel"},
      *                  @OA\Items(type="string"),
      *              ),
-     *              @OA\Property(property="limit", type="int", example="50"),
+     *              @OA\Property(property="page_number", type="int", example="1"),
+     *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
      *      @OA\Response(
@@ -285,7 +286,8 @@ class HotelController extends Controller
             'benefits',
             'room_facilities',
             'property_type',
-            'limit',
+            'page_number',
+            'show_per_page',
         ]);
 
         $autocomplete = $requestData['autocomplete'] ?? null;
@@ -299,9 +301,11 @@ class HotelController extends Controller
         $benefits = $requestData['benefits'] ?? null;
         $room_facilities = $requestData['room_facilities'] ?? null;
         $property_type = $requestData['property_type'] ?? null;
-        $limit = $requestData['limit'] ?? 100;
-        // $limit *= 2;
+        $page_number = $requestData['page_number'] ?? 1;
+        $show_per_page = $requestData['show_per_page'] ?? 10;
 
+        $skipData = $page_number * $show_per_page;
+        
         $price_low = 0;
         $price_high = 0;
         if($price_range){
@@ -310,7 +314,53 @@ class HotelController extends Controller
             $price_high = $price_range[1];
         }
 
-        $data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
+        $total_data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
+                $city && $q->where('hotel.city', $city);
+                $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
+                $region && $q->where('hotel.country', $region);
+
+                if($property_type){
+                    foreach ($property_type as $key => $value) {
+                        $q->orwhere('hotel.id_hotel_category', $value);
+                    }
+                }
+            })
+            ->where(function($q) use($autocomplete){
+                $autocomplete && $q->where('hotel.property_name', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.street_address', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.street_address2', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
+            })
+            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
+                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
+                if($price_range){
+                    $join->where('hotel_layout.price', '>=', $price_low);
+                    $join->where('hotel_layout.price', '<=', $price_high);
+                }
+                $number_of_person && $join->where('guest_count', '>=', $number_of_person);
+
+                $join->orderBy('hotel_layout_price', 'DESC');
+            })
+            ->rightJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
+                $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
+                if($benefits){
+                    $join->where('hotel_facilities.breakfast_price', '>', 0);
+                }
+
+                if($room_facilities){
+                    foreach ($room_facilities as $key => $value) {
+                        $join->orwhere('hotel_facilities.facilities', 'like', '%'.$value.'%');
+                    }
+                }
+            })
+            ->where('hotel.soft_delete', 0)
+            ->count();
+
+        $max_page = ceil($total_data / $show_per_page);
+        if($page_number > $max_page) return ResultHelpers::errors('The page number exceeds the maximum available pages.', 400, false);
+        
+        $hotels = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
                 $city && $q->where('hotel.city', $city);
                 $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
                 $region && $q->where('hotel.country', $region);
@@ -366,9 +416,15 @@ class HotelController extends Controller
                 'hotel_facilities.facilities',
             ])
             ->orderBy('hotel_layout.price', 'ASC')
-            ->limit($limit)
-            ->get()
-            ->unique('id_hotel');
+            ->skip($page_number)
+            ->take($show_per_page)
+            ->get();
+
+        $data['hotels'] = $hotels;
+        $data['page_number'] = $page_number;
+        $data['max_page'] = $max_page;
+        $data['show_per_page'] = $show_per_page;
+        $data['total_data'] = $total_data;
 
         return ResultHelpers::success($data, 200, true);
     }

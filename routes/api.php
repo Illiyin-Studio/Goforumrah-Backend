@@ -60,6 +60,8 @@ Route::post('/hotel-business/forgot-password/request', [HotelBusinessController:
 Route::post('/hotel-business/forgot-password/submit', [HotelBusinessController::class, 'forgotPasswordSubmit'])->name('hotel-customer--forgot-password-submit');
 
 Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
+Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
+Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
 
 Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-customer--store');
 Route::post('/car-business/login', [CarBusinessAccountController::class, 'login'])->name('car-customer--login');
@@ -69,6 +71,7 @@ Route::post('/car-business/forgot-password/request', [CarBusinessAccountControll
 Route::post('/car-business/forgot-password/submit', [CarBusinessAccountController::class, 'forgotPasswordSubmit'])->name('car-customer--forgot-password-submit');
 
 Route::post('/car-business-booking/show', [CarBusinessBookingController::class, 'show'])->name('car-customer-booking--show');
+Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/login', [CustomerController::class, 'login'])->name('customer--login');
@@ -137,7 +140,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/allocate-fleet', [CarBusinessController::class, 'allocateFleet'])->name('car-customer--allocate-fleet');
     Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-customer--set-pricing');
 
-    Route::post('/car-business-booking/filters', [CarBusinessBookingController::class, 'filters'])->name('car-customer-booking--filters');
     Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-customer-booking--car-details');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-customer-booking--show-booking');
     Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-customer-booking--add-booking');
@@ -158,8 +160,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/showByStatus', [HotelController::class, 'showByStatus'])->name('hotel--show-by-status');
     Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
     Route::post('/hotel/detailForAdmin', [HotelController::class, 'detailForAdmin'])->name('hotel--detail-for-admin');
-    Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
-    Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
 
     Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
