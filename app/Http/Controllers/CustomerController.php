@@ -275,9 +275,6 @@ class CustomerController extends Controller
             $data->email = $customer->email;
             $data->phone = $customer->phone;
             $data->save();
-
-            $data = CustomerPayment::where('id_customer', $id_customer)
-                ->first();
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -441,9 +438,6 @@ class CustomerController extends Controller
             $data = new CustomerPayment();
             $data->id_customer = $id_customer;
             $data->save();
-
-            $data = CustomerPayment::where('id_customer', $id_customer)
-                ->first();
         }
 
         return ResultHelpers::success($data, 200, true);
