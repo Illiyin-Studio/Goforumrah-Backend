@@ -5393,7 +5393,7 @@
                 "description": "Returns hotel data",
                 "operationId": "showHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - benefits is <b>array datatype</b>\n                    <br> - room_facilities is <b>array datatype</b>\n                    <br> - limit is for set limit retrive data",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - benefits is <b>array datatype</b>\n                    <br> - room_facilities is <b>array datatype</b>\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\n                    <br> - limit is for set limit retrive data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5460,6 +5460,10 @@
                                         "example": [
                                             "Hotel"
                                         ]
+                                    },
+                                    "sort": {
+                                        "type": "integer",
+                                        "example": "1"
                                     },
                                     "page_number": {
                                         "type": "integer",

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 use App\Models\Hotel;
 use App\Models\HotelCategory;
@@ -220,6 +221,7 @@ class HotelController extends Controller
      *          description="<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used
                     <br> - benefits is <b>array datatype</b>
                     <br> - room_facilities is <b>array datatype</b>
+                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1
                     <br> - limit is for set limit retrive data",
      *          required=true,
      *          @OA\JsonContent(
@@ -250,7 +252,7 @@ class HotelController extends Controller
      *                  example={"Hotel"},
      *                  @OA\Items(type="string"),
      *              ),
-     *              @OA\Property(property="page_number", type="int", example="1"),
+     *              @OA\Property(property="sort", type="int", example="1"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -286,7 +288,7 @@ class HotelController extends Controller
             'benefits',
             'room_facilities',
             'property_type',
-            'page_number',
+            'sort',
             'show_per_page',
         ]);
 
@@ -294,18 +296,16 @@ class HotelController extends Controller
         $city = $requestData['city'] ?? null;
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
-        $number_of_person = $requestData['number_of_person'] ?? null;
+        $number_of_person = $requestData['number_of_person'] ?? 1;
         $price_range = $requestData['price_range'] ?? null;
         $star_rating = $requestData['star_rating'] ?? null;
         $region = $requestData['region'] ?? null;
         $benefits = $requestData['benefits'] ?? null;
         $room_facilities = $requestData['room_facilities'] ?? null;
         $property_type = $requestData['property_type'] ?? null;
-        $page_number = $requestData['page_number'] ?? 1;
+        $sort = $requestData['sort'] ?? 1;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $skipData = $page_number * $show_per_page;
-        
         $price_low = 0;
         $price_high = 0;
         if($price_range){
@@ -314,7 +314,27 @@ class HotelController extends Controller
             $price_high = $price_range[1];
         }
 
-        $total_data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
+        if($sort == 2) {
+            $order_column = 'hotel_layout.price';
+            $order_type = 'ASC';
+        }
+        else if($sort == 3) {
+            $order_column = 'hotel_layout.price';
+            $order_type = 'DESC';
+        }
+        else if($sort == 4) {
+            $order_column = 'hotel_review.star';
+            $order_type = 'DESC';
+        }
+        else if($sort == 5) {
+            $order_column = 'hotel.star_rating';
+            $order_type = 'DESC';
+        }else {
+            $order_column = 'hotel.viewed';
+            $order_type = 'DESC';
+        }
+
+        $data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
                 $city && $q->where('hotel.city', $city);
                 $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
                 $region && $q->where('hotel.country', $region);
@@ -332,17 +352,18 @@ class HotelController extends Controller
                 $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
                 $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
             })
-            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
-                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
+            ->leftJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
+                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel')
+                    ->orderBy('hotel_layout.price', 'ASC');
+
                 if($price_range){
                     $join->where('hotel_layout.price', '>=', $price_low);
                     $join->where('hotel_layout.price', '<=', $price_high);
                 }
-                $number_of_person && $join->where('guest_count', '>=', $number_of_person);
+                $number_of_person && $join->where('hotel_layout.guest_count', '>=', $number_of_person);
 
-                $join->orderBy('hotel_layout_price', 'DESC');
             })
-            ->rightJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
+            ->leftJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
                 $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
                 if($benefits){
                     $join->where('hotel_facilities.breakfast_price', '>', 0);
@@ -354,52 +375,11 @@ class HotelController extends Controller
                     }
                 }
             })
-            ->where('hotel.soft_delete', 0)
-            ->count();
-
-        $max_page = ceil($total_data / $show_per_page);
-        if($page_number > $max_page) return ResultHelpers::errors('The page number exceeds the maximum available pages.', 400, false);
-        
-        $hotels = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
-                $city && $q->where('hotel.city', $city);
-                $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
-                $region && $q->where('hotel.country', $region);
-
-                if($property_type){
-                    foreach ($property_type as $key => $value) {
-                        $q->orwhere('hotel.id_hotel_category', $value);
-                    }
-                }
+            ->leftJoin('hotel_booking', function($join) {
+                $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
+                $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
-            ->where(function($q) use($autocomplete){
-                $autocomplete && $q->where('hotel.property_name', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.street_address', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.street_address2', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
-            })
-            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
-                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
-                if($price_range){
-                    $join->where('hotel_layout.price', '>=', $price_low);
-                    $join->where('hotel_layout.price', '<=', $price_high);
-                }
-                $number_of_person && $join->where('guest_count', '>=', $number_of_person);
-
-                $join->orderBy('hotel_layout_price', 'DESC');
-            })
-            ->rightJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
-                $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
-                if($benefits){
-                    $join->where('hotel_facilities.breakfast_price', '>', 0);
-                }
-
-                if($room_facilities){
-                    foreach ($room_facilities as $key => $value) {
-                        $join->orwhere('hotel_facilities.facilities', 'like', '%'.$value.'%');
-                    }
-                }
-            })
+            // ->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking')
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
@@ -414,17 +394,11 @@ class HotelController extends Controller
                 'hotel_layout.price',
                 'hotel_facilities.breakfast',
                 'hotel_facilities.facilities',
+                DB::raw('AVG(hotel_review.star) AS star_review')
             ])
-            ->orderBy('hotel_layout.price', 'ASC')
-            ->skip($page_number)
-            ->take($show_per_page)
-            ->get();
-
-        $data['hotels'] = $hotels;
-        $data['page_number'] = $page_number;
-        $data['max_page'] = $max_page;
-        $data['show_per_page'] = $show_per_page;
-        $data['total_data'] = $total_data;
+            ->orderBy($order_column, $order_type)
+            ->groupBy('hotel.id_hotel')
+            ->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
     }
