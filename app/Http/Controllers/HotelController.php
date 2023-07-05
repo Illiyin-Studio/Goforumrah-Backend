@@ -394,7 +394,7 @@ class HotelController extends Controller
                 'hotel_layout.price',
                 'hotel_facilities.breakfast',
                 'hotel_facilities.facilities',
-                DB::raw('AVG(hotel_review.star) AS star_review')
+                DB::raw('AVG(hotel_review.star) AS customer_rating')
             ])
             ->orderBy($order_column, $order_type)
             ->groupBy('hotel.id_hotel')
