@@ -232,8 +232,18 @@ class HotelController extends Controller
      *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
      *              @OA\Property(property="number_of_person", type="int", example="3"),
      *              @OA\Property(property="price_range", type="string", example="100-1000"),
-     *              @OA\Property(property="star_rating", type="double", example="4"),
-     *              @OA\Property(property="region", type="double", example="Saudi Arabia"),
+     *              @OA\Property(
+     *                  property="star_rating",
+     *                  type="array",
+     *                  example={"4.5","5"},
+     *                  @OA\Items(type="double"),
+     *              ),
+     *              @OA\Property(
+     *                  property="region",
+     *                  type="array",
+     *                  example={"Saudi Arabia","Yordania"},
+     *                  @OA\Items(type="string"),
+     *              ),
      *              @OA\Property(
      *                  property="benefits",
      *                  type="array",
@@ -334,14 +344,26 @@ class HotelController extends Controller
             $order_type = 'DESC';
         }
 
-        $data = Hotel::where(function($q) use($city, $star_rating, $region, $property_type){
+        $data = Hotel::where(function($q) use($city, $property_type){
                 $city && $q->where('hotel.city', $city);
-                $star_rating && $q->where('hotel.star_rating', '>=', $star_rating);
-                $region && $q->where('hotel.country', $region);
 
                 if($property_type){
                     foreach ($property_type as $key => $value) {
                         $q->orwhere('hotel.id_hotel_category', $value);
+                    }
+                }
+            })
+            ->where(function($q) use($star_rating){
+                if($star_rating){
+                    foreach($star_rating as $sr){
+                        $sr && $q->orWhere('hotel.star_rating', '>=', $sr);
+                    }
+                }
+            })
+            ->where(function($q) use($region){
+                if($region){
+                    foreach($region as $r){
+                    $r && $q->orWhere('hotel.country', 'LIKE', '%'.$r.'%');
                     }
                 }
             })
@@ -352,7 +374,7 @@ class HotelController extends Controller
                 $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
                 $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
             })
-            ->leftJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
+            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
                 $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel')
                     ->orderBy('hotel_layout.price', 'ASC');
 
@@ -379,7 +401,6 @@ class HotelController extends Controller
                 $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
                 $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
-            // ->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking')
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',

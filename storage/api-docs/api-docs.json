@@ -5424,14 +5424,24 @@
                                         "example": "100-1000"
                                     },
                                     "star_rating": {
-                                        "type": "number",
-                                        "format": "double",
-                                        "example": "4"
+                                        "type": "array",
+                                        "items": {
+                                            "type": "double"
+                                        },
+                                        "example": [
+                                            "4.5",
+                                            "5"
+                                        ]
                                     },
                                     "region": {
-                                        "type": "number",
-                                        "format": "double",
-                                        "example": "Saudi Arabia"
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "Saudi Arabia",
+                                            "Yordania"
+                                        ]
                                     },
                                     "benefits": {
                                         "type": "array",
@@ -5462,10 +5472,6 @@
                                         ]
                                     },
                                     "sort": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "page_number": {
                                         "type": "integer",
                                         "example": "1"
                                     },
