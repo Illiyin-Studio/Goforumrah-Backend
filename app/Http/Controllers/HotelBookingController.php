@@ -423,7 +423,8 @@ class HotelBookingController extends Controller
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
-        $data = HotelBooking::find($id_hotel_booking);
+        $data = HotelBooking::with('Hotel', 'HotelLayout')
+            ->find($id_hotel_booking);
 
         $hotel_special_request = HotelBookingSpecialRequest::where('id_hotel_booking', $id_hotel_booking)
             ->where('soft_delete', 0)
