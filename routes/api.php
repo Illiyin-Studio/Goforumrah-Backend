@@ -128,6 +128,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/customer/notification/show', [CustomerController::class, 'notificationShow'])->name('customer--notification-show');
     Route::post('/customer/notification/update', [CustomerController::class, 'notificationUpdate'])->name('customer--notification-update');
     Route::post('/customer/remove-active-session', [CustomerController::class, 'removeActiveSession'])->name('customer--remove-active-session');
+    Route::post('/customer/permanent-delete', [CustomerController::class, 'permanentDelete'])->name('customer--permanent-delete');
 
     Route::post('/car-business/details/store', [CarBusinessController::class, 'detailsStore'])->name('car-customer--details-store');
     Route::post('/car-business/details/show', [CarBusinessController::class, 'detailsShow'])->name('car-customer--details-show');

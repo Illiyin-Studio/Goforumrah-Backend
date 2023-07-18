@@ -2872,7 +2872,7 @@
                 "description": "Returns notification customer data",
                 "operationId": "notificationUpdateCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - 1: Checked, 2: Unchecked\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2882,25 +2882,90 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
-                                    "card_name": {
-                                        "type": "string",
-                                        "example": "Solikin"
+                                    "pad_deal": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
                                     },
-                                    "card_number": {
-                                        "type": "string",
-                                        "example": "8823994311925543"
+                                    "pad_reward": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
                                     },
-                                    "card_type": {
-                                        "type": "string",
-                                        "example": "Visa"
+                                    "pad_refer": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
                                     },
-                                    "expired_date": {
-                                        "type": "string",
-                                        "example": "10/25"
+                                    "pad_search": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
                                     },
-                                    "cvv": {
-                                        "type": "string",
-                                        "example": "122"
+                                    "pad_direct": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "pas_business": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "pas_feedback": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
+                                    },
+                                    "pas_product": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
+                                    },
+                                    "pas_mission": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "gt_transport": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
+                                    },
+                                    "gt_taxi": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "gt_cars": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
+                                    },
+                                    "res_email": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "res_upcoming": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "res_review": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "res_offer": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "0"
+                                    },
+                                    "res_booking": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -3422,6 +3487,47 @@
                 "summary": "Remove active session of customer",
                 "description": "Returns customer data",
                 "operationId": "removeActiveSessionCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/customer/permanent-delete": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Permanent delete of customer",
+                "description": "Returns customer data",
+                "operationId": "permanentDeleteCustomer",
                 "requestBody": {
                     "description": "<b>Note:</b><br> - id_customer is <b>required</b>",
                     "required": true,

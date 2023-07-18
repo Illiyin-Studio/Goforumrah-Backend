@@ -596,16 +596,29 @@ class CustomerController extends Controller
      *      description="Returns notification customer data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - id_customer is <b>required</b>
+                    <br> - 1: Checked, 2: Unchecked
                     <br> - Empty object if you don't want to change data",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_customer", type="int", example="1"),
-     *              @OA\Property(property="card_name", type="string", example="Solikin"),
-     *              @OA\Property(property="card_number", type="string", example="8823994311925543"),
-     *              @OA\Property(property="card_type", type="string", example="Visa"),
-     *              @OA\Property(property="expired_date", type="string", example="10/25"),
-     *              @OA\Property(property="cvv", type="string", example="122"),
+     *              @OA\Property(property="pad_deal", type="number", format="integer", example="1"),
+     *              @OA\Property(property="pad_reward", type="number", format="integer", example="1"),
+     *              @OA\Property(property="pad_refer", type="number", format="integer", example="0"),
+     *              @OA\Property(property="pad_search", type="number", format="integer", example="0"),
+     *              @OA\Property(property="pad_direct", type="number", format="integer", example="1"),
+     *              @OA\Property(property="pas_business", type="number", format="integer", example="1"),
+     *              @OA\Property(property="pas_feedback", type="number", format="integer", example="0"),
+     *              @OA\Property(property="pas_product", type="number", format="integer", example="0"),
+     *              @OA\Property(property="pas_mission", type="number", format="integer", example="1"),
+     *              @OA\Property(property="gt_transport", type="number", format="integer", example="0"),
+     *              @OA\Property(property="gt_taxi", type="number", format="integer", example="1"),
+     *              @OA\Property(property="gt_cars", type="number", format="integer", example="0"),
+     *              @OA\Property(property="res_email", type="number", format="integer", example="1"),
+     *              @OA\Property(property="res_upcoming", type="number", format="integer", example="1"),
+     *              @OA\Property(property="res_review", type="number", format="integer", example="1"),
+     *              @OA\Property(property="res_offer", type="number", format="integer", example="0"),
+     *              @OA\Property(property="res_booking", type="number", format="integer", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -630,19 +643,43 @@ class CustomerController extends Controller
     {
         $requestData = $request->only([
             'id_customer',
-            'card_name',
-            'card_number',
-            'card_type',
-            'expired_date',
-            'cvv',
+            'pad_deal',
+            'pad_reward',
+            'pad_refer',
+            'pad_search',
+            'pad_direct',
+            'pas_business',
+            'pas_feedback',
+            'pas_product',
+            'pas_mission',
+            'gt_transport',
+            'gt_taxi',
+            'gt_cars',
+            'res_email',
+            'res_upcoming',
+            'res_review',
+            'res_offer',
+            'res_booking',
         ]);
 
         $id_customer = $requestData['id_customer'] ?? null;
-        $card_name = $requestData['card_name'] ?? null;
-        $card_number = $requestData['card_number'] ?? null;
-        $card_type = $requestData['card_type'] ?? null;
-        $expired_date = $requestData['expired_date'] ?? null;
-        $cvv = $requestData['cvv'] ?? null;
+        $pad_deal = $requestData['pad_deal'] ?? null;
+        $pad_reward = $requestData['pad_reward'] ?? null;
+        $pad_refer = $requestData['pad_refer'] ?? null;
+        $pad_search = $requestData['pad_search'] ?? null;
+        $pad_direct = $requestData['pad_direct'] ?? null;
+        $pas_business = $requestData['pas_business'] ?? null;
+        $pas_feedback = $requestData['pas_feedback'] ?? null;
+        $pas_product = $requestData['pas_product'] ?? null;
+        $pas_mission = $requestData['pas_mission'] ?? null;
+        $gt_transport = $requestData['gt_transport'] ?? null;
+        $gt_taxi = $requestData['gt_taxi'] ?? null;
+        $gt_cars = $requestData['gt_cars'] ?? null;
+        $res_email = $requestData['res_email'] ?? null;
+        $res_upcoming = $requestData['res_upcoming'] ?? null;
+        $res_review = $requestData['res_review'] ?? null;
+        $res_offer = $requestData['res_offer'] ?? null;
+        $res_booking = $requestData['res_booking'] ?? null;
 
         if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
         $customer = Customer::find($id_customer);
@@ -654,11 +691,24 @@ class CustomerController extends Controller
         if(!$data) $data = new CustomerNotification();
 
         $id_customer && $data->id_customer = $id_customer;
-        $card_name && $data->card_name = $card_name;
-        $card_number && $data->card_number = $card_number;
-        $card_type && $data->card_type = $card_type;
-        $expired_date && $data->expired_date = $expired_date;
-        $cvv && $data->cvv = $cvv;
+        $pad_deal != null && $data->pad_deal = $pad_deal;
+        $pad_reward != null && $data->pad_reward = $pad_reward;
+        $pad_refer != null && $data->pad_refer = $pad_refer;
+        $pad_search != null && $data->pad_search = $pad_search;
+        $pad_direct != null && $data->pad_direct = $pad_direct;
+        $pas_business != null && $data->pas_business = $pas_business;
+        $pas_feedback != null && $data->pas_feedback = $pas_feedback;
+        $pas_product != null && $data->pas_product = $pas_product;
+        $pas_mission != null && $data->pas_mission = $pas_mission;
+        $gt_transport != null && $data->gt_transport = $gt_transport;
+        $gt_taxi != null && $data->gt_taxi = $gt_taxi;
+        $gt_cars != null && $data->gt_cars = $gt_cars;
+        $res_email != null && $data->res_email = $res_email;
+        $res_upcoming != null && $data->res_upcoming = $res_upcoming;
+        $res_review != null && $data->res_review = $res_review;
+        $res_offer != null && $data->res_offer = $res_offer;
+        $res_booking != null && $data->res_booking = $res_booking;
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -1612,8 +1662,73 @@ class CustomerController extends Controller
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
 
         AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
-            ->forceDelete();
+            ->orderBy('id_authentication_token', 'DESC')
+            ->skip(1)
+            ->take(1000)
+            ->get()
+            ->each(function($row){ $row->delete(); });
 
         return ResultHelpers::success('Remove active session from all device successfully.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/permanent-delete",
+     *      operationId="permanentDeleteCustomer",
+     *      tags={"Customer"},
+     *      summary="Permanent delete of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function permanentDelete(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+
+        $customer->social_ids = null;
+        $customer->email = null;
+        $customer->password = null;
+        $customer->phone = null;
+        $customer->email_code = null;
+        $customer->phone_code = null;
+        $customer->forgot_password = null;
+        $customer->status = 9;
+        $customer->soft_delete = 1;
+        $customer->save();
+
+        return ResultHelpers::success('Customer is permanently deleted.', 200, true);
     }
 }

@@ -31,6 +31,8 @@ return new class extends Migration
             $table->smallInteger('gt_cars')->default(0);
             $table->smallInteger('res_email')->default(0);
             $table->smallInteger('res_upcoming')->default(0);
+            $table->smallInteger('res_review')->default(0);
+            $table->smallInteger('res_offer')->default(0);
             $table->smallInteger('res_booking')->default(0);
 
             $table->smallInteger('soft_delete')->default(0);
