@@ -714,7 +714,6 @@ class HotelController extends Controller
             ->where('hotel_booking.id_hotel', $id_hotel)
             ->orderBy('hotel_review.created_at', 'DESC')
             ->avg('hotel_review.location');
-        
 
         $data['hotel_amenities'] = $hotel_amenities;
         $data['hotel_layout'] = $hotel_layout;
