@@ -674,12 +674,6 @@ class HotelController extends Controller
                 'hotel_review.id_hotel_review',
                 'hotel_review.id_customer',
                 'hotel_review.star',
-                'hotel_review.staff',
-                'hotel_review.facilities',
-                'hotel_review.clean',
-                'hotel_review.comfortable',
-                'hotel_review.money',
-                'hotel_review.location',
                 'hotel_review.description',
             ])
             ->get();
@@ -690,6 +684,38 @@ class HotelController extends Controller
             ->orderBy('hotel_review.created_at', 'DESC')
             ->avg('hotel_review.star');
 
+        $hotel_review_staff = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.staff');
+        $hotel_review_facilities = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.facilities');
+        $hotel_review_clean = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.clean');
+        $hotel_review_comfortable = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.comfortable');
+        $hotel_review_money = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.money');
+        $hotel_review_location = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.location');
+        
+
         $data['hotel_amenities'] = $hotel_amenities;
         $data['hotel_layout'] = $hotel_layout;
         $data['hotel_facilities'] = $hotel_facilities;
@@ -697,6 +723,12 @@ class HotelController extends Controller
         $data['hotel_photo'] = $hotel_photo;
         $data['hotel_review'] = $hotel_review;
         $data['hotel_review_star_average'] = $hotel_review_star_average;
+        $data['hotel_review_staff'] = $hotel_review_staff;
+        $data['hotel_review_facilities'] = $hotel_review_facilities;
+        $data['hotel_review_clean'] = $hotel_review_clean;
+        $data['hotel_review_comfortable'] = $hotel_review_comfortable;
+        $data['hotel_review_money'] = $hotel_review_money;
+        $data['hotel_review_location'] = $hotel_review_location;
 
         return ResultHelpers::success($data, 200, true);
     }
