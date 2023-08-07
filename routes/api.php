@@ -61,6 +61,7 @@ Route::post('/hotel-business/forgot-password/request', [HotelBusinessController:
 Route::post('/hotel-business/forgot-password/submit', [HotelBusinessController::class, 'forgotPasswordSubmit'])->name('hotel-business--forgot-password-submit');
 
 Route::post('/hotel/show', [HotelController::class, 'show'])->name('hotel--show');
+Route::post('/hotel/list-property', [HotelController::class, 'listProperty'])->name('hotel--list-property');
 Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
 Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
 Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');

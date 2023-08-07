@@ -132,6 +132,17 @@ class HotelBookingController extends Controller
         if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
         if(!$hotel_layout) return ResultHelpers::errors('Hotel Layout not found.', 400, false);
 
+        $booked_room = HotelBooking::where('id_hotel', $id_hotel)
+            ->where('id_hotel_layout', $id_hotel_layout)
+            ->whereDate('checkin', '<=', $checkin)
+            ->whereDate('checkout', '>=', $checkin)
+            ->where('soft_delete', 0)
+            ->where('status', '<=', 2)
+            ->count();
+
+        $available_room = (int)$hotel_layout->number_of_room - (int)$booked_room;
+        if($available_room < 1) return ResultHelpers::errors('Hotel Layout not available because it has been fully booked.', 400, false);
+
         $id_customer && $data->id_customer = $id_customer;
         $id_hotel && $data->id_hotel = $id_hotel;
         $id_hotel_layout && $data->id_hotel_layout = $id_hotel_layout;
@@ -356,6 +367,7 @@ class HotelBookingController extends Controller
                 $id_customer && $q->where('id_customer', $id_customer);
             })
             ->where('soft_delete', 0)
+            ->with(['Hotel.HotelPhoto'])
             ->orderBy('id_hotel_booking', 'DESC')
             ->select([
                 'id_hotel_booking',

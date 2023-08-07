@@ -216,8 +216,8 @@ class HotelController extends Controller
      *      path="/hotel/show",
      *      operationId="showHotel",
      *      tags={"Hotel"},
-     *      summary="Show list of hotels",
-     *      description="Returns hotel data",
+     *      summary="Show list of hotel property",
+     *      description="Returns hotel property data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used
                     <br> - benefits is <b>array datatype</b>
@@ -402,6 +402,7 @@ class HotelController extends Controller
                 $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
                 $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
+            ->with(['HotelPhoto'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
@@ -421,6 +422,68 @@ class HotelController extends Controller
             ->orderBy($order_column, $order_type)
             ->groupBy('hotel.id_hotel')
             ->paginate($show_per_page);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/list-property",
+     *      operationId="listPropertyHotel",
+     *      tags={"Hotel"},
+     *      summary="Show list of hotels",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel_business is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_business", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function listProperty(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_business',
+        ]);
+
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
+
+        $data = Hotel::where('soft_delete', 0)
+            ->where('id_hotel_business', $id_hotel_business)
+            ->select([
+                'hotel.id_hotel',
+                'hotel.property_name',
+                'hotel.star_rating',
+                'hotel.street_address',
+                'hotel.country',
+                'hotel.city',
+                'hotel.postcode',
+                'hotel.viewed',
+            ])
+            ->with('HotelPhoto')
+            ->orderBy('id_hotel', 'DESC')
+            ->get();
 
         return ResultHelpers::success($data, 200, true);
     }
