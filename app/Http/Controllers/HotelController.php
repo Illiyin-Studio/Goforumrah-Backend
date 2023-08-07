@@ -611,6 +611,10 @@ class HotelController extends Controller
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
 
+        $payload['id_hotel'] = $id_hotel;
+        $payload['check_in'] = $check_in;
+        $payload['check_out'] = $check_out;
+
         $data = Hotel::rightJoin('hotel_category', function($join) {
                 $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
             })
@@ -790,10 +794,102 @@ class HotelController extends Controller
         $data['hotel_review_clean'] = $hotel_review_clean;
         $data['hotel_review_comfortable'] = $hotel_review_comfortable;
         $data['hotel_review_money'] = $hotel_review_money;
-        $data['hotel_review_location'] = $hotel_review_location;
+        $data['payload'] = $payload;
 
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/selected-layout",
+     *      operationId="selectedLayoutHotel",
+     *      tags={"Hotel"},
+     *      summary="Show selected layout hotel",
+     *      description="Returns selected layout hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel, id_hotel_layout is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
+     *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function selectedLayout(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+            'id_hotel_layout',
+            'check_in',
+            'check_out',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+        $check_in = $requestData['check_in'] ?? null;
+        $check_out = $requestData['check_out'] ?? null;
+
+        $payload['id_hotel'] = $id_hotel;
+        $payload['id_hotel_layout'] = $id_hotel_layout;
+        $payload['check_in'] = $check_in;
+        $payload['check_out'] = $check_out;
+
+        $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
+            ->where('id_hotel_layout', $id_hotel_layout)
+            ->where('soft_delete', 0)
+            ->select(
+                'id_hotel_layout',
+                'room_type',
+                'smoking_policy',
+                'guest_count',
+                'room_size',
+                'price',
+                'number_of_room',
+            )
+            ->first();
+
+        $hotel_photo = HotelPhoto::where('id_hotel', $id_hotel)
+            ->where('soft_delete', 0)
+            ->select([
+                'photo',
+            ])
+            ->get();
+
+        foreach ($hotel_photo as $key => $value) {
+            $url_photo = Storage::disk('public')->url($value->photo);
+            $value['photo'] = $url_photo;
+        }
+        
+        $data['hotel_layout'] = $hotel_layout;
+        $data['hotel_photo'] = $hotel_photo;
+        $data['payload'] = $payload;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

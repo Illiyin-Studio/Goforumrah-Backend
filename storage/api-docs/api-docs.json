@@ -5788,6 +5788,59 @@
                 }
             }
         },
+        "/hotel/selected-layout": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Show selected layout hotel",
+                "description": "Returns selected layout hotel data",
+                "operationId": "selectedLayoutHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel, id_hotel_layout is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "check_in": {
+                                        "type": "string",
+                                        "example": "2023-03-11"
+                                    },
+                                    "check_out": {
+                                        "type": "string",
+                                        "example": "2023-03-12"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel/detailForAdmin": {
             "post": {
                 "tags": [
