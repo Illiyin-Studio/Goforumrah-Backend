@@ -18,6 +18,7 @@ use App\Models\HotelLayout;
 use App\Models\HotelBed;
 use App\Models\HotelBooking;
 use App\Models\HotelAvailability;
+use App\Models\HotelReview;
 
 class HotelController extends Controller
 {
@@ -663,12 +664,39 @@ class HotelController extends Controller
             $url_photo = Storage::disk('public')->url($value->photo);
             $value['photo'] = $url_photo;
         }
+        
+        $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->with(['Customer.CustomerPersonal'])
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->select([
+                'hotel_review.id_hotel_review',
+                'hotel_review.id_customer',
+                'hotel_review.star',
+                'hotel_review.staff',
+                'hotel_review.facilities',
+                'hotel_review.clean',
+                'hotel_review.comfortable',
+                'hotel_review.money',
+                'hotel_review.location',
+                'hotel_review.description',
+            ])
+            ->get();
+
+        $hotel_review_star_average = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.star');
 
         $data['hotel_amenities'] = $hotel_amenities;
         $data['hotel_layout'] = $hotel_layout;
         $data['hotel_facilities'] = $hotel_facilities;
         $data['hotel_policies'] = $hotel_policies;
         $data['hotel_photo'] = $hotel_photo;
+        $data['hotel_review'] = $hotel_review;
+        $data['hotel_review_star_average'] = $hotel_review_star_average;
 
         return ResultHelpers::success($data, 200, true);
     }

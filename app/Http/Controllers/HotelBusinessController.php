@@ -169,6 +169,84 @@ class HotelBusinessController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/hotel-business/login",
+     *      operationId="loginHotelBusiness",
+     *      tags={"Hotel Business Account"},
+     *      summary="Login of hotel business",
+     *      description="Returns hotel business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email is <b>required</b>
+                    <br> - password is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function login(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $password = $requestData['password'] ?? null;
+
+        $data = HotelBusiness::where('email', $email)
+            ->select([
+                'id_hotel_business',
+                'email',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+
+        $decrypt = Hash::check($password, $data->password);
+        if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "hotelbusiness-".$data->id_car_business;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/hotel-business/email-verification/resend",
      *      operationId="emailVerificationResendHotelBusiness",
      *      tags={"Hotel Business Account"},

@@ -14,7 +14,9 @@ class HotelReview extends Model
 
     public function Customer()
     {
-        return $this->hasOne('App\Models\Customer','id_customer','id_customer');
+        return $this->hasOne('App\Models\Customer','id_customer','id_customer')->select([
+            'id_customer','email','phone'
+        ]);
     }
     public function HotelBooking()
     {
