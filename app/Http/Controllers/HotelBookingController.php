@@ -367,7 +367,7 @@ class HotelBookingController extends Controller
                 $id_customer && $q->where('id_customer', $id_customer);
             })
             ->where('soft_delete', 0)
-            ->with(['Hotel.HotelPhoto'])
+            ->with(['Hotel.HotelPhoto','HotelLayout'])
             ->orderBy('id_hotel_booking', 'DESC')
             ->select([
                 'id_hotel_booking',
