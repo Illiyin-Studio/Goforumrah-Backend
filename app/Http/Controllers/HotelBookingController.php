@@ -435,7 +435,7 @@ class HotelBookingController extends Controller
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
-        $data = HotelBooking::with('Hotel', 'HotelLayout')
+        $data = HotelBooking::with('Hotel.HotelPhoto', 'HotelLayout')
             ->find($id_hotel_booking);
 
         $hotel_special_request = HotelBookingSpecialRequest::where('id_hotel_booking', $id_hotel_booking)
