@@ -794,6 +794,7 @@ class HotelController extends Controller
         $data['hotel_review_clean'] = $hotel_review_clean;
         $data['hotel_review_comfortable'] = $hotel_review_comfortable;
         $data['hotel_review_money'] = $hotel_review_money;
+        $data['hotel_review_location'] = $hotel_review_location;
         $data['payload'] = $payload;
 
         return ResultHelpers::success($data, 200, true);

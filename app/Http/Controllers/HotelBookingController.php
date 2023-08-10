@@ -12,6 +12,8 @@ use App\Models\Hotel;
 use App\Models\HotelAvailability;
 use App\Models\HotelLayout;
 use App\Models\HotelBooking;
+use App\Models\HotelFacilities;
+use App\Models\HotelAmenities;
 use App\Models\HotelBookingPayment;
 use App\Models\HotelBookingSpecialRequest;
 
@@ -438,6 +440,8 @@ class HotelBookingController extends Controller
         $data = HotelBooking::with('Hotel.HotelPhoto', 'HotelLayout')
             ->find($id_hotel_booking);
 
+        if(!$data) return ResultHelpers::errors('Hotel Booking data not found.', 400, false);
+
         $hotel_special_request = HotelBookingSpecialRequest::where('id_hotel_booking', $id_hotel_booking)
             ->where('soft_delete', 0)
             ->select([
@@ -458,6 +462,26 @@ class HotelBookingController extends Controller
             ])
             ->first();
 
+        $hotel_amenities = HotelAmenities::where('id_hotel', $data->id_hotel)
+            ->where('soft_delete', 0)
+            ->distinct()
+            ->get([
+                'amenities_name'
+            ]);
+
+        $hotel_facilities = HotelFacilities::where('id_hotel', $data->id_hotel)
+            ->where('soft_delete', 0)
+            ->select([
+                'parking',
+                'breakfast',
+                'breakfast_price',
+                'languages',
+                'facilities',
+            ])
+            ->first();
+
+        $data['hotel_amenities'] = $hotel_amenities;
+        $data['hotel_facilities'] = $hotel_facilities;
         $data['special_request'] = $hotel_special_request;
         $data['payment'] = $hotel_payment;
 
