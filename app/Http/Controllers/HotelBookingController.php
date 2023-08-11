@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
-use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 use App\Models\Customer;

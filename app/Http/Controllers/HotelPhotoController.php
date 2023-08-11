@@ -148,11 +148,6 @@ class HotelPhotoController extends Controller
             ->where('soft_delete', 0)
             ->get();
 
-        foreach ($data as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->photo);
-            $value['photo'] = $url_photo;
-        }
-
         return ResultHelpers::success($data, 200, true);
     }
 

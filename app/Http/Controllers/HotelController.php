@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 
 use App\Models\Hotel;
@@ -727,11 +726,6 @@ class HotelController extends Controller
             ])
             ->get();
 
-        foreach ($hotel_photo as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->photo);
-            $value['photo'] = $url_photo;
-        }
-        
         $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
             ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
             ->where('hotel_booking.id_hotel', $id_hotel)
@@ -878,11 +872,6 @@ class HotelController extends Controller
             ])
             ->get();
 
-        foreach ($hotel_photo as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->photo);
-            $value['photo'] = $url_photo;
-        }
-        
         $data['hotel_layout'] = $hotel_layout;
         $data['hotel_photo'] = $hotel_photo;
         $data['payload'] = $payload;
@@ -1014,11 +1003,6 @@ class HotelController extends Controller
                 'photo',
             ])
             ->get();
-
-        foreach ($hotel_photo as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->photo);
-            $value['photo'] = $url_photo;
-        }
 
         $data['hotel_amenities'] = $hotel_amenities;
         $data['hotel_layout'] = $hotel_layout;
