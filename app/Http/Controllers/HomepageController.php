@@ -257,13 +257,6 @@ class HomepageController extends Controller
                     ->select('photo')
                     ->first();
 
-                if($hotel_photo){
-                    if($hotel_photo->photo) {
-                        $url_photo = Storage::disk('public')->url($hotel_photo->photo);
-                        $value_hotels['photo'] = $url_photo;
-                    }else $value_hotels['photo'] = null;
-                }else $value_hotels['photo'] = null;
-
                 $hotel_layout = HotelLayout::where('id_hotel', $value_hotels->id_hotel)
                     ->where('soft_delete', 0)
                     ->orderBy('price', 'ASC')

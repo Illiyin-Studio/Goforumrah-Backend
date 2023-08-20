@@ -13,6 +13,7 @@ use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
+use App\Http\Controllers\CarBusinessDashboardController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
 use App\Http\Controllers\HotelAvailabilityController;
@@ -154,6 +155,12 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-booking/cancel', [CarBusinessBookingController::class, 'cancel'])->name('car-business-booking--cancel');
     Route::post('/car-business-booking/reschedule', [CarBusinessBookingController::class, 'reschedule'])->name('car-business-booking--reschedule');
 
+    Route::post('/car-business-dashboard/overview', [CarBusinessDashboardController::class, 'overview'])->name('car-business-dashboard--overview');
+    Route::post('/car-business-dashboard/recent-order', [CarBusinessDashboardController::class, 'recentOrder'])->name('car-business-dashboard--recent-order');
+    Route::post('/car-business-dashboard/calendar', [CarBusinessDashboardController::class, 'calendar'])->name('car-business-dashboard--calendar');
+    Route::post('/car-business-dashboard/list-booking-calendar', [CarBusinessDashboardController::class, 'listBookingCalendar'])->name('car-business-dashboard--list-booking-calendar');
+    Route::post('/car-business-dashboard/not-pickup', [CarBusinessDashboardController::class, 'notPickup'])->name('car-business-dashboard--not-pickup');
+
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');
 
@@ -198,6 +205,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/my-review/show', [CustomerReviewController::class, 'show'])->name('my-review--show');
     Route::post('/hotel-review/store', [CustomerReviewController::class, 'storeHotel'])->name('hotel-review--store');
+    Route::post('/car-review/store', [CustomerReviewController::class, 'storeCar'])->name('car-review--store');
 
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');

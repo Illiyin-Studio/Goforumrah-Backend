@@ -19,4 +19,9 @@ class CarBooking extends Model
     {
         return $this->hasOne('App\Models\CarBusinessFleet','id_car_business_fleet','id_car_business_fleet');
     }
+
+    public function CarReview()
+    {
+        return $this->hasOne('App\Models\CarReview','id_car_booking','id_car_booking');
+    }
 }

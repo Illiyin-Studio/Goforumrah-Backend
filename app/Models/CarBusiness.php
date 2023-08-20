@@ -10,5 +10,5 @@ class CarBusiness extends Model
     protected $table = 'car_business';
     protected $primaryKey = 'id_car_business';
     protected $fillable = ['id_car_business','firstname','lastname','email','phone','password','status',
-    'completeness_status','email_code','phone_code','forgot_password','soft_delete'];
+    'new_reservation','completeness_status','email_code','phone_code','forgot_password','soft_delete'];
 }

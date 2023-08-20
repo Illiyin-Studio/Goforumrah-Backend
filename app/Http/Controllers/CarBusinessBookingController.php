@@ -228,7 +228,7 @@ class CarBusinessBookingController extends Controller
                 $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%'.$autocomplete.'%');
                 $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%'.$autocomplete.'%');
                 $autocomplete && $q->orwhere('car_business_company_details.country', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('car_business_location.address_line1', 'LIKE', '%'.$autocomplete.'%');
+                $autocomplete && $q->orwhere('car_business_location.address_line', 'LIKE', '%'.$autocomplete.'%');
                 $autocomplete && $q->orwhere('car_business_location.region', 'LIKE', '%'.$autocomplete.'%');
             })
             ->where('car_business_fleet.soft_delete', 0)
@@ -248,7 +248,8 @@ class CarBusinessBookingController extends Controller
                 'car_business_company_details.company_name',
                 'car_business_company_details.trading_as',
                 'car_business_company_details.country',
-                'car_business_location.address_line1',
+                'car_business_location.address_line',
+                'car_business_location.city',
                 'car_business_location.region',
             ]);
 
@@ -325,8 +326,9 @@ class CarBusinessBookingController extends Controller
                 'car_business_fleet.quantity',
                 'car_business_fleet.total_car',
                 'car_business_fleet.price',
-                'car_business_location.address_line1',
-                'car_business_location.address_line2',
+                'car_business_location.address_line',
+                'car_business_location.city',
+                'car_business_location.region',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
@@ -337,16 +339,15 @@ class CarBusinessBookingController extends Controller
         $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
         if($diff_day == 0) $diff_day = 1;
 
-        $book_details['pickup'] = $data->address_line1;
-        $book_details['dropoff'] = $data->address_line2;
+        $book_details['pickup'] = $data->address_line;
+        $book_details['dropoff'] = $data->address_line;
         $book_details['pickup_date_time'] = $carbon_pickup->copy()->toDateTimeString();
         $book_details['dropoff_date_time'] = $carbon_dropoff->copy()->toDateTimeString();
         $book_details['total_day_for_rent'] = $diff_day;
         $book_details['total_price'] = $diff_day * $data->price;
 
         $data['book_details'] = $book_details;
-        unset($data['address_line1']);
-        unset($data['address_line2']);
+        unset($data['address_line']);
 
         $related_car = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
             ->where('car_business_fleet.soft_delete', 0)
@@ -364,7 +365,9 @@ class CarBusinessBookingController extends Controller
                 'car_business_fleet.quantity',
                 'car_business_fleet.total_car',
                 'car_business_fleet.price',
-                'car_business_location.address_line1',
+                'car_business_location.address_line',
+                'car_business_location.city',
+                'car_business_location.region',
             ])
             ->inRandomOrder()
             ->limit(4)
@@ -630,8 +633,9 @@ class CarBusinessBookingController extends Controller
                 'car_business_fleet.quantity',
                 'car_business_fleet.total_car',
                 'car_business_fleet.price',
-                'car_business_location.address_line1',
-                'car_business_location.address_line2',
+                'car_business_location.address_line',
+                'car_business_location.city',
+                'car_business_location.region',
             ])
             ->first();
         if (!$car_business_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
@@ -674,8 +678,8 @@ class CarBusinessBookingController extends Controller
         $data->smoking = $smoking;
         $data->personal_request = $personal_request;
 
-        $data->pickup = $car_business_fleet->address_line1;
-        $data->dropoff = $car_business_fleet->address_line2;
+        $data->pickup = $car_business_fleet->address_line;
+        $data->dropoff = $car_business_fleet->address_line;
         $data->pickup_date_time = $carbon_pickup->copy()->toDateTimeString();
         $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
         $data->total_day_for_rent = $diff_day;
