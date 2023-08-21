@@ -9,8 +9,8 @@ class HotelLayout extends Model
 {
     protected $table = 'hotel_layout';
     protected $primaryKey = 'id_hotel_layout';
-    protected $fillable = ['id_hotel_layout','id_hotel','room_type','number_of_room','smoking_policy',
-        'guest_count','room_size','price','soft_delete'];
+    protected $fillable = ['id_hotel_layout','id_hotel','room_name','room_type','number_of_room',
+        'smoking_policy','guest_count','room_size','price','soft_delete'];
 
     public function HotelBed()
     {

@@ -10,6 +10,7 @@ use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
 use App\Http\Controllers\HotelBusinessDashboardController;
 use App\Http\Controllers\HotelBusinessReservationController;
+use App\Http\Controllers\AdminHotelBusinessController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
@@ -206,7 +207,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/my-review/show', [CustomerReviewController::class, 'show'])->name('my-review--show');
     Route::post('/hotel-review/store', [CustomerReviewController::class, 'storeHotel'])->name('hotel-review--store');
     Route::post('/car-review/store', [CustomerReviewController::class, 'storeCar'])->name('car-review--store');
-
+    
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
 
@@ -218,6 +219,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-business-reservation/mark-as-noshow', [HotelBusinessReservationController::class, 'markAsNoshow'])->name('hotel-business-reservation--mark-as-noshow');
     Route::post('/hotel-business-reservation/mark-invalid-creditcard', [HotelBusinessReservationController::class, 'markInvalidCreditcard'])->name('hotel-business-reservation--mark-invalid-creditcard');
     Route::post('/hotel-business-reservation/report-guest-misconduct', [HotelBusinessReservationController::class, 'reportGuestMisconduct'])->name('hotel-business-reservation--report-guest-misconduct');
+
+    Route::post('/admin-hotel-business/hotel-partner', [AdminHotelBusinessController::class, 'hotelPartner'])->name('admin-hotel-business--hotel-partner');
 
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 

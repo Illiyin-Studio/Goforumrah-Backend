@@ -15,9 +15,13 @@ class HotelPhoto extends Model
 
     protected function Photo(): Attribute
     {
-        if($this->attributes['photo']){
-            return Attribute::make(
-                get: fn ($value) => Storage::disk('public')->url($this->attributes['photo']),
+        if(property_exists((object)$this->attributes, 'photo')){
+            if($this->attributes['photo']){
+                return Attribute::make(
+                    get: fn ($value) => Storage::disk('public')->url($this->attributes['photo']),
+                );
+            }else return Attribute::make(
+                get: fn ($value) => null,
             );
         }else return Attribute::make(
             get: fn ($value) => null,

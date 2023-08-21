@@ -29,6 +29,7 @@ class HotelLayoutController extends Controller
      *              type="object",
      *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="room_name", type="string", example="Standart room"),
      *              @OA\Property(property="room_type", type="string", example="Budget single room"),
      *              @OA\Property(property="number_of_room", type="int", example="2"),
      *              @OA\Property(property="smoking_policy", type="string", example="There is a place for smoking area"),
@@ -61,6 +62,7 @@ class HotelLayoutController extends Controller
         $requestData = $request->only([
             'id_hotel_layout',
             'id_hotel',
+            'room_name',
             'room_type',
             'number_of_room',
             'smoking_policy',
@@ -72,6 +74,7 @@ class HotelLayoutController extends Controller
 
         $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $room_name = $requestData['room_name'] ?? null;
         $room_type = $requestData['room_type'] ?? null;
         $number_of_room = $requestData['number_of_room'] ?? null;
         $smoking_policy = $requestData['smoking_policy'] ?? null;
@@ -92,6 +95,7 @@ class HotelLayoutController extends Controller
         }
 
         $id_hotel && $data->id_hotel = $id_hotel;
+        $room_name && $data->room_name = $room_name;
         $room_type && $data->room_type = $room_type;
         $number_of_room && $data->number_of_room = $number_of_room;
         $smoking_policy && $data->smoking_policy = $smoking_policy;

@@ -47,6 +47,7 @@ class HotelController extends Controller
      *              @OA\Property(property="id_hotel_category", type="int", example="1"),
      *              @OA\Property(property="type_hotel", type="int", example="1"),
      *              @OA\Property(property="property_name", type="string", example="Sheraton Makkah Jabal Al Kaaba Hotel"),
+     *              @OA\Property(property="description", type="string", example="Description hotel"),
      *              @OA\Property(property="star_rating", type="double", example="4.5"),
      *              @OA\Property(property="contact_name", type="string", example="Tiffany Watt Smith"),
      *              @OA\Property(property="phone", type="string", example="+123456789"),
@@ -87,6 +88,7 @@ class HotelController extends Controller
             'id_hotel_category',
             'type_hotel',
             'property_name',
+            'description',
             'star_rating',
             'contact_name',
             'phone',
@@ -106,6 +108,7 @@ class HotelController extends Controller
         $id_hotel_category = $requestData['id_hotel_category'] ?? null;
         $type_hotel = $requestData['type_hotel'] ?? null;
         $property_name = $requestData['property_name'] ?? null;
+        $description = $requestData['description'] ?? null;
         $star_rating = $requestData['star_rating'] ?? null;
         $contact_name = $requestData['contact_name'] ?? null;
         $phone = $requestData['phone'] ?? null;
@@ -131,6 +134,7 @@ class HotelController extends Controller
         $id_hotel_category && $data->id_hotel_category = $id_hotel_category;
         $type_hotel && $data->type_hotel = $type_hotel;
         $property_name && $data->property_name = $property_name;
+        $description && $data->description = $description;
         $star_rating && $data->star_rating = $star_rating;
         $contact_name && $data->contact_name = $contact_name;
         $phone && $data->phone = $phone;
@@ -406,12 +410,14 @@ class HotelController extends Controller
             ->select([
                 'hotel.id_hotel',
                 'hotel.property_name',
+                'hotel.description',
                 'hotel.star_rating',
                 'hotel.street_address',
                 'hotel.country',
                 'hotel.city',
                 'hotel.postcode',
                 'hotel.viewed',
+                'hotel_layout.room_name',
                 'hotel_layout.room_type',
                 'hotel_layout.price',
                 'hotel_facilities.breakfast',
@@ -473,6 +479,7 @@ class HotelController extends Controller
             ->select([
                 'hotel.id_hotel',
                 'hotel.property_name',
+                'hotel.description',
                 'hotel.star_rating',
                 'hotel.street_address',
                 'hotel.country',
@@ -547,6 +554,7 @@ class HotelController extends Controller
             ->select([
                 'hotel.id_hotel',
                 'hotel.property_name',
+                'hotel.description',
                 'hotel.star_rating',
                 'hotel.street_address',
                 'hotel.country',
@@ -626,6 +634,7 @@ class HotelController extends Controller
             ->select([
                 'hotel.id_hotel',
                 'hotel.property_name',
+                'hotel.description',
                 'hotel.star_rating',
                 'hotel.street_address',
                 'hotel.country',
@@ -649,6 +658,7 @@ class HotelController extends Controller
             ->where('soft_delete', 0)
             ->get([
                 'id_hotel_layout',
+                'room_name',
                 'room_type',
                 'smoking_policy',
                 'guest_count',
@@ -856,6 +866,7 @@ class HotelController extends Controller
             ->where('soft_delete', 0)
             ->select(
                 'id_hotel_layout',
+                'room_name',
                 'room_type',
                 'smoking_policy',
                 'guest_count',
@@ -931,6 +942,7 @@ class HotelController extends Controller
             ->select([
                 'hotel.id_hotel',
                 'hotel.property_name',
+                'hotel.description',
                 'hotel.star_rating',
                 'hotel.street_address',
                 'hotel.country',
@@ -953,6 +965,7 @@ class HotelController extends Controller
             ->where('soft_delete', 0)
             ->get([
                 'id_hotel_layout',
+                'room_name',
                 'room_type',
                 'smoking_policy',
                 'guest_count',
