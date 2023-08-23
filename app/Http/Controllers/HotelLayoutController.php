@@ -231,7 +231,7 @@ class HotelLayoutController extends Controller
 
         $id_hotel = $requestData['id_hotel'] ?? null;
         $data = HotelLayout::where('id_hotel', $id_hotel)
-            ->with(['HotelBed' => function ($with) {
+            ->with(['HotelLayoutPhoto','HotelBed' => function ($with) {
                 $with->where('hotel_bed.soft_delete', 0);
             }])
             ->where('hotel_layout.soft_delete', 0)

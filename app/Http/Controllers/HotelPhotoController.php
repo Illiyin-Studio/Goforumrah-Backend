@@ -165,12 +165,6 @@ class HotelPhotoController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel_photo", type="int", example="1"),
-     *              @OA\Property(
-     *                  property="photos",
-     *                  type="array",
-     *                  example={"photo1_base64", "photo2_base64", "photo3_base64"},
-     *                  @OA\Items(type="string"),
-     *              ),
      *          )
      *      ),
      *      @OA\Response(
@@ -207,7 +201,7 @@ class HotelPhotoController extends Controller
         $data->soft_delete = 1;
         $data->save();
 
-        return ResultHelpers::success('Success save photos', 200, true);
+        return ResultHelpers::success('Success delete photos', 200, true);
     }
     
 }

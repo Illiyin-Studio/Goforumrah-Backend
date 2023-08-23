@@ -16,4 +16,8 @@ class HotelLayout extends Model
     {
         return $this->hasMany('App\Models\HotelBed','id_hotel_layout','id_hotel_layout');
     }
+    public function HotelLayoutPhoto()
+    {
+        return $this->hasMany('App\Models\HotelLayoutPhoto','id_hotel_layout','id_hotel_layout');
+    }
 }

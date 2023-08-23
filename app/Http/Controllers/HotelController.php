@@ -655,6 +655,7 @@ class HotelController extends Controller
             ]);
 
         $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
+            ->with(['HotelLayoutPhoto'])
             ->where('soft_delete', 0)
             ->get([
                 'id_hotel_layout',
@@ -864,6 +865,7 @@ class HotelController extends Controller
         $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
             ->where('id_hotel_layout', $id_hotel_layout)
             ->where('soft_delete', 0)
+            ->with('HotelLayoutPhoto')
             ->select(
                 'id_hotel_layout',
                 'room_name',
@@ -963,6 +965,7 @@ class HotelController extends Controller
 
         $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
             ->where('soft_delete', 0)
+            ->with(['HotelLayoutPhoto'])
             ->get([
                 'id_hotel_layout',
                 'room_name',

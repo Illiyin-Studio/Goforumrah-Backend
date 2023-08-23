@@ -6753,6 +6753,139 @@
                 }
             }
         },
+        "/hotel-layout-photo/store": {
+            "post": {
+                "tags": [
+                    "Hotel Layout Photo"
+                ],
+                "summary": "Store new or update hotel layout photo",
+                "description": "Returns hotel layout photo data",
+                "operationId": "storeHotelLayoutPhoto",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>(required)</b>\n                    <br> - photos is <b>array of base64 string datatype</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "photo1_base64",
+                                            "photo2_base64",
+                                            "photo3_base64"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-layout-photo/show": {
+            "post": {
+                "tags": [
+                    "Hotel Layout Photo"
+                ],
+                "summary": "Show hotel photo",
+                "description": "Returns hotel photo data",
+                "operationId": "showHotelLayoutPhoto",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel <b>(required)</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-layout-photo/delete": {
+            "post": {
+                "tags": [
+                    "Hotel Layout Photo"
+                ],
+                "summary": "Delete new or update hotel photo",
+                "description": "Returns hotel photo data",
+                "operationId": "deleteHotelLayoutPhoto",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout_photo": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-payments/store": {
             "post": {
                 "tags": [
@@ -6965,17 +7098,6 @@
                                     "id_hotel_photo": {
                                         "type": "integer",
                                         "example": "1"
-                                    },
-                                    "photos": {
-                                        "type": "array",
-                                        "items": {
-                                            "type": "string"
-                                        },
-                                        "example": [
-                                            "photo1_base64",
-                                            "photo2_base64",
-                                            "photo3_base64"
-                                        ]
                                     }
                                 },
                                 "type": "object"
