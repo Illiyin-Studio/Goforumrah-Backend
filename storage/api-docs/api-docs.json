@@ -190,6 +190,92 @@
                 }
             }
         },
+        "/admin-hotel-business/hotel-details": {
+            "post": {
+                "tags": [
+                    "Admin Hotel Business"
+                ],
+                "summary": "Show details of hotel partner",
+                "description": "Returns details hotel partner data",
+                "operationId": "hotelDetailsAdminHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-hotel-business/overview-revenue": {
+            "post": {
+                "tags": [
+                    "Admin Hotel Business"
+                ],
+                "summary": "Show overview revenue of hotel partner",
+                "description": "Returns overview revenue hotel partner data",
+                "operationId": "overviewRevenueAdminHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/agent/store": {
             "post": {
                 "tags": [

@@ -231,7 +231,7 @@ class HotelBusinessController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "hotelbusiness-".$data->id_car_business;
+        $auth_token->user_auth = "hotelbusiness-".$data->id_hotel_business;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $auth_token->save();

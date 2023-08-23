@@ -37,4 +37,8 @@ class Hotel extends Model
     {
         return $this->hasMany('App\Models\HotelBooking','id_hotel','id_hotel');
     }
+    public function HotelBusiness()
+    {
+        return $this->hasOne('App\Models\HotelBusiness','id_hotel_business','id_hotel_business');
+    }
 }

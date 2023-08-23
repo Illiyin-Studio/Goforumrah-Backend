@@ -11,6 +11,8 @@ use Carbon\Carbon;
 
 use App\Models\Hotel;
 use App\Models\HotelBusiness;
+use App\Models\HotelBooking;
+use App\Models\HotelReview;
 use App\Models\AuthenticationToken;
 
 class AdminHotelBusinessController extends Controller
@@ -121,6 +123,268 @@ class AdminHotelBusinessController extends Controller
         $data['active_partner_percentage'] = $active_partner_percentage;
         $data['new_partner_percentage'] = $new_partner_percentage;
         $data['partner'] = $partner;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-hotel-business/hotel-details",
+     *      operationId="hotelDetailsAdminHotelBusiness",
+     *      tags={"Admin Hotel Business"},
+     *      summary="Show details of hotel partner",
+     *      description="Returns details hotel partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example=1),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function hotelDetails(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+
+        $hotel = Hotel::where('hotel.soft_delete', 0)
+            ->with(['HotelPhoto','HotelLayout','HotelFacilities','HotelAmenities','HotelBusiness'])
+            ->where('hotel.soft_delete', 0)
+            ->select([
+                'hotel.id_hotel',
+                'hotel.id_hotel_business',
+                'hotel.property_name',
+                'hotel.star_rating',
+                'hotel.street_address',
+                'hotel.country',
+                'hotel.city',
+                'hotel.postcode',
+                'hotel.viewed',
+                'hotel.status',
+                'hotel.created_at',
+                'hotel.updated_at',
+            ])
+            ->groupBy('hotel.id_hotel')
+            ->find($id_hotel);
+
+        if (!$hotel) return ResultHelpers::errors('Data hotel not found.', 400, false);
+
+        $last_active = AuthenticationToken::where('soft_delete', 0)
+            ->where('user_auth', 'hotelbusiness-'.$hotel->id_hotel_business)
+            ->orderBy('id_authentication_token', 'DESC')
+            ->first();
+
+        if(!$last_active) $hotel['last_active'] = $hotel->updated_at;
+        else $hotel['last_active'] = $last_active->updated_at;
+
+        $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->rightJoin('customer', 'customer.id_customer', '=', 'hotel_review.id_customer')
+            ->where('hotel_booking.id_hotel', $hotel->id_hotel)
+            ->orderBy('id_hotel_review', 'DESC')
+            ->select([
+                'hotel_review.id_hotel_review',
+                'hotel_review.id_customer',
+                'hotel_review.star',
+                'hotel_review.staff',
+                'hotel_review.facilities',
+                'hotel_review.clean',
+                'hotel_review.comfortable',
+                'hotel_review.money',
+                'hotel_review.location',
+                'hotel_review.description',
+                'customer.email',
+                'customer.phone',
+            ])
+            ->get();
+        $hotel['hotel_review'] = $hotel_review;
+
+        $now = Carbon::now();
+        $first_month = $now->copy()->firstOfMonth();
+        $end_month = $now->copy()->endOfMonth();
+
+        $transaction = HotelBooking::where('id_hotel', $hotel->id_hotel)
+            ->where('soft_delete', 0)
+            ->where('status', 2)
+            ->whereDate('created_at', '>=', $first_month->copy()->format('Y-m-d'))
+            ->whereDate('created_at', '<=', $end_month->copy()->format('Y-m-d'))
+            ->sum('price_amount');
+
+        $new_booking = HotelBooking::where('id_hotel', $hotel->id_hotel)
+            ->where('soft_delete', 0)
+            ->whereDate('created_at', '>=', $first_month->copy()->format('Y-m-d'))
+            ->whereDate('created_at', '<=', $end_month->copy()->format('Y-m-d'))
+            ->count();
+
+        $completed_booking = HotelBooking::where('id_hotel', $hotel->id_hotel)
+            ->where('soft_delete', 0)
+            ->where('status', 2)
+            ->whereDate('created_at', '>=', $first_month->copy()->format('Y-m-d'))
+            ->whereDate('created_at', '<=', $end_month->copy()->format('Y-m-d'))
+            ->count();
+
+        $cancelled_booking = HotelBooking::where('id_hotel', $hotel->id_hotel)
+            ->where('soft_delete', 0)
+            ->where('status', '>=', 3)
+            ->whereDate('created_at', '>=', $first_month->copy()->format('Y-m-d'))
+            ->whereDate('created_at', '<=', $end_month->copy()->format('Y-m-d'))
+            ->count();
+
+        $monthly_overview['transaction'] = $transaction;
+        $monthly_overview['new_booking'] = $new_booking;
+        $monthly_overview['completed_booking'] = $completed_booking;
+        $monthly_overview['cancelled_booking'] = $cancelled_booking;
+
+        $data['hotel'] = $hotel;
+        $data['monthly_overview'] = $monthly_overview;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-hotel-business/overview-revenue",
+     *      operationId="overviewRevenueAdminHotelBusiness",
+     *      tags={"Admin Hotel Business"},
+     *      summary="Show overview revenue of hotel partner",
+     *      description="Returns overview revenue hotel partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel & filter is required.
+                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example=1),
+     *              @OA\Property(property="filter", type="int", example=2),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function overviewRevenue(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+            'filter',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $filter = $requestData['filter'] ?? 2;
+
+        $hotel = Hotel::find($id_hotel);
+        if (!$hotel) return ResultHelpers::errors('Data hotel not found.', 400, false);
+
+        $now = Carbon::now();
+        if($filter == 1){
+            $day_now = $now->copy()->startOfWeek();
+            $data = [];
+
+            for($i = 0; $i < 7; $i++){
+                $revenue = HotelBooking::where('soft_delete', 0)
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', $day_now)
+                    ->sum('price_amount'); 
+
+                $data_month['revenue'] = $revenue; 
+                $data_month['label'] = $day_now->copy()->format('D');
+                $data_month['label_number'] = ($i+1); 
+                $data_month['date'] = $day_now->copy()->format('Y-m-d');
+
+                array_push($data, $data_month);
+                $day_now = $day_now->addDays(1);
+            }
+
+        }else if($filter == 2){
+            $total_header = $now->copy()->endOfMonth()->weekOfMonth;
+            $start_week = $now->copy()->firstOfMonth()->startOfWeek();
+            $end_week = $now->copy()->firstOfMonth()->endOfWeek();
+            $data = [];
+
+            for($i = 1; $i <= $total_header; $i++){
+                if($i == 1) $start_week = $now->copy()->firstOfMonth();
+                if($i == $total_header) $end_week = $now->copy()->endOfMonth();
+
+                $revenue = HotelBooking::where('soft_delete', 0)
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', '>=', $start_week)
+                    ->whereDate('created_at', '<=', $end_week) 
+                    ->sum('price_amount'); 
+
+                $data_month['revenue'] = $revenue; 
+                $data_month['label'] = 'Week-'.($i); 
+                $data_month['label_number'] = ($i); 
+
+                array_push($data, $data_month);
+                $start_week = $start_week->addWeeks(1)->startOfWeek();
+                $end_week = $end_week->addWeeks(1)->endOfWeek();
+            }
+
+        }else{
+            $month_name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            $month_now = $now->copy()->firstOfYear();
+            $data = [];
+
+            for($i = 0; $i < 12; $i++){
+                $first_month = $month_now->copy()->firstOfMonth();
+                $end_month = $month_now->copy()->endOfMonth();
+
+                $revenue = HotelBooking::where('soft_delete', 0)
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', '>=', $first_month)
+                    ->whereDate('created_at', '<=', $end_month) 
+                    ->sum('price_amount'); 
+
+                $data_month['revenue'] = $revenue; 
+                $data_month['label'] = $month_name[$i]; 
+                $data_month['label_number'] = ($i + 1); 
+
+                array_push($data, $data_month);
+                $month_now = $month_now->addMonths(1);
+            }
+        }
 
         return ResultHelpers::success($data, 200, true);
     }
