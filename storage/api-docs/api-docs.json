@@ -5851,6 +5851,10 @@
                                         "type": "string",
                                         "example": "Sheraton Makkah Jabal Al Kaaba Hotel"
                                     },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Description hotel"
+                                    },
                                     "star_rating": {
                                         "type": "number",
                                         "format": "double",
@@ -6509,6 +6513,10 @@
                                     "id_hotel": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "room_name": {
+                                        "type": "string",
+                                        "example": "Standart room"
                                     },
                                     "room_type": {
                                         "type": "string",
