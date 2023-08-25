@@ -1718,7 +1718,8 @@ class CustomerController extends Controller
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
 
-        $customer->social_ids = null;
+        $customer->gsocial_ids = null;
+        $customer->fsocial_ids = null;
         $customer->email = null;
         $customer->password = null;
         $customer->phone = null;
