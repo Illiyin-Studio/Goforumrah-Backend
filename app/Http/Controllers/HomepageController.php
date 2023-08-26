@@ -267,7 +267,8 @@ class HomepageController extends Controller
                     $value_hotels['price_per_night'] = $hotel_layout->price;
                 }else $value_hotels['price_per_night'] = 0;
 
-                $value_hotels['hotel_photo'] = $hotel_photo->photo;
+                if($hotel_photo !== null) $value_hotels['hotel_photo'] = $hotel_photo->photo;
+                else $value_hotels['hotel_photo'] = $hotel_photo->photo;
 
             }
 
