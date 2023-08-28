@@ -150,11 +150,6 @@ class HotelCategoryController extends Controller
         $data = HotelCategory::where('soft_delete', 0)
             ->get();
 
-        foreach ($data as $key => $value) {
-            $url_icon = Storage::disk('public')->url($value->icon);
-            $value['icon'] = $url_icon;
-        }
-
         return ResultHelpers::success($data, 200, true);
     }
 }
