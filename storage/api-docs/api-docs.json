@@ -1422,16 +1422,61 @@
                 }
             }
         },
-        "/car-business-allocation/store": {
+        "/car-business-allocation/show": {
             "post": {
                 "tags": [
                     "Car Business Allocation"
                 ],
-                "summary": "Store new or update car allocation",
-                "description": "Returns car allocation data",
-                "operationId": "storeCarBusinessAllocation",
+                "summary": "Show car business allocation",
+                "description": "Returns car business allocation data",
+                "operationId": "showCarBusinessAllocation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is required\n                    <br> - start_date & end date is required\n                    <br> - Remove price object to set default price for that car\n                    <br> - status_available (0 = closed, 1 = open)\n                    <br> - non_refundable default = 0 (0 = No, 1 = Yes)\n                    <br> - minimum_stay default = 1 (1 = 1night)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b> for <b>retrieve group by car business</b>\n                    <br> - date default this month",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "date": {
+                                        "type": "string",
+                                        "example": "2023-08-01"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business-allocation/show-for-edit": {
+            "post": {
+                "tags": [
+                    "Car Business Allocation"
+                ],
+                "summary": "Show for edit car business allocation",
+                "description": "Returns car business allocation data",
+                "operationId": "showForEditCarBusinessAllocation",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\n                    <br> - date default this month",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1441,7 +1486,52 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
-                                    "total_room": {
+                                    "date": {
+                                        "type": "string",
+                                        "example": "2023-08-01"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business-allocation/store": {
+            "post": {
+                "tags": [
+                    "Car Business Allocation"
+                ],
+                "summary": "Store new or update car allocation",
+                "description": "Returns car allocation data",
+                "operationId": "storeCarBusinessAllocation",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required\n                    <br> - start_date & end date is required\n                    <br> - Remove price object to set default price for that car\n                    <br> - status_available (0 = closed, 1 = open)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "total_car": {
                                         "type": "integer",
                                         "example": "1"
                                     },
@@ -1460,14 +1550,6 @@
                                     "price": {
                                         "type": "integer",
                                         "example": "null"
-                                    },
-                                    "non_refundable": {
-                                        "type": "integer",
-                                        "example": "0"
-                                    },
-                                    "minimum_stay": {
-                                        "type": "integer",
-                                        "example": "1"
                                     },
                                     "soft_delete": {
                                         "type": "integer",
@@ -2262,29 +2344,33 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
-                                    "address_line1": {
+                                    "location_name": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait"
+                                    },
+                                    "address_line": {
                                         "type": "string",
                                         "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
                                     },
-                                    "address_line2": {
+                                    "city": {
                                         "type": "string",
-                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
-                                    },
-                                    "direction": {
-                                        "type": "string",
-                                        "example": "Left hand side of the car park is the main gate."
+                                        "example": "Mecca"
                                     },
                                     "region": {
                                         "type": "string",
-                                        "example": "Riyadh"
+                                        "example": "Saudi Arabia"
                                     },
                                     "postcode": {
                                         "type": "string",
                                         "example": "11461"
                                     },
-                                    "emergency_contact": {
+                                    "lat": {
                                         "type": "string",
-                                        "example": "+6289687058734"
+                                        "example": "24.72375"
+                                    },
+                                    "long": {
+                                        "type": "string",
+                                        "example": "46.1630586"
                                     }
                                 },
                                 "type": "object"

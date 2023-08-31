@@ -15,6 +15,7 @@ use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
 use App\Http\Controllers\CarBusinessDashboardController;
+use App\Http\Controllers\CarBusinessAllocationController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\HotelLayoutController;
 use App\Http\Controllers\HotelLayoutPhotoController;
@@ -162,6 +163,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-dashboard/calendar', [CarBusinessDashboardController::class, 'calendar'])->name('car-business-dashboard--calendar');
     Route::post('/car-business-dashboard/list-booking-calendar', [CarBusinessDashboardController::class, 'listBookingCalendar'])->name('car-business-dashboard--list-booking-calendar');
     Route::post('/car-business-dashboard/not-pickup', [CarBusinessDashboardController::class, 'notPickup'])->name('car-business-dashboard--not-pickup');
+    
+    Route::post('/car-business-allocation/store', [CarBusinessAllocationController::class, 'store'])->name('car-business-allocation--store');
+    Route::post('/car-business-allocation/show', [CarBusinessAllocationController::class, 'show'])->name('car-business-allocation--show');
+    Route::post('/car-business-allocation/show-for-edit', [CarBusinessAllocationController::class, 'showForEdit'])->name('car-business-allocation--show-for-edit');
 
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');

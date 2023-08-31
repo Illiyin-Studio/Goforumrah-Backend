@@ -199,7 +199,7 @@ class HotelAvailabilityController extends Controller
                 $value->status_available = $status_available;
 
                 if($price){
-                    $value->price = $status_available;
+                    $value->price = $price;
                 }else{
                     $value->price = $hotel_layout->price;
                 }
@@ -235,7 +235,7 @@ class HotelAvailabilityController extends Controller
                 $data->status_available = $status_available;
 
                 if($price){
-                    $data->price = $status_available;
+                    $data->price = $price;
                 }else{
                     $data->price = $hotel_layout->price;
                 }

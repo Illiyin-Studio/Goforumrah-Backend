@@ -167,12 +167,13 @@ class CarBusinessController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_car_business", type="int", example="1"),
-     *              @OA\Property(property="address_line1", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
-     *              @OA\Property(property="address_line2", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
-     *              @OA\Property(property="direction", type="string", example="Left hand side of the car park is the main gate."),
-     *              @OA\Property(property="region", type="string", example="Riyadh"),
+     *              @OA\Property(property="location_name", type="string", example="Abraj Al Bait"),
+     *              @OA\Property(property="address_line", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
+     *              @OA\Property(property="city", type="string", example="Mecca"),
+     *              @OA\Property(property="region", type="string", example="Saudi Arabia"),
      *              @OA\Property(property="postcode", type="string", example="11461"),
-     *              @OA\Property(property="emergency_contact", type="string", example="+6289687058734"),
+     *              @OA\Property(property="lat", type="string", example="24.72375"),
+     *              @OA\Property(property="long", type="string", example="46.1630586"),
      *          )
      *      ),
      *      @OA\Response(
@@ -197,21 +198,23 @@ class CarBusinessController extends Controller
     {
         $requestData = $request->only([
             'id_car_business',
-            'address_line1',
-            'address_line2',
-            'direction',
+            'location_name',
+            'address_line',
+            'city',
             'region',
             'postcode',
-            'emergency_contact',
+            'lat',
+            'long',
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
-        $address_line1 = $requestData['address_line1'] ?? null;
-        $address_line2 = $requestData['address_line2'] ?? null;
-        $direction = $requestData['direction'] ?? null;
+        $location_name = $requestData['location_name'] ?? null;
+        $address_line = $requestData['address_line'] ?? null;
+        $city = $requestData['city'] ?? null;
         $region = $requestData['region'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
-        $emergency_contact = $requestData['emergency_contact'] ?? null;
+        $lat = $requestData['lat'] ?? null;
+        $long = $requestData['long'] ?? null;
 
         if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
         $data = CarBusinessLocation::where('id_car_business', $id_car_business)
@@ -222,12 +225,13 @@ class CarBusinessController extends Controller
             $data->id_car_business = $id_car_business;
         }
 
-        $address_line1 && $data->address_line1 = $address_line1;
-        $address_line2 && $data->address_line2 = $address_line2;
-        $direction && $data->direction = $direction;
+        $location_name && $data->location_name = $location_name;
+        $address_line && $data->address_line = $address_line;
+        $city && $data->city = $city;
         $region && $data->region = $region;
         $postcode && $data->postcode = $postcode;
-        $emergency_contact && $data->emergency_contact = $emergency_contact;
+        $lat && $data->lat = $lat;
+        $long && $data->long = $long;
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -278,7 +282,7 @@ class CarBusinessController extends Controller
         $id_car_business = $requestData['id_car_business'] ?? null;
 
         if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
-        $data = CarBusinessCompanyLocation::where('id_car_business', $id_car_business)
+        $data = CarBusinessLocation::where('id_car_business', $id_car_business)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
