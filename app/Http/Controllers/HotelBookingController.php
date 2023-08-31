@@ -553,6 +553,7 @@ class HotelBookingController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="note", type="string", example="Wrong date"),
      *          )
      *      ),
      *      @OA\Response(
@@ -577,14 +578,17 @@ class HotelBookingController extends Controller
     {
         $requestData = $request->only([
             'id_hotel_booking',
+            'note',
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $note = $requestData['note'] ?? null;
 
         $data = HotelBooking::find($id_hotel_booking);
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
         $data->status = 4;
+        $data->note = $note;
         $data->save();
 
         return ResultHelpers::success('Data booking hotel was canceled', 200, true);
