@@ -214,8 +214,8 @@ class BlogController extends Controller
         if($id_blog){
             $data = Blog::find($id_blog);
             if ($data->title_icon) {
-                $url_photo = Storage::disk('public')->url($value->title_icon);
-                $value['title_icon'] = $url_photo;
+                $url_photo = Storage::disk('public')->url($data->title_icon);
+                $data['title_icon'] = $url_photo;
             }
 
         }else{
