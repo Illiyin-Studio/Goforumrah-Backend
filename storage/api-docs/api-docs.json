@@ -145,6 +145,30 @@
                 }
             }
         },
+        "/admin-hotel-business/hotel-partner-statistic": {
+            "get": {
+                "tags": [
+                    "Admin Hotel Business"
+                ],
+                "summary": "Show list of hotel partner statistic",
+                "description": "Returns hotel partner statistic data",
+                "operationId": "hotelPartnerStatisticAdminHotelBusiness",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-business/hotel-partner": {
             "post": {
                 "tags": [
@@ -5107,6 +5131,10 @@
                                     "id_hotel_booking": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "example": "Wrong date"
                                     }
                                 },
                                 "type": "object"

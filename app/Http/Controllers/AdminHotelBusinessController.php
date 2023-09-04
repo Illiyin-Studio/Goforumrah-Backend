@@ -19,6 +19,63 @@ class AdminHotelBusinessController extends Controller
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
+     * @OA\Get(
+     *      path="/admin-hotel-business/hotel-partner-statistic",
+     *      operationId="hotelPartnerStatisticAdminHotelBusiness",
+     *      tags={"Admin Hotel Business"},
+     *      summary="Show list of hotel partner statistic",
+     *      description="Returns hotel partner statistic data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function hotelPartnerStatistic()
+    {
+        $now = Carbon::now();
+        $listed_partner = Hotel::where('soft_delete', 0)
+            ->count();
+        $listed_partner_before = Hotel::where('soft_delete', 0)
+            ->whereDate('created_at', '<=', $now->copy()->subMonths(1)->format('Y-m-d'))
+            ->count();
+        $listed_partner_percentage = round(($listed_partner_before / $listed_partner) * 100);
+
+        $new_partner = Hotel::where('soft_delete', 0)
+            ->whereDate('created_at', '>=', $now->copy()->firstOfMonth()->format('Y-m-d'))
+            ->count();
+        $new_partner_percentage = round(($new_partner / $listed_partner) * 100);
+
+        $active_partner = Hotel::where('soft_delete', 0)
+            ->whereDate('status', 3)
+            ->count();
+        $active_partner_percentage = round(($active_partner / $listed_partner) * 100);
+
+        $data['listed_partner'] = $listed_partner;
+        $data['active_partner'] = $active_partner;
+        $data['new_partner'] = $new_partner;
+        $data['listed_partner_percentage'] = $listed_partner_percentage;
+        $data['active_partner_percentage'] = $active_partner_percentage;
+        $data['new_partner_percentage'] = $new_partner_percentage;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
      * @OA\Post(
      *      path="/admin-hotel-business/hotel-partner",
      *      operationId="hotelPartnerAdminHotelBusiness",
@@ -63,25 +120,7 @@ class AdminHotelBusinessController extends Controller
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $now = Carbon::now();
-        $listed_partner = Hotel::where('soft_delete', 0)
-            ->count();
-        $listed_partner_before = Hotel::where('soft_delete', 0)
-            ->whereDate('created_at', '<=', $now->copy()->subMonths(1)->format('Y-m-d'))
-            ->count();
-        $listed_partner_percentage = round(($listed_partner_before / $listed_partner) * 100);
-
-        $new_partner = Hotel::where('soft_delete', 0)
-            ->whereDate('created_at', '>=', $now->copy()->firstOfMonth()->format('Y-m-d'))
-            ->count();
-        $new_partner_percentage = round(($new_partner / $listed_partner) * 100);
-
-        $active_partner = Hotel::where('soft_delete', 0)
-            ->whereDate('status', 3)
-            ->count();
-        $active_partner_percentage = round(($active_partner / $listed_partner) * 100);
-
-        $partner = Hotel::where(function($q) use($status){
+        $data = Hotel::where(function($q) use($status){
                 $status && $q->where('hotel.status', $status);
             })
             ->where('hotel.soft_delete', 0)
@@ -96,10 +135,11 @@ class AdminHotelBusinessController extends Controller
                 $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
                 $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
-            ->with(['HotelPhoto'])
+            ->with(['HotelPhoto','HotelBusiness'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
+                'hotel.id_hotel_business',
                 'hotel.property_name',
                 'hotel.star_rating',
                 'hotel.street_address',
@@ -107,8 +147,10 @@ class AdminHotelBusinessController extends Controller
                 'hotel.city',
                 'hotel.postcode',
                 'hotel.viewed',
+                'hotel.status',
                 'hotel_layout.room_type',
                 'hotel_layout.price',
+                'hotel_layout.updated_at',
                 'hotel_facilities.breakfast',
                 'hotel_facilities.facilities',
                 DB::raw('AVG(hotel_review.star) AS customer_rating')
@@ -116,13 +158,15 @@ class AdminHotelBusinessController extends Controller
             ->groupBy('hotel.id_hotel')
             ->paginate($show_per_page);
 
-        $data['listed_partner'] = $listed_partner;
-        $data['active_partner'] = $active_partner;
-        $data['new_partner'] = $new_partner;
-        $data['listed_partner_percentage'] = $listed_partner_percentage;
-        $data['active_partner_percentage'] = $active_partner_percentage;
-        $data['new_partner_percentage'] = $new_partner_percentage;
-        $data['partner'] = $partner;
+        foreach ($data as $key => $value) {
+            $last_active = AuthenticationToken::where('soft_delete', 0)
+                ->where('user_auth', 'hotelbusiness-'.$value->id_hotel_business)
+                ->orderBy('id_authentication_token', 'DESC')
+                ->first();
+
+            if(!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
+            else $value['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
+        }
 
         return ResultHelpers::success($data, 200, true);
     }
@@ -197,8 +241,8 @@ class AdminHotelBusinessController extends Controller
             ->orderBy('id_authentication_token', 'DESC')
             ->first();
 
-        if(!$last_active) $hotel['last_active'] = $hotel->updated_at;
-        else $hotel['last_active'] = $last_active->updated_at;
+        if(!$last_active) $hotel['last_active'] = Carbon::parse($hotel->updated_at)->diffForHumans();
+        else $hotel['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
 
         $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
             ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
