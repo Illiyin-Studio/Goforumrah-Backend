@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
 
 class Hotel extends Model
 {
     protected $table = 'hotel';
     protected $primaryKey = 'id_hotel';
-    protected $fillable = ['id_hotel','id_hotel_business','id_hotel_category','type_hotel','property_name',
+    protected $fillable = ['id_hotel','id_hotel_business','id_hotel_category','type_hotel','property_name','profile_icon',
         'description','star_rating','contact_name','phone','alternative_phone','multiple_hotel','street_address',
         'street_address2','country','city','postcode','viewed','draft','status','soft_delete'];
 
@@ -40,5 +42,20 @@ class Hotel extends Model
     public function HotelBusiness()
     {
         return $this->hasOne('App\Models\HotelBusiness','id_hotel_business','id_hotel_business');
+    }
+
+    protected function ProfileIcon(): Attribute
+    {
+        if(property_exists((object)$this->attributes, 'profile_icon')){
+            if($this->attributes['profile_icon']){
+                return Attribute::make(
+                    get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+                );
+            }else return Attribute::make(
+                get: fn ($value) => null,
+            );
+        }else return Attribute::make(
+            get: fn ($value) => null,
+        );
     }
 }

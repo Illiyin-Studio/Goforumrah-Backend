@@ -4570,6 +4570,406 @@
                 }
             }
         },
+        "/hotel-account-menu/account-setting/show": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Show hotel account setting",
+                "description": "Returns hotel account setting data",
+                "operationId": "showAccountSettingHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_business is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/account-setting/update": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Update hotel account setting",
+                "description": "Returns hotel account setting data",
+                "operationId": "updateAccountSettingHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_business is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-property/show": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Show hotel business setting property",
+                "description": "Returns hotel business setting property data",
+                "operationId": "showBusinessSettingPropertyHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-property/update": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Update hotel business setting property",
+                "description": "Returns hotel business setting property data",
+                "operationId": "updateBusinessSettingPropertyHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\n                    <br> - profile_icon is <b>base64 string datatype</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "property_name": {
+                                        "type": "string",
+                                        "example": "Sheraton Makkah Jabal Al Kaaba Hotel"
+                                    },
+                                    "star_rating": {
+                                        "type": "number",
+                                        "example": "5"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Ideally located in the prime touristic area of Ajyad, ZamZam Pullman Makkah Hotel promises a relaxing and wonderful visit. Featuring a complete list of amenities, guests will find their stay at the property a comfortable one."
+                                    },
+                                    "profile_icon": {
+                                        "type": "string",
+                                        "example": "base64_string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-contact/show": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Show hotel business setting contact",
+                "description": "Returns hotel business setting contact data",
+                "operationId": "showBusinessSettingContactHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-contact/update": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Update hotel business setting contact",
+                "description": "Returns hotel business setting contact data",
+                "operationId": "updateBusinessSettingContactHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\n                    <br> - multiple_hotel (1 = yes, 0 = no) default = 0.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "contact_name": {
+                                        "type": "string",
+                                        "example": "Tiffany Watt Smith"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+123456789"
+                                    },
+                                    "alternative_phone": {
+                                        "type": "string",
+                                        "example": "+123456789"
+                                    },
+                                    "multiple_hotel": {
+                                        "type": "number",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-location/show": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Show hotel business setting location",
+                "description": "Returns hotel business setting location data",
+                "operationId": "showBusinessSettingLocationHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-account-menu/business-setting-location/update": {
+            "post": {
+                "tags": [
+                    "Hotel Account Menu"
+                ],
+                "summary": "Update hotel business setting location",
+                "description": "Returns hotel business setting location data",
+                "operationId": "updateBusinessSettingLocationHotelAccountMenu",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "street_address": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
+                                    },
+                                    "street_address2": {
+                                        "type": "string",
+                                        "example": "Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Al-Hawiyah"
+                                    },
+                                    "postcode": {
+                                        "type": "string",
+                                        "example": "15121"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-amenities/store": {
             "post": {
                 "tags": [

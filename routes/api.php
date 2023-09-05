@@ -27,6 +27,7 @@ use App\Http\Controllers\HotelPoliciesController;
 use App\Http\Controllers\HotelPaymentsController;
 use App\Http\Controllers\HotelBookingController;
 use App\Http\Controllers\HotelReviewController;
+use App\Http\Controllers\HotelAccountMenuController;
 use App\Http\Controllers\CustomerReviewController;
 use App\Http\Controllers\BlogCategoryController;
 use App\Http\Controllers\BlogController;
@@ -222,6 +223,15 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-review/store', [CustomerReviewController::class, 'storeHotel'])->name('hotel-review--store');
     Route::post('/car-review/store', [CustomerReviewController::class, 'storeCar'])->name('car-review--store');
     
+    Route::post('/hotel-account-menu/account-setting/show', [HotelAccountMenuController::class, 'showAccountSetting'])->name('hotel-account-menu--account-setting-show');
+    Route::post('/hotel-account-menu/account-setting/update', [HotelAccountMenuController::class, 'updateAccountSetting'])->name('hotel-account-menu--account-setting-update');
+    Route::post('/hotel-account-menu/business-setting-property/show', [HotelAccountMenuController::class, 'showBusinessSettingProperty'])->name('hotel-account-menu--business-setting-property-show');
+    Route::post('/hotel-account-menu/business-setting-property/update', [HotelAccountMenuController::class, 'updateBusinessSettingProperty'])->name('hotel-account-menu--business-setting-property-update');
+    Route::post('/hotel-account-menu/business-setting-contact/show', [HotelAccountMenuController::class, 'showBusinessSettingContact'])->name('hotel-account-menu--business-setting-contact-show');
+    Route::post('/hotel-account-menu/business-setting-contact/update', [HotelAccountMenuController::class, 'updateBusinessSettingContact'])->name('hotel-account-menu--business-setting-contact-update');
+    Route::post('/hotel-account-menu/business-setting-location/show', [HotelAccountMenuController::class, 'showBusinessSettingLocation'])->name('hotel-account-menu--business-setting-location-show');
+    Route::post('/hotel-account-menu/business-setting-location/update', [HotelAccountMenuController::class, 'updateBusinessSettingLocation'])->name('hotel-account-menu--business-setting-location-update');
+
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
 
