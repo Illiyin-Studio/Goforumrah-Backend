@@ -411,4 +411,80 @@ class AdminCarBusinessController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/overview-booking",
+     *      operationId="overviewBookingAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Show overview booking of car partner",
+     *      description="Returns overview booking car partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business & filter is required.
+                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example=1),
+     *              @OA\Property(property="filter", type="int", example=2),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function overviewBooking(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+            'filter',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $filter = $requestData['filter'] ?? 2;
+
+        $car = CarBusiness::find($id_car_business);
+        if (!$car) return ResultHelpers::errors('Data car not found.', 400, false);
+
+        $now = Carbon::now();
+        if($filter == 1){
+            $start_date = $now->copy()->startOfWeek()->toDateString();
+            $end_date = $now->copy()->endOfWeek()->toDateString();
+            
+        }else if($filter == 2){
+            $start_date = $now->copy()->firstOfMonth()->toDateString();
+            $end_date = $now->copy()->endOfMonth()->toDateString();
+
+        }else{
+            $start_date = $now->copy()->firstOfYear()->toDateString();
+            $end_date = $now->copy()->endOfYear()->toDateString();
+
+        }
+
+        $data = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $car->id_car_business)
+            ->where('car_booking.soft_delete', 0)
+            ->where('car_booking.status', 2)
+            ->whereDate('car_booking.created_at', '>=', $start_date)
+            ->whereDate('car_booking.created_at', '<=', $end_date)
+            ->get();
+
+        return ResultHelpers::success($data, 200, true);
+    }
 }

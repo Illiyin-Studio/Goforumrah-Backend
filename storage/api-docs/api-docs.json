@@ -170,6 +170,51 @@
                 }
             }
         },
+        "/admin-car-business/overview-booking": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show overview booking of car partner",
+                "description": "Returns overview booking car partner data",
+                "operationId": "overviewBookingAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin/store": {
             "post": {
                 "tags": [

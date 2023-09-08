@@ -255,6 +255,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-business/car-partner', [AdminCarBusinessController::class, 'carPartner'])->name('admin-car-business--car-partner');
     Route::post('/admin-car-business/car-details', [AdminCarBusinessController::class, 'carDetails'])->name('admin-car-business--car-details');
     Route::post('/admin-car-business/overview-revenue', [AdminCarBusinessController::class, 'overviewRevenue'])->name('admin-car-business--overview-revenue');
+    Route::post('/admin-car-business/overview-booking', [AdminCarBusinessController::class, 'overviewBooking'])->name('admin-car-business--overview-booking');
 
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
