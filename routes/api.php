@@ -11,6 +11,7 @@ use App\Http\Controllers\HotelBusinessController;
 use App\Http\Controllers\HotelBusinessDashboardController;
 use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\AdminHotelBusinessController;
+use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\EmailSubscriptionsController;
 use App\Http\Controllers\CronjobController;
 use App\Http\Controllers\AirlinePartnersController;
+use App\Http\Controllers\FlightBookingController;
 use App\Http\Controllers\CarBrandsController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\FeaturedCityController;
@@ -249,11 +251,19 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-hotel-business/hotel-details', [AdminHotelBusinessController::class, 'hotelDetails'])->name('admin-hotel-business--hotel-details');
     Route::post('/admin-hotel-business/overview-revenue', [AdminHotelBusinessController::class, 'overviewRevenue'])->name('admin-hotel-business--overview-revenue');
 
+    Route::get('/admin-car-business/car-partner-statistic', [AdminCarBusinessController::class, 'carPartnerStatistic'])->name('admin-car-business--car-partner-statistic');
+    Route::post('/admin-car-business/car-partner', [AdminCarBusinessController::class, 'carPartner'])->name('admin-car-business--car-partner');
+    Route::post('/admin-car-business/car-details', [AdminCarBusinessController::class, 'carDetails'])->name('admin-car-business--car-details');
+    Route::post('/admin-car-business/overview-revenue', [AdminCarBusinessController::class, 'overviewRevenue'])->name('admin-car-business--overview-revenue');
+
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
 
     Route::post('/airline-partners/store', [AirlinePartnersController::class, 'store'])->name('airline-partners--store');
+
+    Route::post('/flight-booking/store', [FlightBookingController::class, 'store'])->name('flight-booking--store');
+    Route::post('/flight-booking/show', [FlightBookingController::class, 'show'])->name('flight-booking--show');
 
     Route::post('/car-brands/store', [CarBrandsController::class, 'store'])->name('car-brands--store');
 

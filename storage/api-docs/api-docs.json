@@ -15,6 +15,161 @@
         }
     ],
     "paths": {
+        "/admin-car-business/car-partner-statistic": {
+            "get": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show list of car partner statistic",
+                "description": "Returns car partner statistic data",
+                "operationId": "carPartnerStatisticAdminCarBusiness",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/car-partner": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show list of car partner",
+                "description": "Returns car partner data",
+                "operationId": "carPartnerAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\n                    <br> - limit is for set limit retrive data.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "status": {
+                                        "type": "integer",
+                                        "example": null
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/car-details": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show details of car partner",
+                "description": "Returns details car partner data",
+                "operationId": "carDetailsAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/overview-revenue": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show overview revenue of car partner",
+                "description": "Returns overview revenue car partner data",
+                "operationId": "overviewRevenueAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin/store": {
             "post": {
                 "tags": [
@@ -4427,6 +4582,96 @@
                                     "id_featured_city": {
                                         "type": "integer",
                                         "example": "null"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/store": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Store or update flight booking",
+                "description": "Returns flight booking data",
+                "operationId": "storeFlightBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "mfref": {
+                                        "type": "string",
+                                        "example": "mfref_mystifly"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/show": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Show flight booking",
+                "description": "Returns flight booking data",
+                "operationId": "showFlightBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.\n                <br> - Remove id_customer to retrieve all flight bookings.",
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
