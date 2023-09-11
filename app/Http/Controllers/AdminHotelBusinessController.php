@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 use App\Models\Hotel;
+use App\Models\HotelLayout;
 use App\Models\HotelBusiness;
 use App\Models\HotelBooking;
 use App\Models\HotelReview;
@@ -175,6 +176,71 @@ class AdminHotelBusinessController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/admin-hotel-business/hotel-basic-info",
+     *      operationId="hotelBasicInfoAdminHotelBusiness",
+     *      tags={"Admin Hotel Business"},
+     *      summary="Show list of hotel basic info",
+     *      description="Returns hotel basic info data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is <b>required</b>.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example=1),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function hotelBasicInfo(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        if (!$id_hotel) return ResultHelpers::errors('ID Hotel is required.', 400, false);
+
+        $data = Hotel::where('hotel.soft_delete', 0)
+            ->select([
+                'hotel.id_hotel',
+                'hotel.id_hotel_business',
+                'hotel.property_name',
+                'hotel.star_rating',
+                'hotel.contact_name',
+                'hotel.phone',
+                'hotel.alternative_phone',
+                'hotel.multiple_hotel',
+                'hotel.street_address',
+                'hotel.street_address2',
+                'hotel.country',
+                'hotel.city',
+                'hotel.postcode',
+            ])
+            ->find($id_hotel);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/admin-hotel-business/hotel-details",
      *      operationId="hotelDetailsAdminHotelBusiness",
      *      tags={"Admin Hotel Business"},
@@ -215,7 +281,7 @@ class AdminHotelBusinessController extends Controller
         $id_hotel = $requestData['id_hotel'] ?? null;
 
         $hotel = Hotel::where('hotel.soft_delete', 0)
-            ->with(['HotelPhoto','HotelLayout','HotelFacilities','HotelAmenities','HotelBusiness'])
+            ->with(['HotelPhoto','HotelLayout.HotelBed','HotelFacilities','HotelAmenities','HotelBusiness'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',

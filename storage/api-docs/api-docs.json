@@ -414,6 +414,47 @@
                 }
             }
         },
+        "/admin-hotel-business/hotel-basic-info": {
+            "post": {
+                "tags": [
+                    "Admin Hotel Business"
+                ],
+                "summary": "Show list of hotel basic info",
+                "description": "Returns hotel basic info data",
+                "operationId": "hotelBasicInfoAdminHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-business/hotel-details": {
             "post": {
                 "tags": [
@@ -7493,6 +7534,75 @@
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-layout/bed/store-v2": {
+            "post": {
+                "tags": [
+                    "Hotel Layout"
+                ],
+                "summary": "Store only new hotel bed layout on array formdata",
+                "description": "Returns hotel bed layout data",
+                "operationId": "storeV2HotelLayoutBed",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>required</b>.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "bed_layout": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id_hotel_layout": {
+                                                    "type": "integer",
+                                                    "example": "1"
+                                                },
+                                                "bed_type": {
+                                                    "type": "string",
+                                                    "example": "Single bed"
+                                                },
+                                                "amount": {
+                                                    "type": "integer",
+                                                    "example": "2"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "id_hotel_layout": "1",
+                                                "bed_type": "Single bed",
+                                                "amount": "2"
+                                            },
+                                            {
+                                                "id_hotel_layout": "1",
+                                                "bed_type": "King bed",
+                                                "amount": "1"
+                                            }
+                                        ]
                                     }
                                 },
                                 "type": "object"

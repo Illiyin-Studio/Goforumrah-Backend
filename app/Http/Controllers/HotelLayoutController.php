@@ -192,6 +192,82 @@ class HotelLayoutController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/hotel-layout/bed/store-v2",
+     *      operationId="storeV2HotelLayoutBed",
+     *      tags={"Hotel Layout"},
+     *      summary="Store only new hotel bed layout on array formdata",
+     *      description="Returns hotel bed layout data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>required</b>.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(
+     *                  property="bed_layout",
+     *                  type="array",
+     *                  example={
+     *                      {"id_hotel_layout": "1", "bed_type": "Single bed", "amount": "2"},
+     *                      {"id_hotel_layout": "1", "bed_type": "King bed", "amount": "1"},
+     *                  },
+     *                  @OA\Items(
+     *                      @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *                      @OA\Property(property="bed_type", type="string", example="Single bed"),
+     *                      @OA\Property(property="amount", type="int", example="2"),
+     *                  ),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function storeBedV2(Request $request)
+    {
+        $requestData = $request->only([
+            'bed_layout',
+        ]);
+
+        $bed_layout = $requestData['bed_layout'] ?? null;
+
+        
+        if($bed_layout){
+            foreach ($bed_layout as $key => $value) {
+                $data = HotelBed::where('id_hotel_layout', $value['id_hotel_layout'])
+                    ->where('bed_type', $value['bed_type'])
+                    ->first();
+    
+                if(!$data){
+                    $data = new HotelBed();
+                    $data->id_hotel_layout = $value['id_hotel_layout'];
+                    $data->bed_type = $value['bed_type'];
+                }else $data->soft_delete = 0;
+    
+                $value['amount'] && $data->amount = $value['amount'];
+                $data->save();
+            }
+        }
+
+        return ResultHelpers::success('Hotel bed saved successfully.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/hotel-layout/show",
      *      operationId="showHotelLayout",
      *      tags={"Hotel Layout"},
