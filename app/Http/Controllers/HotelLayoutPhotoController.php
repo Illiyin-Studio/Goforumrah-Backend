@@ -155,6 +155,62 @@ class HotelLayoutPhotoController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/hotel-layout-photo/show-v2",
+     *      operationId="showV2HotelLayoutPhoto",
+     *      tags={"Hotel Layout Photo"},
+     *      summary="Show V2 hotel photo",
+     *      description="Returns hotel photo data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showV2(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel',
+        ]);
+
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $data = HotelLayout::where('id_hotel', $id_hotel)
+            ->with(['HotelLayoutPhoto'])
+            ->select([
+                'id_hotel_layout',
+                'room_name',
+                'room_type',
+            ])
+            ->where('hotel_layout.soft_delete', 0)
+            ->get()
+            ->groupBy('room_name');
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/hotel-layout-photo/delete",
      *      operationId="deleteHotelLayoutPhoto",
      *      tags={"Hotel Layout Photo"},

@@ -52,17 +52,17 @@ class AdminHotelBusinessController extends Controller
         $listed_partner_before = Hotel::where('soft_delete', 0)
             ->whereDate('created_at', '<=', $now->copy()->subMonths(1)->format('Y-m-d'))
             ->count();
-        $listed_partner_percentage = round(($listed_partner_before / $listed_partner) * 100);
+        $listed_partner_before != 0 ? $listed_partner_percentage = round(($listed_partner_before / $listed_partner) * 100) : $listed_partner_percentage = 0;
 
         $new_partner = Hotel::where('soft_delete', 0)
             ->whereDate('created_at', '>=', $now->copy()->firstOfMonth()->format('Y-m-d'))
             ->count();
-        $new_partner_percentage = round(($new_partner / $listed_partner) * 100);
+        $new_partner != 0 ? $new_partner_percentage = round(($new_partner / $listed_partner) * 100) : $new_partner_percentage = 0;
 
         $active_partner = Hotel::where('soft_delete', 0)
             ->whereDate('status', 3)
             ->count();
-        $active_partner_percentage = round(($active_partner / $listed_partner) * 100);
+        $active_partner != 0 ? $active_partner_percentage = round(($active_partner / $listed_partner) * 100) : $active_partner_percentage = 0;
 
         $data['listed_partner'] = $listed_partner;
         $data['active_partner'] = $active_partner;

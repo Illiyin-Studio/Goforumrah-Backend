@@ -12,6 +12,7 @@ use App\Http\Controllers\HotelBusinessDashboardController;
 use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\AdminHotelBusinessController;
 use App\Http\Controllers\AdminCarBusinessController;
+use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessBookingController;
@@ -184,12 +185,15 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/detailForAdmin', [HotelController::class, 'detailForAdmin'])->name('hotel--detail-for-admin');
 
     Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
+    Route::post('/hotel-layout/store-v2', [HotelLayoutController::class, 'storeV2'])->name('hotel-layout--store-v2');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
+    Route::post('/hotel-layout/show-v2', [HotelLayoutController::class, 'showV2'])->name('hotel-layout--show-v2');
     Route::post('/hotel-layout/bed/store', [HotelLayoutController::class, 'storeBed'])->name('hotel-bed-layout--store');
     Route::post('/hotel-layout/bed/store-v2', [HotelLayoutController::class, 'storeBedV2'])->name('hotel-bed-layout--store-v2');
 
     Route::post('/hotel-layout-photo/store', [HotelLayoutPhotoController::class, 'store'])->name('hotel-layout-photo--store');
     Route::post('/hotel-layout-photo/show', [HotelLayoutPhotoController::class, 'show'])->name('hotel-layout-photo--show');
+    Route::post('/hotel-layout-photo/show-v2', [HotelLayoutPhotoController::class, 'showV2'])->name('hotel-layout-photo--show-v2');
     Route::post('/hotel-layout-photo/delete', [HotelLayoutPhotoController::class, 'delete'])->name('hotel-layout-photo--delete');
 
     Route::post('/hotel-availability/show', [HotelAvailabilityController::class, 'show'])->name('hotel-availability--show');
@@ -200,6 +204,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/hotel-amenities/store', [HotelAmenitiesController::class, 'store'])->name('hotel-amenities--store');
     Route::post('/hotel-amenities/show', [HotelAmenitiesController::class, 'show'])->name('hotel-amenities--show');
+    Route::post('/hotel-amenities/show-v2', [HotelAmenitiesController::class, 'showV2'])->name('hotel-amenities--show-v2');
     
     Route::post('/hotel-photo/store', [HotelPhotoController::class, 'store'])->name('hotel-photo--store');
     Route::post('/hotel-photo/show', [HotelPhotoController::class, 'show'])->name('hotel-photo--show');
@@ -258,6 +263,12 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-business/car-details', [AdminCarBusinessController::class, 'carDetails'])->name('admin-car-business--car-details');
     Route::post('/admin-car-business/overview-revenue', [AdminCarBusinessController::class, 'overviewRevenue'])->name('admin-car-business--overview-revenue');
     Route::post('/admin-car-business/overview-booking', [AdminCarBusinessController::class, 'overviewBooking'])->name('admin-car-business--overview-booking');
+
+    Route::get('/admin-customer/statistic', [AdminCustomerController::class, 'statistic'])->name('admin-customer--statistic');
+    Route::post('/admin-customer/list', [AdminCustomerController::class, 'list'])->name('admin-customer--list');
+    Route::post('/admin-customer/details', [AdminCustomerController::class, 'details'])->name('admin-customer--details');
+    Route::post('/admin-customer/block', [AdminCustomerController::class, 'block'])->name('admin-customer--block');
+    Route::post('/admin-customer/unblock', [AdminCustomerController::class, 'unblock'])->name('admin-customer--unblock');
 
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
