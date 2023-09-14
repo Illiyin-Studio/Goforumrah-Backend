@@ -832,7 +832,7 @@ class AgentController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 2)
             ->select([
-                'id_customer',
+                'id_customer as id',
                 'email',
                 'password',
                 'status',

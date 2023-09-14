@@ -1332,7 +1332,7 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
             ->select([
-                'id_customer',
+                'id_customer as id',
                 'email',
                 'password',
                 'status',

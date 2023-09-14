@@ -214,7 +214,7 @@ class HotelBusinessController extends Controller
 
         $data = HotelBusiness::where('email', $email)
             ->select([
-                'id_hotel_business',
+                'id_hotel_business as id',
                 'email',
                 'password',
                 'status',
