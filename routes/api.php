@@ -263,6 +263,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-business/car-details', [AdminCarBusinessController::class, 'carDetails'])->name('admin-car-business--car-details');
     Route::post('/admin-car-business/overview-revenue', [AdminCarBusinessController::class, 'overviewRevenue'])->name('admin-car-business--overview-revenue');
     Route::post('/admin-car-business/overview-booking', [AdminCarBusinessController::class, 'overviewBooking'])->name('admin-car-business--overview-booking');
+    Route::post('/admin-car-business/fleet-facilities/show', [AdminCarBusinessController::class, 'showFleetFacilities'])->name('admin-car-business--fleet-facilities-show');
+    Route::post('/admin-car-business/fleet-facilities/store', [AdminCarBusinessController::class, 'storeFleetFacilities'])->name('admin-car-business--fleet-facilities-store');
+    Route::post('/admin-car-business/fleet-photo/show', [AdminCarBusinessController::class, 'showFleetPhoto'])->name('admin-car-business--fleet-photo-show');
+    Route::post('/admin-car-business/fleet-photo/store', [AdminCarBusinessController::class, 'storeFleetPhoto'])->name('admin-car-business--fleet-photo-store');
+    Route::post('/admin-car-business/fleet-photo/delete', [AdminCarBusinessController::class, 'deleteFleetPhoto'])->name('admin-car-business--fleet-photo-delete');
 
     Route::get('/admin-customer/statistic', [AdminCustomerController::class, 'statistic'])->name('admin-customer--statistic');
     Route::post('/admin-customer/list', [AdminCustomerController::class, 'list'])->name('admin-customer--list');

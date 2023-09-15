@@ -7,11 +7,15 @@ use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 use App\Models\CarBusiness;
 use App\Models\CarBooking;
 use App\Models\CarReview;
+use App\Models\CarBusinessFleet;
+use App\Models\CarBusinessFleetFacilities;
+use App\Models\CarBusinessFleetPhoto;
 use App\Models\AuthenticationToken;
 
 class AdminCarBusinessController extends Controller
@@ -486,5 +490,456 @@ class AdminCarBusinessController extends Controller
             ->get();
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/fleet-facilities/show",
+     *      operationId="showFleetFacilitiesAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Show fleet facilities of car",
+     *      description="Returns fleet facilities car data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is required.
+                    <br> - <b>status</b> is for checklist (0: unchecked/X, 1: checked/V).",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showFleetFacilities(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        $car_business = CarBusiness::find($id_car_business);
+        if (!$car_business) return ResultHelpers::errors('Data car business not found.', 400, false);
+
+        $data = CarBusinessFleet::where('id_car_business', $id_car_business)
+            ->where('soft_delete', 0)
+            ->get();
+
+        foreach ($data as $key => $value) {
+            $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $value->id_car_business_fleet)
+                ->leftJoin('car_facilities', 'car_business_fleet_facilities.id_car_facilities', '=', 'car_facilities.id_car_facilities')
+                ->where('car_business_fleet_facilities.soft_delete', 0)
+                ->orderBy('car_business_fleet_facilities.id_fleet_facilities', 'ASC')
+                ->select([
+                    'car_business_fleet_facilities.status',
+                    'car_business_fleet_facilities.amount',
+                    'car_facilities.name_facility',
+                ])
+                ->get();
+
+            $value['car_fleet_facilities'] = $car_facilities;
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/fleet-facilities/store",
+     *      operationId="storeFleetFacilitiesAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Store fleet facilities of car",
+     *      description="Returns fleet facilities car data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business_fleet is required.
+                    <br> - for <b>checklist input</b> (0: unchecked, 1: checked).",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="seat", type="string", example="4"),
+     *              @OA\Property(property="doors", type="string", example="4"),
+     *              @OA\Property(property="transmission", type="string", example="Manual"),
+     *              @OA\Property(property="baggage", type="string", example="1"),
+     *              @OA\Property(property="baby_seat", type="string", example="1"),
+     *              @OA\Property(property="wifi", type="string", example="1"),
+     *              @OA\Property(property="child_seat", type="string", example=0),
+     *              @OA\Property(property="gps", type="string", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function storeFleetFacilities(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business_fleet',
+            'seat',
+            'doors',
+            'transmission',
+            'baggage',
+            'baby_seat',
+            'wifi',
+            'child_seat',
+            'gps',
+        ]);
+
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $seat = $requestData['seat'] ?? null;
+        $doors = $requestData['doors'] ?? null;
+        $transmission = $requestData['transmission'] ?? null;
+        $baggage = $requestData['baggage'] ?? null;
+        $baby_seat = $requestData['baby_seat'] ?? null;
+        $wifi = $requestData['wifi'] ?? null;
+        $child_seat = $requestData['child_seat'] ?? null;
+        $gps = $requestData['gps'] ?? null;
+
+        $car_fleet = CarBusinessFleet::find($id_car_business_fleet);
+        if (!$car_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
+
+        // Seat
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 1)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 1;
+        $data->status = 1;
+        $seat && $data->amount = $seat;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Doors
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 2)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 2;
+        $data->status = 1;
+        $doors && $data->amount = $doors;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Transmission
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 3)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 3;
+        $data->status = 1;
+        $transmission && $data->amount = $transmission;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Baggae
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 4)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 4;
+        $baggage && $data->status = $baggage;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Baby Seat
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 5)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 5;
+        $baby_seat && $data->status = $baby_seat;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Wifi
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 6)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 6;
+        $wifi && $data->status = $wifi;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // Child Seat
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 7)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 7;
+        $child_seat && $data->status = $child_seat;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // GPS
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 8)
+            ->first();
+        if(!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 8;
+        $gps && $data->status = $gps;
+        $data->soft_delete = 0;
+        $data->save();
+
+        return ResultHelpers::success('Car fleet facilities saved.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/fleet-photo/show",
+     *      operationId="showFleetPhotoAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Show fleet photo of car",
+     *      description="Returns fleet photo car data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showFleetPhoto(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        $car_business = CarBusiness::find($id_car_business);
+        if(!$car_business) return ResultHelpers::errors('Data car business not found.', 400, false);
+
+        $data = CarBusinessFleet::where('id_car_business', $id_car_business)
+            ->where('soft_delete', 0)
+            ->get();
+
+        foreach ($data as $key => $value) {
+            $car_photo = CarBusinessFleetPhoto::where('id_car_business_fleet', $value->id_car_business_fleet)
+                ->where('soft_delete', 0)
+                ->select([
+                    'id_fleet_photo',
+                    'photo',
+                ])
+                ->orderBy('id_fleet_photo', 'DESC')
+                ->get();
+
+            $value['car_fleet_photo'] = $car_photo;
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/fleet-photo/store",
+     *      operationId="storeFleetPhotoAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Store fleet photo of car",
+     *      description="Returns fleet photo car data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business_fleet is required.
+                    <br> - photos is <b>array of base64 string datatype</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(
+     *                  property="photos",
+     *                  type="array",
+     *                  example={"photo1_base64", "photo2_base64", "photo3_base64"},
+     *                  @OA\Items(type="string"),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function storeFleetPhoto(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business_fleet',
+            'photos',
+        ]);
+
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $photos = $requestData['photos'] ?? null;
+
+        $car_fleet = CarBusinessFleet::find($id_car_business_fleet);
+        if(!$car_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
+
+        if($photos){
+            foreach ($photos as $key => $value) {
+                try {
+                    $data = new CarBusinessFleetPhoto();
+                    $data->id_car_business_fleet = $id_car_business_fleet;
+                    
+                    $image_64 = $value; //your base64 encoded data
+    
+                    $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+    
+                    $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
+    
+                    // find substring fro replace here eg: data:image/png;base64,
+    
+                    $image = str_replace($replace, '', $image_64); 
+    
+                    $image = str_replace(' ', '+', $image); 
+    
+                    $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
+                    $image_path = 'car_fleet_photos/'.$image_name;
+    
+                    Storage::disk('public')->put($image_path, base64_decode($image));
+                    $data->photo = $image_path;
+                    $data->save();
+
+                } catch (\Throwable $th) {
+                    // throw $th;
+                }
+            }
+        }
+
+        return ResultHelpers::success('Success save photos', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/fleet-photo/delete",
+     *      operationId="deleteFleetPhotoAdminCarBusiness",
+     *      tags={"Admin Car Business"},
+     *      summary="Delete fleet photo of car",
+     *      description="Returns fleet photo car data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_fleet_photo is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_fleet_photo", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function deleteFleetPhoto(Request $request)
+    {
+        $requestData = $request->only([
+            'id_fleet_photo',
+        ]);
+
+        $id_fleet_photo = $requestData['id_fleet_photo'] ?? null;
+
+        $data = CarBusinessFleetPhoto::find($id_fleet_photo);
+        if(!$data) return ResultHelpers::errors('Data car fleet photo not found.', 400, false);
+
+        try {
+            if($data->photo) {
+                $storage_photo = explode('storage/', $data->photo);
+                $storage_photo = $storage_photo[count($storage_photo) - 1];
+                Storage::disk('public')->delete($storage_photo);
+
+                $data->soft_delete = 1;
+                $data->save();
+            }
+        } catch (\Throwable $th) {
+            // throw $th;
+        }
+
+        return ResultHelpers::success('Car fleet photo deleted.', 200, true);
     }
 }

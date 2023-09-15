@@ -215,6 +215,254 @@
                 }
             }
         },
+        "/admin-car-business/fleet-facilities/show": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show fleet facilities of car",
+                "description": "Returns fleet facilities car data",
+                "operationId": "showFleetFacilitiesAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is required.\n                    <br> - <b>status</b> is for checklist (0: unchecked/X, 1: checked/V).",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/fleet-facilities/store": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Store fleet facilities of car",
+                "description": "Returns fleet facilities car data",
+                "operationId": "storeFleetFacilitiesAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\n                    <br> - for <b>checklist input</b> (0: unchecked, 1: checked).",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "seat": {
+                                        "type": "string",
+                                        "example": "4"
+                                    },
+                                    "doors": {
+                                        "type": "string",
+                                        "example": "4"
+                                    },
+                                    "transmission": {
+                                        "type": "string",
+                                        "example": "Manual"
+                                    },
+                                    "baggage": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "baby_seat": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "wifi": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
+                                    "child_seat": {
+                                        "type": "string",
+                                        "example": 0
+                                    },
+                                    "gps": {
+                                        "type": "string",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/fleet-photo/show": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Show fleet photo of car",
+                "description": "Returns fleet photo car data",
+                "operationId": "showFleetPhotoAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/fleet-photo/store": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Store fleet photo of car",
+                "description": "Returns fleet photo car data",
+                "operationId": "storeFleetPhotoAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\n                    <br> - photos is <b>array of base64 string datatype</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "photo1_base64",
+                                            "photo2_base64",
+                                            "photo3_base64"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-business/fleet-photo/delete": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Delete fleet photo of car",
+                "description": "Returns fleet photo car data",
+                "operationId": "deleteFleetPhotoAdminCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_fleet_photo is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_fleet_photo": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin/store": {
             "post": {
                 "tags": [
