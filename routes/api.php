@@ -195,6 +195,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-layout-photo/show', [HotelLayoutPhotoController::class, 'show'])->name('hotel-layout-photo--show');
     Route::post('/hotel-layout-photo/show-v2', [HotelLayoutPhotoController::class, 'showV2'])->name('hotel-layout-photo--show-v2');
     Route::post('/hotel-layout-photo/delete', [HotelLayoutPhotoController::class, 'delete'])->name('hotel-layout-photo--delete');
+    Route::post('/hotel-layout-photo/delete-v2', [HotelLayoutPhotoController::class, 'deleteV2'])->name('hotel-layout-photo--delete-v2');
 
     Route::post('/hotel-availability/show', [HotelAvailabilityController::class, 'show'])->name('hotel-availability--show');
     Route::post('/hotel-availability/store', [HotelAvailabilityController::class, 'store'])->name('hotel-availability--store');
@@ -203,6 +204,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-facilities/show', [HotelFacilitiesController::class, 'show'])->name('hotel-facilities--show');
 
     Route::post('/hotel-amenities/store', [HotelAmenitiesController::class, 'store'])->name('hotel-amenities--store');
+    Route::post('/hotel-amenities/update', [HotelAmenitiesController::class, 'update'])->name('hotel-amenities--update');
     Route::post('/hotel-amenities/show', [HotelAmenitiesController::class, 'show'])->name('hotel-amenities--show');
     Route::post('/hotel-amenities/show-v2', [HotelAmenitiesController::class, 'showV2'])->name('hotel-amenities--show-v2');
     

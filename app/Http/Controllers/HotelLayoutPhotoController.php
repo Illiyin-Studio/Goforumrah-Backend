@@ -259,4 +259,67 @@ class HotelLayoutPhotoController extends Controller
 
         return ResultHelpers::success('Success delete photos', 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-layout-photo/delete-v2",
+     *      operationId="deleteV2HotelLayoutPhoto",
+     *      tags={"Hotel Layout Photo"},
+     *      summary="Delete V2 new or update hotel photo",
+     *      description="Returns hotel photo data",
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(
+     *                  property="id_hotel_layout_photo",
+     *                  type="array",
+     *                  example={"1", "2", "3"},
+     *                  @OA\Items(type="int"),
+     *              ),
+     *          )
+     *          
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function deleteV2(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_layout_photo',
+        ]);
+
+        $id_hotel_layout_photo = $requestData['id_hotel_layout_photo'] ?? null;
+
+        if($id_hotel_layout_photo){
+            foreach ($id_hotel_layout_photo as $key => $value) {
+                $data = HotelLayoutPhoto::find($value);
+                if($data){
+                    Storage::disk('public')->delete($data->photo);
+            
+                    $data->soft_delete = 1;
+                    $data->save();
+                }
+            }
+        }
+
+        return ResultHelpers::success('Success delete photos', 200, true);
+    }
 }

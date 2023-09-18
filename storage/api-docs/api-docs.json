@@ -5838,6 +5838,63 @@
                 }
             }
         },
+        "/hotel-amenities/update": {
+            "post": {
+                "tags": [
+                    "Hotel Amenities"
+                ],
+                "summary": "Update new or update hotel amenities",
+                "description": "Returns hotel amenities data",
+                "operationId": "updateHotelAmenities",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\n                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>\n                    <br> - extra_bed (0 = No, 1 = Yes)\n                    <br> - amenities is <b>array or object datatype</b>\n                    <br> - id_hotel_layout is get from Hotel Layout",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "amenities": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            "Air Conditioning",
+                                            "Spa Tub",
+                                            "Flat-screen TV"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-amenities/show": {
             "post": {
                 "tags": [
@@ -8448,6 +8505,53 @@
                                     "id_hotel_layout_photo": {
                                         "type": "integer",
                                         "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-layout-photo/delete-v2": {
+            "post": {
+                "tags": [
+                    "Hotel Layout Photo"
+                ],
+                "summary": "Delete V2 new or update hotel photo",
+                "description": "Returns hotel photo data",
+                "operationId": "deleteV2HotelLayoutPhoto",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout_photo": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "int"
+                                        },
+                                        "example": [
+                                            "1",
+                                            "2",
+                                            "3"
+                                        ]
                                     }
                                 },
                                 "type": "object"

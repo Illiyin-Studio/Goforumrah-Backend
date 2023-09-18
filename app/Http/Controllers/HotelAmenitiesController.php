@@ -109,6 +109,81 @@ class HotelAmenitiesController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/hotel-amenities/update",
+     *      operationId="updateHotelAmenities",
+     *      tags={"Hotel Amenities"},
+     *      summary="Update new or update hotel amenities",
+     *      description="Returns hotel amenities data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>
+                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>
+                    <br> - extra_bed (0 = No, 1 = Yes)
+                    <br> - amenities is <b>array or object datatype</b>
+                    <br> - id_hotel_layout is get from Hotel Layout",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
+     *              @OA\Property(
+     *                  property="amenities",
+     *                  type="array",
+     *                  example={"Air Conditioning","Spa Tub","Flat-screen TV"},
+     *                  @OA\Items(
+     *                      @OA\Property(type="string"),
+     *                  ),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function update(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_layout',
+            'amenities',
+        ]);
+
+        $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+        $amenities = $requestData['amenities'] ?? null;
+
+        $hotel_layout = HotelLayout::find($id_hotel_layout);
+        if(!$hotel_layout) return ResultHelpers::errors('Data hotel layout not found.', 400, false);
+
+        HotelAmenities::where('id_hotel_layout', $id_hotel_layout)
+            ->forceDelete();
+        
+        if($amenities){
+            foreach ($amenities as $key => $value) {
+                $data = new HotelAmenities();
+                $data->id_hotel = $hotel_layout->id_hotel;
+                $data->amenities_name = $value;
+                $data->id_hotel_layout = $id_hotel_layout;
+                $data->save();
+            }
+        }
+        return ResultHelpers::success('Success save amenities', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/hotel-amenities/show",
      *      operationId="showHotelAmenities",
      *      tags={"Hotel Amenities"},
