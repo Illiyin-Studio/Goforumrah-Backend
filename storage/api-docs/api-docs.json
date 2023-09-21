@@ -8146,6 +8146,126 @@
                 }
             }
         },
+        "/hotel-layout/store-v3": {
+            "post": {
+                "tags": [
+                    "Hotel Layout"
+                ],
+                "summary": "Store v3 new or update hotel layout",
+                "description": "Returns hotel layout data",
+                "operationId": "storeV3HotelLayout",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "room_name": {
+                                        "type": "string",
+                                        "example": "Standart room"
+                                    },
+                                    "room_type": {
+                                        "type": "string",
+                                        "example": "Budget single room"
+                                    },
+                                    "number_of_room": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    },
+                                    "smoking_policy": {
+                                        "type": "string",
+                                        "example": "There is a place for smoking area"
+                                    },
+                                    "guest_count": {
+                                        "type": "integer",
+                                        "example": "3"
+                                    },
+                                    "room_size": {
+                                        "type": "string",
+                                        "example": "40 meters"
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "129.5"
+                                    },
+                                    "bed_layout": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "bed_type": {
+                                                    "type": "string",
+                                                    "example": "Single bed"
+                                                },
+                                                "amount": {
+                                                    "type": "integer",
+                                                    "example": "2"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "bed_type": "Single bed",
+                                                "amount": "2"
+                                            },
+                                            {
+                                                "bed_type": "King bed",
+                                                "amount": "1"
+                                            }
+                                        ]
+                                    },
+                                    "amenities": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            "Air Conditioning",
+                                            "Spa Tub",
+                                            "Flat-screen TV"
+                                        ]
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-layout/bed/store": {
             "post": {
                 "tags": [
@@ -8329,6 +8449,47 @@
                             "schema": {
                                 "properties": {
                                     "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-layout/show-v3": {
+            "post": {
+                "tags": [
+                    "Hotel Layout"
+                ],
+                "summary": "Show V3 hotel layout",
+                "description": "Returns hotel layout data",
+                "operationId": "showV3HotelLayout",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>(required)</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_layout": {
                                         "type": "integer",
                                         "example": "1"
                                     }

@@ -22,6 +22,6 @@ class HotelLayout extends Model
     }
     public function Amenities()
     {
-        return $this->hasMany('App\Models\HotelAmenities','id_hotel_layout','id_hotel_layout');
+        return $this->hasMany('App\Models\HotelAmenities','id_hotel_layout','id_hotel_layout')->where('hotel_amenities.soft_delete', 0);
     }
 }

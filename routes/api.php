@@ -186,8 +186,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
     Route::post('/hotel-layout/store-v2', [HotelLayoutController::class, 'storeV2'])->name('hotel-layout--store-v2');
+    Route::post('/hotel-layout/store-v3', [HotelLayoutController::class, 'storeV3'])->name('hotel-layout--store-v3');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
     Route::post('/hotel-layout/show-v2', [HotelLayoutController::class, 'showV2'])->name('hotel-layout--show-v2');
+    Route::post('/hotel-layout/show-v3', [HotelLayoutController::class, 'showV3'])->name('hotel-layout--show-v3');
     Route::post('/hotel-layout/bed/store', [HotelLayoutController::class, 'storeBed'])->name('hotel-bed-layout--store');
     Route::post('/hotel-layout/bed/store-v2', [HotelLayoutController::class, 'storeBedV2'])->name('hotel-bed-layout--store-v2');
 
