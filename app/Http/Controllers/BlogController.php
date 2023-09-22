@@ -168,6 +168,7 @@ class BlogController extends Controller
      *          description="<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used
                 <br> - id_blog for only retrieve 1 data blog
                 <br> - id_blog_category for retrieve by category blog
+                <br> - search for retrieve by search
                 <br> - featured (1 = featured blog)
                 <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
      *          required=true,
@@ -175,6 +176,7 @@ class BlogController extends Controller
      *              type="object",
      *              @OA\Property(property="id_blog", type="int", example="null"),
      *              @OA\Property(property="id_blog_category", type="int", example="1"),
+     *              @OA\Property(property="search", type="string", example="a"),
      *              @OA\Property(property="featured", type="int", example="1"),
      *              @OA\Property(property="limit", type="int", example="8"),
      *          )
@@ -202,12 +204,14 @@ class BlogController extends Controller
         $requestData = $request->only([
             'id_blog',
             'id_blog_category',
+            'search',
             'featured',
             'limit',
         ]);
 
         $id_blog = $requestData['id_blog'] ?? null;
         $id_blog_category = $requestData['id_blog_category'] ?? null;
+        $search = $requestData['search'] ?? null;
         $featured = $requestData['featured'] ?? null;
         $limit = $requestData['limit'] ?? null;
 
@@ -227,6 +231,9 @@ class BlogController extends Controller
             $data = Blog::where(function($query) use($id_blog_category, $featured) {
                     $id_blog_category && $query->where('id_blog_category', $id_blog_category);
                     $featured != null && $query->where('featured', $featured);
+                })
+                ->where(function($query) use($search) {
+                    $search && $query->where('title', 'LIKE', '%'.$search.'%');
                 })
                 ->where('soft_delete', 0)
                 ->limit($limit)

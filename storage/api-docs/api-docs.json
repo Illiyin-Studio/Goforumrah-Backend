@@ -1748,7 +1748,7 @@
                 "description": "Returns blog data",
                 "operationId": "showBlog",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                <br> - id_blog for only retrieve 1 data blog\n                <br> - id_blog_category for retrieve by category blog\n                <br> - featured (1 = featured blog)\n                <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                <br> - id_blog for only retrieve 1 data blog\n                <br> - id_blog_category for retrieve by category blog\n                <br> - search for retrieve by search\n                <br> - featured (1 = featured blog)\n                <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1761,6 +1761,10 @@
                                     "id_blog_category": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "a"
                                     },
                                     "featured": {
                                         "type": "integer",
