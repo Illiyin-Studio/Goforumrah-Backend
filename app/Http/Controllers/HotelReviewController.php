@@ -228,6 +228,7 @@ class HotelReviewController extends Controller
                 'hotel_review.money',
                 'hotel_review.location',
                 'hotel_review.description',
+                'hotel_review.created_at',
                 'customer_personal.fullname',
             ])
             ->orderBy('hotel_review.id_hotel_review', $sort)
