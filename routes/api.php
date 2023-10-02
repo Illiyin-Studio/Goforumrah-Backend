@@ -15,6 +15,7 @@ use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
+use App\Http\Controllers\CarBusinessPoliciesController;
 use App\Http\Controllers\CarBusinessBookingController;
 use App\Http\Controllers\CarBusinessDashboardController;
 use App\Http\Controllers\CarBusinessAllocationController;
@@ -172,6 +173,15 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-allocation/store', [CarBusinessAllocationController::class, 'store'])->name('car-business-allocation--store');
     Route::post('/car-business-allocation/show', [CarBusinessAllocationController::class, 'show'])->name('car-business-allocation--show');
     Route::post('/car-business-allocation/show-for-edit', [CarBusinessAllocationController::class, 'showForEdit'])->name('car-business-allocation--show-for-edit');
+
+    Route::post('/car-business/policies/store-details', [CarBusinessPoliciesController::class, 'detailsStore'])->name('car-business-policies--details-store');
+    Route::post('/car-business/policies/show-details', [CarBusinessPoliciesController::class, 'detailsShow'])->name('car-business-policies--details-show');
+    Route::post('/car-business/policies/store-insurance', [CarBusinessPoliciesController::class, 'insuranceStore'])->name('car-business-policies--insurance-store');
+    Route::post('/car-business/policies/show-insurance', [CarBusinessPoliciesController::class, 'insuranceShow'])->name('car-business-policies--insurance-show');
+    Route::post('/car-business/policies/store-individual', [CarBusinessPoliciesController::class, 'individualStore'])->name('car-business-policies--individual-store');
+    Route::post('/car-business/policies/show-individual', [CarBusinessPoliciesController::class, 'individualShow'])->name('car-business-policies--individual-show');
+    Route::post('/car-business/policies/store-company', [CarBusinessPoliciesController::class, 'companyStore'])->name('car-business-policies--company-store');
+    Route::post('/car-business/policies/show-company', [CarBusinessPoliciesController::class, 'companyShow'])->name('car-business-policies--company-show');
 
     Route::post('/admin/store', [AdminController::class, 'store'])->name('admin--store');
     Route::post('/admin/send-email', [AdminController::class, 'sendEmail'])->name('admin--send-email');

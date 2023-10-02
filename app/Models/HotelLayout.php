@@ -14,7 +14,7 @@ class HotelLayout extends Model
 
     public function HotelBed()
     {
-        return $this->hasMany('App\Models\HotelBed','id_hotel_layout','id_hotel_layout');
+        return $this->hasMany('App\Models\HotelBed','id_hotel_layout','id_hotel_layout')->where('hotel_bed.soft_delete', 0);
     }
     public function HotelLayoutPhoto()
     {

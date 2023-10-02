@@ -366,6 +366,10 @@ class HotelLayoutController extends Controller
         $id_hotel_layout = $data->id_hotel_layout;
 
         if($bed_layout){
+            HotelBed::where('id_hotel_layout', $id_hotel_layout)
+                ->update([
+                    'soft_delete' => 1
+                ]);
             foreach ($bed_layout as $key => $value) {
                 $bed = HotelBed::where('id_hotel_layout', $id_hotel_layout)
                     ->where('bed_type', $value['bed_type'])
