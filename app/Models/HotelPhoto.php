@@ -16,12 +16,12 @@ class HotelPhoto extends Model
     protected function Photo(): Attribute
     {
         if(property_exists((object)$this->attributes, 'photo')){
-            if($this->attributes['photo']){
+            if($this->attributes['photo'] && !(\str_contains($this->attributes['photo'], 'https') || \str_contains($this->attributes['photo'], 'http'))){
                 return Attribute::make(
                     get: fn ($value) => Storage::disk('public')->url($this->attributes['photo']),
                 );
             }else return Attribute::make(
-                get: fn ($value) => null,
+                get: fn ($value) => $this->attributes['photo'],
             );
         }else return Attribute::make(
             get: fn ($value) => null,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
 
 use App\Models\Hotel;
 use App\Models\HotelCategory;
@@ -18,6 +19,8 @@ use App\Models\HotelBed;
 use App\Models\HotelBooking;
 use App\Models\HotelAvailability;
 use App\Models\HotelReview;
+
+use App\Imports\HotelsImport;
 
 class HotelController extends Controller
 {
@@ -1138,4 +1141,66 @@ class HotelController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/import",
+     *      operationId="importHotel",
+     *      tags={"Hotel"},
+     *      summary="Import data hotel",
+     *      description="Returns hotel import data",
+     *      @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 allOf={
+     *                     @OA\Schema(
+     *                         @OA\Property(
+     *                             description="File Hotel Import (.xlsx / .csv)",
+     *                             property="file",
+     *                             type="string", format="binary"
+     *                         )
+     *                     )
+     *                 }
+     *             )
+     *         )
+     *     ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function import(Request $request)
+    {
+        $requestData = $request->only([
+            'file',
+        ]);
+
+        $file = $requestData['file'] ?? null;
+
+        try {
+            $data = Excel::import(new HotelsImport, $file);
+            return ResultHelpers::success('Success import hotel data.', 200, true);
+        } catch (\Throwable $th) {
+            throw $th;
+            return ResultHelpers::errors('File is not valid.', 400, false);
+        }
+    }
+    
 }

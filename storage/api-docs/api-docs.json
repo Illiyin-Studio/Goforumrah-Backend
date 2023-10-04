@@ -8228,6 +8228,51 @@
                 }
             }
         },
+        "/hotel/import": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Import data hotel",
+                "description": "Returns hotel import data",
+                "operationId": "importHotel",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "file": {
+                                                "description": "File Hotel Import (.xlsx / .csv)",
+                                                "type": "string",
+                                                "format": "binary"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-facilities/store": {
             "post": {
                 "tags": [
