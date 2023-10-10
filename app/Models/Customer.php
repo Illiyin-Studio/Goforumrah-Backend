@@ -10,7 +10,8 @@ class Customer extends Model
     protected $table = 'customer';
     protected $primaryKey = 'id_customer';
     protected $fillable = ['id_customer','gsocial_ids','fsocial_ids','type_login','type_customer','agency_name',
-        'email','phone','password','status','email_code','phone_code','forgot_password','note','soft_delete'];
+        'email','phone','password','status','email_code','phone_code','forgot_password','note','device_info',
+        'location_info','soft_delete'];
 
     public function CustomerPersonal()
     {

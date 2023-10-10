@@ -10,5 +10,5 @@ class HotelBusiness extends Model
     protected $table = 'hotel_business';
     protected $primaryKey = 'id_hotel_business';
     protected $fillable = ['id_hotel_business','firstname','lastname','email','username','phone','password',
-        'status','email_code','phone_code','forgot_password','soft_delete'];
+        'status','email_code','phone_code','forgot_password','device_info','location_info','soft_delete'];
 }
