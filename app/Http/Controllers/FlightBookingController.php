@@ -94,11 +94,13 @@ class FlightBookingController extends Controller
      *      description="Returns flight booking data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.
-                <br> - Remove id_customer to retrieve all flight bookings.",
+                <br> - Remove id_customer to retrieve all flight bookings.
+                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
      *          required=false,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="sort", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -123,9 +125,13 @@ class FlightBookingController extends Controller
     {
         $requestData = $request->only([
             'id_customer',
+            'sort',
         ]);
 
         $id_customer = $requestData['id_customer'] ?? null;
+        $sort = $requestData['sort'] ?? 1;
+        $sort == 1 ? $sort = "DESC" : $sort = "ASC";
+
         if($id_customer) {
             $customer = Customer::find($id_customer);
             if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
@@ -136,7 +142,7 @@ class FlightBookingController extends Controller
             })
             ->rightJoin('customer_personal', 'customer_personal.id_customer', '=', 'flight_booking.id_customer')
             ->where('flight_booking.soft_delete', 0)
-            ->orderBy('flight_booking.id_flight_booking', 'DESC')
+            ->orderBy('flight_booking.id_flight_booking', $sort)
             ->select([
                 'flight_booking.id_flight_booking',
                 'flight_booking.id_customer',

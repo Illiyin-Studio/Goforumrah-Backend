@@ -122,7 +122,7 @@ class AdminHotelBusinessController extends Controller
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = Hotel::where(function($q) use($status){
-                $status && $q->where('hotel.status', $status);
+                $status != null && $q->where('hotel.status', $status);
             })
             ->where('hotel.soft_delete', 0)
             ->rightJoin('hotel_layout', function($join) {

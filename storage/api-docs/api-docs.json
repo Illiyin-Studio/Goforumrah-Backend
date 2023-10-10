@@ -6663,13 +6663,17 @@
                 "description": "Returns hotel booking data",
                 "operationId": "showHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "sort": {
                                         "type": "integer",
                                         "example": "1"
                                     }

@@ -392,13 +392,15 @@ class CarBusinessBookingController extends Controller
                 <br> - Fill id_car_business to retrieve based on id_car_business account
                 <br> - Fill id_customer to retrieve based on id_customer account
                 <br> - Remove all object to retrieve all cars booking
-                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_car_booking", type="int", example="1"),
      *              @OA\Property(property="id_car_business", type="int", example="1"),
      *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="sort", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -425,11 +427,14 @@ class CarBusinessBookingController extends Controller
             'id_car_booking',
             'id_car_business',
             'id_customer',
+            'sort',
         ]);
 
         $id_car_booking = $requestData['id_car_booking'] ?? null;
         $id_car_business = $requestData['id_car_business'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
+        $sort = $requestData['sort'] ?? 1;
+        $sort == 1 ? $sort = "DESC" : $sort = "ASC";
 
         if($id_customer) {
             $customer = Customer::find($id_customer);
@@ -456,7 +461,7 @@ class CarBusinessBookingController extends Controller
                 $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
             })
             ->where('car_booking.soft_delete', 0)
-            ->orderBy('car_booking.id_car_booking', 'DESC')
+            ->orderBy('car_booking.id_car_booking', $sort)
             ->select([
                 'car_booking.id_car_booking',
                 'car_booking.id_customer',

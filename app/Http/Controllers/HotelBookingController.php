@@ -327,11 +327,13 @@ class HotelBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer
                 <br> - Remove id_customer to retrieve all booking hotels
-                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="sort", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -356,9 +358,13 @@ class HotelBookingController extends Controller
     {
         $requestData = $request->only([
             'id_customer',
+            'sort',
         ]);
 
         $id_customer = $requestData['id_customer'] ?? null;
+        $sort = $requestData['sort'] ?? 1;
+        $sort == 1 ? $sort = "DESC" : $sort = "ASC";
+
         if($id_customer) {
             $customer = Customer::find($id_customer);
             if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
@@ -369,7 +375,7 @@ class HotelBookingController extends Controller
             })
             ->where('soft_delete', 0)
             ->with(['Hotel.HotelPhoto','HotelLayout'])
-            ->orderBy('id_hotel_booking', 'DESC')
+            ->orderBy('id_hotel_booking', $sort)
             ->select([
                 'id_hotel_booking',
                 'id_customer',
