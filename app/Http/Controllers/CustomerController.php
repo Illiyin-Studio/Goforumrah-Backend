@@ -1204,7 +1204,6 @@ class CustomerController extends Controller
                 'id_customer',
                 'phone_code',
                 'status',
-                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
@@ -1361,7 +1360,6 @@ class CustomerController extends Controller
                 'email',
                 'password',
                 'status',
-                'online',
             ])
             ->first();
 
@@ -1465,7 +1463,6 @@ class CustomerController extends Controller
                 'fsocial_ids',
                 'password',
                 'status',
-                'online',
             ])
             ->first();
 
@@ -1641,7 +1638,6 @@ class CustomerController extends Controller
                 'id_customer',
                 'phone',
                 'phone_code',
-                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);

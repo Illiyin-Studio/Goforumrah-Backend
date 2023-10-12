@@ -164,7 +164,6 @@ class AdminController extends Controller
                 'username',
                 'email',
                 'password',
-                'online',
             ])
             ->first();
 

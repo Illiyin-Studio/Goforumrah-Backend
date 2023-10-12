@@ -704,7 +704,6 @@ class AgentController extends Controller
                 'id_customer',
                 'phone_code',
                 'status',
-                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
@@ -862,7 +861,6 @@ class AgentController extends Controller
                 'email',
                 'password',
                 'status',
-                'online',
             ])
             ->first();
 
@@ -966,7 +964,6 @@ class AgentController extends Controller
                 'fsocial_ids',
                 'gsocial_ids',
                 'status',
-                'online',
             ])
             ->first();
 
@@ -1142,7 +1139,6 @@ class AgentController extends Controller
                 'id_customer',
                 'phone',
                 'phone_code',
-                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data agent not found.', 400, false);

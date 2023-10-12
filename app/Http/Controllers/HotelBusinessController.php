@@ -227,7 +227,6 @@ class HotelBusinessController extends Controller
                 'email',
                 'password',
                 'status',
-                'online',
             ])
             ->first();
 

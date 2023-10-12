@@ -221,7 +221,6 @@ class CarBusinessAccountController extends Controller
                 'email',
                 'password',
                 'status',
-                'online',
             ])
             ->first();
 
