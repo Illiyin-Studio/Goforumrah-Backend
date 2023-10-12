@@ -182,6 +182,9 @@ class HotelBusinessController extends Controller
      *              type="object",
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
      *              @OA\Property(property="password", type="string", example="solikin"),
+     *              @OA\Property(property="useragent_info", type="string", example="UA123-iOS"),
+     *              @OA\Property(property="device_info", type="string", example="iPhone XR"),
+     *              @OA\Property(property="location_info", type="string", example="East Java, Indonesia"),
      *          )
      *      ),
      *      @OA\Response(
@@ -207,10 +210,16 @@ class HotelBusinessController extends Controller
         $requestData = $request->only([
             'email',
             'password',
+            'useragent_info',
+            'device_info',
+            'location_info',
         ]);
 
         $email = $requestData['email'] ?? null;
         $password = $requestData['password'] ?? null;
+        $useragent_info = $requestData['useragent_info'] ?? null;
+        $device_info = $requestData['device_info'] ?? null;
+        $location_info = $requestData['location_info'] ?? null;
 
         $data = HotelBusiness::where('email', $email)
             ->select([
@@ -218,6 +227,7 @@ class HotelBusinessController extends Controller
                 'email',
                 'password',
                 'status',
+                'online',
             ])
             ->first();
 
@@ -231,9 +241,13 @@ class HotelBusinessController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "hotelbusiness-".$data->id_hotel_business;
+        $auth_token->user_auth = "hotelbusiness-".$data->id;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
+        $useragent_info && $auth_token->useragent_info = $useragent_info;
+        $device_info && $auth_token->device_info = $device_info;
+        $location_info && $auth_token->location_info = $location_info;
+        $auth_token->online = 1;
         $auth_token->save();
 
         $data['token'] = $str_token;

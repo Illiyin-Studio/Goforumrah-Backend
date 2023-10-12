@@ -1156,6 +1156,9 @@ class CustomerController extends Controller
      *              type="object",
      *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="code", type="string", example="PS0YPO"),
+     *              @OA\Property(property="useragent_info", type="string", example="UA123-iOS"),
+     *              @OA\Property(property="device_info", type="string", example="iPhone XR"),
+     *              @OA\Property(property="location_info", type="string", example="East Java, Indonesia"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1181,18 +1184,27 @@ class CustomerController extends Controller
         $requestData = $request->only([
             'phone',
             'code',
+            'useragent_info',
+            'device_info',
+            'location_info',
         ]);
 
         $phone = $requestData['phone'] ?? null;
         $code = $requestData['code'] ?? null;
+        $useragent_info = $requestData['useragent_info'] ?? null;
+        $device_info = $requestData['device_info'] ?? null;
+        $location_info = $requestData['location_info'] ?? null;
+
         if (!$phone) return ResultHelpers::errors('Phone must filled.', 400, false);
         if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
 
         $data = Customer::where('phone', $phone)
             ->where('type_customer', 1)
             ->select([
+                'id_customer',
                 'phone_code',
                 'status',
+                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
@@ -1210,6 +1222,10 @@ class CustomerController extends Controller
         $auth_token->user_auth = "customer-".$data->id_customer;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
+        $useragent_info && $auth_token->useragent_info = $useragent_info;
+        $device_info && $auth_token->device_info = $device_info;
+        $location_info && $auth_token->location_info = $location_info;
+        $auth_token->online = 1;
         $auth_token->save();
 
         $data['phone'] = $phone;
@@ -1299,6 +1315,9 @@ class CustomerController extends Controller
      *              type="object",
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
      *              @OA\Property(property="password", type="string", example="solikin"),
+     *              @OA\Property(property="useragent_info", type="string", example="UA123-iOS"),
+     *              @OA\Property(property="device_info", type="string", example="iPhone XR"),
+     *              @OA\Property(property="location_info", type="string", example="East Java, Indonesia"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1324,10 +1343,16 @@ class CustomerController extends Controller
         $requestData = $request->only([
             'email',
             'password',
+            'useragent_info',
+            'device_info',
+            'location_info',
         ]);
 
         $email = $requestData['email'] ?? null;
         $password = $requestData['password'] ?? null;
+        $useragent_info = $requestData['useragent_info'] ?? null;
+        $device_info = $requestData['device_info'] ?? null;
+        $location_info = $requestData['location_info'] ?? null;
 
         $data = Customer::where('email', $email)
             ->where('type_customer', 1)
@@ -1336,6 +1361,7 @@ class CustomerController extends Controller
                 'email',
                 'password',
                 'status',
+                'online',
             ])
             ->first();
 
@@ -1348,9 +1374,13 @@ class CustomerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->user_auth = "customer-".$data->id;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
+        $useragent_info && $auth_token->useragent_info = $useragent_info;
+        $device_info && $auth_token->device_info = $device_info;
+        $location_info && $auth_token->location_info = $location_info;
+        $auth_token->online = 1;
         $auth_token->save();
 
         $data['token'] = $str_token;
@@ -1379,6 +1409,9 @@ class CustomerController extends Controller
      *              @OA\Property(property="phone", type="string", example="+62123123"),
      *              @OA\Property(property="gsocial_ids", type="string", example="jkasI223AKJSD"),
      *              @OA\Property(property="fsocial_ids", type="string", example="jkasI223AKJSD"),
+     *              @OA\Property(property="useragent_info", type="string", example="UA123-iOS"),
+     *              @OA\Property(property="device_info", type="string", example="iPhone XR"),
+     *              @OA\Property(property="location_info", type="string", example="East Java, Indonesia"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1406,12 +1439,18 @@ class CustomerController extends Controller
             'phone',
             'fsocial_ids',
             'gsocial_ids',
+            'useragent_info',
+            'device_info',
+            'location_info',
         ]);
 
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
         $fsocial_ids = $requestData['fsocial_ids'] ?? null;
         $gsocial_ids = $requestData['gsocial_ids'] ?? null;
+        $useragent_info = $requestData['useragent_info'] ?? null;
+        $device_info = $requestData['device_info'] ?? null;
+        $location_info = $requestData['location_info'] ?? null;
 
         $data = Customer::where(function($query2) use($email, $phone) {
                 $email && $query2->where('email', $email);
@@ -1426,6 +1465,7 @@ class CustomerController extends Controller
                 'fsocial_ids',
                 'password',
                 'status',
+                'online',
             ])
             ->first();
 
@@ -1446,6 +1486,10 @@ class CustomerController extends Controller
         $auth_token->user_auth = "customer-".$data->id_customer;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
+        $useragent_info && $auth_token->useragent_info = $useragent_info;
+        $device_info && $auth_token->device_info = $device_info;
+        $location_info && $auth_token->location_info = $location_info;
+        $auth_token->online = 1;
         $auth_token->save();
 
         $data['token'] = $str_token;
@@ -1552,6 +1596,9 @@ class CustomerController extends Controller
      *              type="object",
      *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="code", type="string", example="RT92F1"),
+     *              @OA\Property(property="useragent_info", type="string", example="UA123-iOS"),
+     *              @OA\Property(property="device_info", type="string", example="iPhone XR"),
+     *              @OA\Property(property="location_info", type="string", example="East Java, Indonesia"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1577,10 +1624,16 @@ class CustomerController extends Controller
         $requestData = $request->only([
             'phone',
             'code',
+            'useragent_info',
+            'device_info',
+            'location_info',
         ]);
 
         $phone = $requestData['phone'] ?? null;
         $code = $requestData['code'] ?? null;
+        $useragent_info = $requestData['useragent_info'] ?? null;
+        $device_info = $requestData['device_info'] ?? null;
+        $location_info = $requestData['location_info'] ?? null;
 
         if($code) $code = strtoupper($code);
         $data = Customer::where('phone', $phone)
@@ -1588,6 +1641,7 @@ class CustomerController extends Controller
                 'id_customer',
                 'phone',
                 'phone_code',
+                'online',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
@@ -1600,6 +1654,10 @@ class CustomerController extends Controller
             $auth_token->user_auth = "customer-".$data->id_customer;
             $auth_token->token = $str_token;
             $auth_token->expired = $expired;
+            $useragent_info && $auth_token->useragent_info = $useragent_info;
+            $device_info && $auth_token->device_info = $device_info;
+            $location_info && $auth_token->location_info = $location_info;
+            $auth_token->online = 1;
             $auth_token->save();
 
             $data->phone_code = null;
@@ -1732,4 +1790,5 @@ class CustomerController extends Controller
 
         return ResultHelpers::success('Customer is permanently deleted.', 200, true);
     }
+
 }

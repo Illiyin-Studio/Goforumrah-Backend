@@ -10,5 +10,5 @@ class Admin extends Model
     // use HasFactory;
     protected $table = 'admin';
     protected $primaryKey = 'id_admin';
-    protected $fillable = ['id_admin','email','username','password','device_info','location_info','soft_delete'];
+    protected $fillable = ['id_admin','email','username','password','soft_delete'];
 }

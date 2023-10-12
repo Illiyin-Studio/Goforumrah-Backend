@@ -13,9 +13,11 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::table('hotel_business', function (Blueprint $table) {
-            $table->string('device_info')->nullable()->after('forgot_password');
-            $table->string('location_info')->nullable()->after('forgot_password');
+        Schema::table('authentication_token', function (Blueprint $table) {
+            $table->smallInteger('online')->default(0)->after('token');
+            $table->string('location_info')->nullable()->after('token');
+            $table->string('device_info')->nullable()->after('token');
+            $table->string('useragent_info')->nullable()->after('token');
         });
     }
 
