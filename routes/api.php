@@ -4,10 +4,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminLinkedDevicesController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\CustomerLinkedDevicesController;
 use App\Http\Controllers\AgentController;
+use App\Http\Controllers\AgentLinkedDevicesController;
 use App\Http\Controllers\HotelCategoryController;
 use App\Http\Controllers\HotelBusinessController;
+use App\Http\Controllers\HotelBusinessLinkedDevicesController;
 use App\Http\Controllers\HotelBusinessDashboardController;
 use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\AdminHotelBusinessController;
@@ -15,6 +19,7 @@ use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
+use App\Http\Controllers\CarBusinessLinkedDevicesController;
 use App\Http\Controllers\CarBusinessPoliciesController;
 use App\Http\Controllers\CarBusinessBookingController;
 use App\Http\Controllers\CarBusinessDashboardController;
@@ -135,6 +140,10 @@ Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+    Route::post('/admin/linked-devices/show', [AdminLinkedDevicesController::class, 'show'])->name('admin-linked-devices--show');
+    Route::post('/admin/linked-devices/logout', [AdminLinkedDevicesController::class, 'logout'])->name('admin-linked-devices--logout');
+    Route::post('/admin/linked-devices/status-online', [AdminLinkedDevicesController::class, 'statusOnline'])->name('admin-linked-devices--status-online');
+    Route::post('/admin/linked-devices/status-offline', [AdminLinkedDevicesController::class, 'statusOffline'])->name('admin-linked-devices--status-offline');
 
     Route::post('/customer/personal/show', [CustomerController::class, 'personalShow'])->name('customer--personal-show');
     Route::post('/customer/personal/update', [CustomerController::class, 'personalUpdate'])->name('customer--personal-update');
@@ -144,6 +153,16 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/customer/notification/update', [CustomerController::class, 'notificationUpdate'])->name('customer--notification-update');
     Route::post('/customer/remove-active-session', [CustomerController::class, 'removeActiveSession'])->name('customer--remove-active-session');
     Route::post('/customer/permanent-delete', [CustomerController::class, 'permanentDelete'])->name('customer--permanent-delete');
+
+    Route::post('/customer/linked-devices/show', [CustomerLinkedDevicesController::class, 'show'])->name('customer-linked-devices--show');
+    Route::post('/customer/linked-devices/logout', [CustomerLinkedDevicesController::class, 'logout'])->name('customer-linked-devices--logout');
+    Route::post('/customer/linked-devices/status-online', [CustomerLinkedDevicesController::class, 'statusOnline'])->name('customer-linked-devices--status-online');
+    Route::post('/customer/linked-devices/status-offline', [CustomerLinkedDevicesController::class, 'statusOffline'])->name('customer-linked-devices--status-offline');
+
+    Route::post('/agent/linked-devices/show', [AgentLinkedDevicesController::class, 'show'])->name('agent-linked-devices--show');
+    Route::post('/agent/linked-devices/logout', [AgentLinkedDevicesController::class, 'logout'])->name('agent-linked-devices--logout');
+    Route::post('/agent/linked-devices/status-online', [AgentLinkedDevicesController::class, 'statusOnline'])->name('agent-linked-devices--status-online');
+    Route::post('/agent/linked-devices/status-offline', [AgentLinkedDevicesController::class, 'statusOffline'])->name('agent-linked-devices--status-offline');
 
     Route::post('/car-business/details/store', [CarBusinessController::class, 'detailsStore'])->name('car-business--details-store');
     Route::post('/car-business/details/show', [CarBusinessController::class, 'detailsShow'])->name('car-business--details-show');
@@ -155,6 +174,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/fleet/show', [CarBusinessController::class, 'fleetShow'])->name('car-business--fleet-show');
     Route::post('/car-business/allocate-fleet', [CarBusinessController::class, 'allocateFleet'])->name('car-business--allocate-fleet');
     Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-business--set-pricing');
+
+    Route::post('/car-business/linked-devices/show', [CarBusinessLinkedDevicesController::class, 'show'])->name('car-business-linked-devices--show');
+    Route::post('/car-business/linked-devices/logout', [CarBusinessLinkedDevicesController::class, 'logout'])->name('car-business-linked-devices--logout');
+    Route::post('/car-business/linked-devices/status-online', [CarBusinessLinkedDevicesController::class, 'statusOnline'])->name('car-business-linked-devices--status-online');
+    Route::post('/car-business/linked-devices/status-offline', [CarBusinessLinkedDevicesController::class, 'statusOffline'])->name('car-business-linked-devices--status-offline');
 
     Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-business-booking--show-booking');
@@ -258,6 +282,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
+
+    Route::post('/hotel-business/linked-devices/show', [HotelBusinessLinkedDevicesController::class, 'show'])->name('hotel-business-linked-devices--show');
+    Route::post('/hotel-business/linked-devices/logout', [HotelBusinessLinkedDevicesController::class, 'logout'])->name('hotel-business-linked-devices--logout');
+    Route::post('/hotel-business/linked-devices/status-online', [HotelBusinessLinkedDevicesController::class, 'statusOnline'])->name('hotel-business-linked-devices--status-online');
+    Route::post('/hotel-business/linked-devices/status-offline', [HotelBusinessLinkedDevicesController::class, 'statusOffline'])->name('hotel-business-linked-devices--status-offline');
 
     Route::post('/hotel-business-reservation/show', [HotelBusinessReservationController::class, 'show'])->name('hotel-business-reservation--show');
     Route::post('/hotel-business-reservation/detail', [HotelBusinessReservationController::class, 'detail'])->name('hotel-business-reservation--detail');

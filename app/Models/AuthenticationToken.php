@@ -9,5 +9,6 @@ class AuthenticationToken extends Model
 {
     protected $table = 'authentication_token';
     protected $primaryKey = 'id_authentication_token';
-    protected $fillable = ['id_authentication_token','user_auth','token','expired','soft_delete'];
+    protected $fillable = ['id_authentication_token','user_auth','token','device_info','location_info',
+    'online','expired','soft_delete'];
 }
