@@ -281,6 +281,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-account-menu/business-setting-location/show', [HotelAccountMenuController::class, 'showBusinessSettingLocation'])->name('hotel-account-menu--business-setting-location-show');
     Route::post('/hotel-account-menu/business-setting-location/update', [HotelAccountMenuController::class, 'updateBusinessSettingLocation'])->name('hotel-account-menu--business-setting-location-update');
 
+    Route::post('/hotel-business/show', [HotelBusinessController::class, 'show'])->name('hotel-business--show');
+
     Route::post('/hotel-business-dashboard/overview', [HotelBusinessDashboardController::class, 'overview'])->name('hotel-business-dashboard--overview');
     Route::post('/hotel-business-dashboard/latest-booking', [HotelBusinessDashboardController::class, 'latestBooking'])->name('hotel-business-dashboard--latest-booking');
 

@@ -7960,6 +7960,47 @@
                 }
             }
         },
+        "/hotel-business/show": {
+            "post": {
+                "tags": [
+                    "Hotel Business Account"
+                ],
+                "summary": "Show new or update hotel business",
+                "description": "Returns hotel business data",
+                "operationId": "showHotelBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_hotel_business is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_hotel_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-business/login": {
             "post": {
                 "tags": [

@@ -169,6 +169,66 @@ class HotelBusinessController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/hotel-business/show",
+     *      operationId="showHotelBusiness",
+     *      tags={"Hotel Business Account"},
+     *      summary="Show new or update hotel business",
+     *      description="Returns hotel business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel_business is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_business',
+        ]);
+
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
+
+        if($id_hotel_business != null){
+            $data = HotelBusiness::select(
+                'id_hotel_business',
+                'firstname',
+                'lastname',
+                'email',
+                'username',
+                'phone',
+                'status',
+            )
+            ->find($id_hotel_business);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/hotel-business/login",
      *      operationId="loginHotelBusiness",
      *      tags={"Hotel Business Account"},
