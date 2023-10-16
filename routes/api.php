@@ -17,6 +17,7 @@ use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\AdminHotelBusinessController;
 use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\AdminCustomerController;
+use App\Http\Controllers\AdminHotelBookingController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessLinkedDevicesController;
@@ -319,6 +320,14 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-customer/details', [AdminCustomerController::class, 'details'])->name('admin-customer--details');
     Route::post('/admin-customer/block', [AdminCustomerController::class, 'block'])->name('admin-customer--block');
     Route::post('/admin-customer/unblock', [AdminCustomerController::class, 'unblock'])->name('admin-customer--unblock');
+
+    Route::get('/admin-hotel-booking/summary', [AdminHotelBookingController::class, 'summary'])->name('admin-hotel-booking--summary');
+    Route::get('/admin-hotel-booking/show-all', [AdminHotelBookingController::class, 'showAll'])->name('admin-hotel-booking--show-all');
+    Route::get('/admin-hotel-booking/ongoing', [AdminHotelBookingController::class, 'onGoing'])->name('admin-hotel-booking--on-going');
+    Route::get('/admin-hotel-booking/complete', [AdminHotelBookingController::class, 'complete'])->name('admin-hotel-booking--complete');
+    Route::get('/admin-hotel-booking/canceled', [AdminHotelBookingController::class, 'canceled'])->name('admin-hotel-booking--canceled');
+    Route::post('/admin-hotel-booking/filter', [AdminHotelBookingController::class, 'filter'])->name('admin-hotel-booking--filter');
+    Route::post('/admin-hotel-booking/show', [AdminHotelBookingController::class, 'show'])->name('admin-hotel-booking--show');
 
     Route::post('/blog-category/store', [BlogCategoryController::class, 'store'])->name('blog-category--store');
 
