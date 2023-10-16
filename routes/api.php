@@ -47,7 +47,8 @@ use App\Http\Controllers\CarBrandsController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\FeaturedCityController;
 use App\Http\Controllers\CitiesController;
-
+use App\Http\Controllers\JobCategoriesController;
+use App\Http\Controllers\JobController;
 
 /*
 |--------------------------------------------------------------------------
@@ -193,7 +194,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-dashboard/calendar', [CarBusinessDashboardController::class, 'calendar'])->name('car-business-dashboard--calendar');
     Route::post('/car-business-dashboard/list-booking-calendar', [CarBusinessDashboardController::class, 'listBookingCalendar'])->name('car-business-dashboard--list-booking-calendar');
     Route::post('/car-business-dashboard/not-pickup', [CarBusinessDashboardController::class, 'notPickup'])->name('car-business-dashboard--not-pickup');
-    
+
     Route::post('/car-business-allocation/store', [CarBusinessAllocationController::class, 'store'])->name('car-business-allocation--store');
     Route::post('/car-business-allocation/show', [CarBusinessAllocationController::class, 'show'])->name('car-business-allocation--show');
     Route::post('/car-business-allocation/show-for-edit', [CarBusinessAllocationController::class, 'showForEdit'])->name('car-business-allocation--show-for-edit');
@@ -244,7 +245,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-amenities/update', [HotelAmenitiesController::class, 'update'])->name('hotel-amenities--update');
     Route::post('/hotel-amenities/show', [HotelAmenitiesController::class, 'show'])->name('hotel-amenities--show');
     Route::post('/hotel-amenities/show-v2', [HotelAmenitiesController::class, 'showV2'])->name('hotel-amenities--show-v2');
-    
+
     Route::post('/hotel-photo/store', [HotelPhotoController::class, 'store'])->name('hotel-photo--store');
     Route::post('/hotel-photo/show', [HotelPhotoController::class, 'show'])->name('hotel-photo--show');
     Route::post('/hotel-photo/delete', [HotelPhotoController::class, 'delete'])->name('hotel-photo--delete');
@@ -262,14 +263,14 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-booking/confirm', [HotelBookingController::class, 'confirm'])->name('hotel-booking--confirm');
     Route::post('/hotel-booking/reject', [HotelBookingController::class, 'reject'])->name('hotel-booking--reject');
     Route::post('/hotel-booking/cancel', [HotelBookingController::class, 'cancel'])->name('hotel-booking--cancel');
-    
+
     Route::post('/hotel-review/overall', [HotelReviewController::class, 'overall'])->name('hotel-review--overall');
     Route::post('/hotel-review/show', [HotelReviewController::class, 'show'])->name('hotel-review--show');
 
     Route::post('/my-review/show', [CustomerReviewController::class, 'show'])->name('my-review--show');
     Route::post('/hotel-review/store', [CustomerReviewController::class, 'storeHotel'])->name('hotel-review--store');
     Route::post('/car-review/store', [CustomerReviewController::class, 'storeCar'])->name('car-review--store');
-    
+
     Route::post('/hotel-account-menu/account-setting/show', [HotelAccountMenuController::class, 'showAccountSetting'])->name('hotel-account-menu--account-setting-show');
     Route::post('/hotel-account-menu/account-setting/update', [HotelAccountMenuController::class, 'updateAccountSetting'])->name('hotel-account-menu--account-setting-update');
     Route::post('/hotel-account-menu/business-setting-property/show', [HotelAccountMenuController::class, 'showBusinessSettingProperty'])->name('hotel-account-menu--business-setting-property-show');
@@ -335,6 +336,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/featured-city/store', [FeaturedCityController::class, 'store'])->name('featured-city--store');
     Route::post('/featured-city/show', [FeaturedCityController::class, 'show'])->name('featured-city--show');
 
+    Route::get('/job/show-all', [JobController::class, 'showAll'])->name('job--show-all');
+    Route::post('/job/show', [JobController::class, 'show'])->name('job--show');
+    Route::post('/job/store', [JobController::class, 'store'])->name('job--store');
+    Route::post('/job/search', [JobController::class, 'search'])->name('job--search');
+
+    Route::get('/job-categories/show-all', [JobCategoriesController::class, 'showAll'])->name('job-categories--show-all');
+    Route::post('/job-categories/store', [JobCategoriesController::class, 'store'])->name('job-categories--store');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN

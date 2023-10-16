@@ -48,7 +48,7 @@
                 "description": "Returns car partner data",
                 "operationId": "carPartnerAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -134,7 +134,7 @@
                 "description": "Returns overview revenue car partner data",
                 "operationId": "overviewRevenueAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\r\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -179,7 +179,7 @@
                 "description": "Returns overview booking car partner data",
                 "operationId": "overviewBookingAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\r\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -224,7 +224,7 @@
                 "description": "Returns fleet facilities car data",
                 "operationId": "showFleetFacilitiesAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is required.\n                    <br> - <b>status</b> is for checklist (0: unchecked/X, 1: checked/V).",
+                    "description": "<b>Note:</b><br> - id_car_business is required.\r\n                    <br> - <b>status</b> is for checklist (0: unchecked/X, 1: checked/V).",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -265,7 +265,7 @@
                 "description": "Returns fleet facilities car data",
                 "operationId": "storeFleetFacilitiesAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\n                    <br> - for <b>checklist input</b> (0: unchecked, 1: checked).",
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\r\n                    <br> - for <b>checklist input</b> (0: unchecked, 1: checked).",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -379,7 +379,7 @@
                 "description": "Returns fleet photo car data",
                 "operationId": "storeFleetPhotoAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\n                    <br> - photos is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required.\r\n                    <br> - photos is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -472,7 +472,7 @@
                 "description": "Returns admin data",
                 "operationId": "storeAdmin",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\n                    <br> - Fill in the id_admin object for update data Administrator\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\r\n                    <br> - Fill in the id_admin object for update data Administrator\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -638,7 +638,7 @@
                 "description": "Returns customer data",
                 "operationId": "listAdminCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).\n                    <br> - soft_delete (0 = Active, 1 = Blocked).\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).\r\n                    <br> - soft_delete (0 = Active, 1 = Blocked).\r\n                    <br> - limit is for set limit retrive data.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -834,7 +834,7 @@
                 "description": "Returns hotel partner data",
                 "operationId": "hotelPartnerAdminHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -961,7 +961,7 @@
                 "description": "Returns overview revenue hotel partner data",
                 "operationId": "overviewRevenueAdminHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel & filter is required.\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "description": "<b>Note:</b><br> - id_hotel & filter is required.\r\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1178,7 +1178,7 @@
                 "description": "Returns agent data",
                 "operationId": "storeAgent",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_agent object for create new data Agent <b>or</b>\n                    <br> - Fill in the id_agent object for update data Agent\n                    <br> - Empty object if you don't want to change data\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_agent object for create new data Agent <b>or</b>\r\n                    <br> - Fill in the id_agent object for update data Agent\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\r\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\r\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1569,7 +1569,7 @@
                 "description": "Returns agent data",
                 "operationId": "loginAgent",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\r\n                    <br> - password is <b>required</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1830,7 +1830,11 @@
                 "description": "Returns status linked devices agent data",
                 "operationId": "statusOnlineAgentLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - email or phone is <b>required</b>\r\n                    <br> - social_ids is <b>required</b>",
+=======
                     "description": "<b>Note:</b><br> - useragent_info & id_customer is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1920,7 +1924,11 @@
                 "description": "Returns linked devices agent data",
                 "operationId": "logoutAgentLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - phone is <b>required</b>\r\n                    <br> - code is <b>required</b>",
+=======
                     "description": "<b>Note:</b><br> - id_authentication_token is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1961,7 +1969,7 @@
                 "description": "Returns airline partners data",
                 "operationId": "storeAirlinePartners",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_airline_partners object for create new data Airline Partners\n                    <br> - name_partner is <b>(required)</b>\n                    <br> - icon is <b>base64 string datatype (required)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_airline_partners object for create new data Airline Partners\r\n                    <br> - name_partner is <b>(required)</b>\r\n                    <br> - icon is <b>base64 string datatype (required)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2010,7 +2018,7 @@
                 "description": "Returns blog category data",
                 "operationId": "storeBlogCategory",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_blog_category object for create new data Blog Category <b>or</b>\n                    <br> - Fill in the id_blog_category object for update data Blog Category\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_blog_category object for create new data Blog Category <b>or</b>\r\n                    <br> - Fill in the id_blog_category object for update data Blog Category\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2083,7 +2091,7 @@
                 "description": "Returns blog data",
                 "operationId": "storeBlog",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_blog object for create new data Blog <b>or</b>\n                    <br> - Fill in the id_blog object for update data Blog\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_blog_category is get from Blog Category <b>(required for new data)</b>\n                    <br> - title_icon must be base64 string\n                    <br> - featured (0 = normal blog, 1 = featured blog)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_blog object for create new data Blog <b>or</b>\r\n                    <br> - Fill in the id_blog object for update data Blog\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - id_blog_category is get from Blog Category <b>(required for new data)</b>\r\n                    <br> - title_icon must be base64 string\r\n                    <br> - featured (0 = normal blog, 1 = featured blog)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2152,7 +2160,7 @@
                 "description": "Returns blog data",
                 "operationId": "showBlog",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                <br> - id_blog for only retrieve 1 data blog\n                <br> - id_blog_category for retrieve by category blog\n                <br> - search for retrieve by search\n                <br> - featured (1 = featured blog)\n                <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                <br> - id_blog for only retrieve 1 data blog\r\n                <br> - id_blog_category for retrieve by category blog\r\n                <br> - search for retrieve by search\r\n                <br> - featured (1 = featured blog)\r\n                <br> - limit is for set limit retrive data (fill with -1 for unlimit retrieve)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2209,7 +2217,7 @@
                 "description": "Returns car brands data",
                 "operationId": "storeCarBrands",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_car_brands object for create new data Car Brands\n                    <br> - name_brand is <b>(required)</b>\n                    <br> - icon is <b>base64 string datatype (required)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_car_brands object for create new data Car Brands\r\n                    <br> - name_brand is <b>(required)</b>\r\n                    <br> - icon is <b>base64 string datatype (required)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2258,7 +2266,7 @@
                 "description": "Returns car business data",
                 "operationId": "storeCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_car_business object for create new data Car Business <b>or</b>\n                    <br> - Fill in the id_car_business object for update data Car Business\n                    <br> - Empty object if you don't want to change data\n                    <br> - status (0 = need verification, 1 = verified)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_car_business object for create new data Car Business <b>or</b>\r\n                    <br> - Fill in the id_car_business object for update data Car Business\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - status (0 = need verification, 1 = verified)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2327,7 +2335,7 @@
                 "description": "Returns car business data",
                 "operationId": "loginCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\r\n                    <br> - password is <b>required</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2560,7 +2568,7 @@
                 "description": "Returns car business allocation data",
                 "operationId": "showCarBusinessAllocation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b> for <b>retrieve group by car business</b>\n                    <br> - date default this month",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b> for <b>retrieve group by car business</b>\r\n                    <br> - date default this month",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2605,7 +2613,7 @@
                 "description": "Returns car business allocation data",
                 "operationId": "showForEditCarBusinessAllocation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\n                    <br> - date default this month",
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\r\n                    <br> - date default this month",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2650,7 +2658,7 @@
                 "description": "Returns car allocation data",
                 "operationId": "storeCarBusinessAllocation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is required\n                    <br> - start_date & end date is required\n                    <br> - Remove price object to set default price for that car\n                    <br> - status_available (0 = closed, 1 = open)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is required\r\n                    <br> - start_date & end date is required\r\n                    <br> - Remove price object to set default price for that car\r\n                    <br> - status_available (0 = closed, 1 = open)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2742,7 +2750,7 @@
                 "description": "Returns fleet car business data",
                 "operationId": "showFleetCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - supplier is <b>array datatype</b>\n                    <br> - car_brand is <b>array datatype</b>\n                    <br> - specification is <b>array datatype</b>\n                    <br> - passenger (1 = <5 passenger) / (2 = 5-6 passenger) / (3 = >6 passenger)\n                    <br> - remove passenger object for retrieve with all passenger filter\n                    <br> - sort_by (1 = cheapest, 2 = most expensive, 3 = most rented) default = 1",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - supplier is <b>array datatype</b>\r\n                    <br> - car_brand is <b>array datatype</b>\r\n                    <br> - specification is <b>array datatype</b>\r\n                    <br> - passenger (1 = <5 passenger) / (2 = 5-6 passenger) / (3 = >6 passenger)\r\n                    <br> - remove passenger object for retrieve with all passenger filter\r\n                    <br> - sort_by (1 = cheapest, 2 = most expensive, 3 = most rented) default = 1",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2837,7 +2845,7 @@
                 "description": "Returns car business data",
                 "operationId": "showCarDetailsFleetCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\n                    <br> - pickup_date_time is <b>required</b>\n                    <br> - dropoff_date_time is <b>required</b>",
+                    "description": "<b>Note:</b><br> - id_car_business_fleet is <b>required</b>\r\n                    <br> - pickup_date_time is <b>required</b>\r\n                    <br> - dropoff_date_time is <b>required</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2886,7 +2894,11 @@
                 "description": "Returns car business data",
                 "operationId": "showBookingCarBusinessBooking",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking\r\n                <br> - Fill id_car_business to retrieve based on id_car_business account\r\n                <br> - Fill id_customer to retrieve based on id_customer account\r\n                <br> - Remove all object to retrieve all cars booking\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+=======
                     "description": "<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking\n                <br> - Fill id_car_business to retrieve based on id_car_business account\n                <br> - Fill id_customer to retrieve based on id_customer account\n                <br> - Remove all object to retrieve all cars booking\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2939,7 +2951,7 @@
                 "description": "Returns car business data",
                 "operationId": "addBookingCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - id_car_business_fleet is <b>required</b>\n                    <br> - pickup_date_time is <b>required</b>\n                    <br> - dropoff_date_time is <b>required</b>\n                    <br> - title is <b>required</b>\n                    <br> - fullname is <b>required</b>\n                    <br> - country is <b>required</b>\n                    <br> - phone is <b>required</b>\n                    <br> - email is <b>required</b>\n                    <br> - insurance (1 = Yes, 0 = No)\n                    <br> - smoking (1 = Smoking, 0 = Non-smoking)",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - id_car_business_fleet is <b>required</b>\r\n                    <br> - pickup_date_time is <b>required</b>\r\n                    <br> - dropoff_date_time is <b>required</b>\r\n                    <br> - title is <b>required</b>\r\n                    <br> - fullname is <b>required</b>\r\n                    <br> - country is <b>required</b>\r\n                    <br> - phone is <b>required</b>\r\n                    <br> - email is <b>required</b>\r\n                    <br> - insurance (1 = Yes, 0 = No)\r\n                    <br> - smoking (1 = Smoking, 0 = Non-smoking)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3060,7 +3072,7 @@
                 "description": "Returns car business data",
                 "operationId": "updateBookingDetailsCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3161,7 +3173,7 @@
                 "description": "Returns car business data",
                 "operationId": "addPaymentCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3308,7 +3320,7 @@
                 "description": "Returns car business data",
                 "operationId": "rescheduleCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\n                    <br> - <b>total rental days must be the same as the previous booking</b>",
+                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>\r\n                    <br> - <b>total rental days must be the same as the previous booking</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3357,7 +3369,7 @@
                 "description": "Returns car business details data",
                 "operationId": "storeDetailsBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3426,7 +3438,7 @@
                 "description": "Returns car business details data",
                 "operationId": "showDetailsBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3467,7 +3479,7 @@
                 "description": "Returns car business location data",
                 "operationId": "storeLocationBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3536,7 +3548,7 @@
                 "description": "Returns car business location data",
                 "operationId": "showLocationBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3577,7 +3589,7 @@
                 "description": "Returns car business working time data",
                 "operationId": "storeWorkingTimeBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - day_name is <b>required</b>\n                    <br> - Empty object if you don't want to change data\n                    <br> - Status (0 = closed, 1 = open)",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - day_name is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - Status (0 = closed, 1 = open)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3634,7 +3646,7 @@
                 "description": "Returns car business working time data",
                 "operationId": "showWorkingTimeBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3675,7 +3687,7 @@
                 "description": "Returns car business fleet data",
                 "operationId": "storeFleetBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_car_business_fleet object for create new data Car Business Fleet <b>or</b>\n                    <br> - Fill in the id_car_business_fleet object for update data Car Business Fleet\n                    <br> - id_car_business is required for new data\n                    <br> - fuel_type is required for new data\n                    <br> - car_brand is required for new data\n                    <br> - model is required for new data\n                    <br> - edition is required for new data\n                    <br> - transmission is required for new data\n                    <br> - aircon (1 = yes, 0 = no)\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - Remove the id_car_business_fleet object for create new data Car Business Fleet <b>or</b>\r\n                    <br> - Fill in the id_car_business_fleet object for update data Car Business Fleet\r\n                    <br> - id_car_business is required for new data\r\n                    <br> - fuel_type is required for new data\r\n                    <br> - car_brand is required for new data\r\n                    <br> - model is required for new data\r\n                    <br> - edition is required for new data\r\n                    <br> - transmission is required for new data\r\n                    <br> - aircon (1 = yes, 0 = no)\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -3748,7 +3760,7 @@
                 "description": "Returns car business fleet data",
                 "operationId": "showFleetBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data\n                    <br> - Fill id_car_business to retrieve group by id_car_business",
+                    "description": "<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data\r\n                    <br> - Fill id_car_business to retrieve group by id_car_business",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4116,7 +4128,11 @@
                 "description": "Returns linked devices car business data",
                 "operationId": "showCarBusinessLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - id_car_business is required to retrieve data.\r\n                    <br> - start_date & end_date is <b>optional for filter</b>.\r\n                    <br> - sort is for <b>sorting</b> ('ASC' & 'DESC') default 'ASC'",
+=======
                     "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n     *              <br> - Online (0: Offline, 1: Online)",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4157,7 +4173,11 @@
                 "description": "Returns status linked devices car business data",
                 "operationId": "statusOnlineCarBusinessLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - id_car_business is required to retrieve data.\r\n                    <br> - date is for month filter (eg: 2023-08-01) for August 2023.",
+=======
                     "description": "<b>Note:</b><br> - useragent_info & id_car_business is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4202,7 +4222,11 @@
                 "description": "Returns status linked devices car business data",
                 "operationId": "statusOfflineCarBusinessLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - id_car_business is required to retrieve data.\r\n                    <br> - date is required (eg: 2023-08-16).",
+=======
                     "description": "<b>Note:</b><br> - useragent_info & id_car_business is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4247,7 +4271,11 @@
                 "description": "Returns linked devices car business data",
                 "operationId": "logoutCarBusinessLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - id_car_booking is required.\r\n                    <br> - reservation_status (3: no show, 4: fleet fail, 5:other) default 3.\r\n                    <br> - note is for 'Please explain'",
+=======
                     "description": "<b>Note:</b><br> - id_authentication_token is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4394,7 +4422,7 @@
                 "description": "Returns car business policies insurance data",
                 "operationId": "storeInsuranceCarBusinessPolicies",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\n                    <br> - files is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\r\n                    <br> - files is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4487,7 +4515,7 @@
                 "description": "Returns car business policies individual data",
                 "operationId": "storeIndividualCarBusinessPolicies",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\n                    <br> - files is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\r\n                    <br> - files is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4580,7 +4608,7 @@
                 "description": "Returns car business policies company data",
                 "operationId": "storeCompanyCarBusinessPolicies",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\n                    <br> - files is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>(required)</b>\r\n                    <br> - files is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4673,7 +4701,7 @@
                 "description": "Returns cities autocomplete data",
                 "operationId": "autocompleteCities",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - search is <b>required</b>\n                    <br> - default limit is 5",
+                    "description": "<b>Note:</b><br> - search is <b>required</b>\r\n                    <br> - default limit is 5",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4742,7 +4770,7 @@
                 "description": "Returns customer data",
                 "operationId": "storeCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>\n                    <br> - Fill in the id_customer object for update data Customer\n                    <br> - Empty object if you don't want to change data\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>\r\n                    <br> - Fill in the id_customer object for update data Customer\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - type_login (1 = email, 2 = google, 3 = facebook, 4 = phone)\r\n                    <br> - social_ids (get ids by login via google or facebook) if logged in by email or phone, remove this object or set it with null value\r\n                    <br> - status (0 = need verification, 1 = verified) if create new account, remove this object or set it with null value\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4815,7 +4843,7 @@
                 "description": "Returns personal customer data",
                 "operationId": "personalShowCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4856,7 +4884,7 @@
                 "description": "Returns personal customer data",
                 "operationId": "personalUpdateCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4942,7 +4970,7 @@
                 "description": "Returns payment customer data",
                 "operationId": "paymentShowCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -4983,7 +5011,7 @@
                 "description": "Returns payment customer data",
                 "operationId": "paymentUpdateCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5044,7 +5072,7 @@
                 "description": "Returns notification customer data",
                 "operationId": "notificationShowCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5085,7 +5113,7 @@
                 "description": "Returns notification customer data",
                 "operationId": "notificationUpdateCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\n                    <br> - 1: Checked, 2: Unchecked\n                    <br> - Empty object if you don't want to change data",
+                    "description": "<b>Note:</b><br> - id_customer is <b>required</b>\r\n                    <br> - 1: Checked, 2: Unchecked\r\n                    <br> - Empty object if you don't want to change data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5749,7 +5777,11 @@
                 "description": "Returns customer data",
                 "operationId": "removeActiveSessionCustomer",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\r\n                    <br> - password is <b>required</b>",
+=======
                     "description": "<b>Note:</b><br> - id_customer is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5790,7 +5822,11 @@
                 "description": "Returns customer data",
                 "operationId": "permanentDeleteCustomer",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - email or phone is <b>required</b>\r\n                    <br> - social_ids is <b>required</b>",
+=======
                     "description": "<b>Note:</b><br> - id_customer is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5872,7 +5908,11 @@
                 "description": "Returns status linked devices customer data",
                 "operationId": "statusOnlineCustomerLinkedDevices",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - phone is <b>required</b>\r\n                    <br> - code is <b>required</b>",
+=======
                     "description": "<b>Note:</b><br> - useragent_info & id_customer is <b>required</b>",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6044,7 +6084,7 @@
                 "description": "Returns hotel review data",
                 "operationId": "storeHotelReview",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_review object for create new data Review <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel_booking is get from Hotel Booking <b>(required for new data)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_review object for create new data Review <b>or</b>\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\r\n                    <br> - id_hotel_booking is get from Hotel Booking <b>(required for new data)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6125,7 +6165,7 @@
                 "description": "Returns car review data",
                 "operationId": "storeCarReview",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_car_review object for create new data Review <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_car_booking is get from Car Booking <b>(required for new data)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_car_review object for create new data Review <b>or</b>\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\r\n                    <br> - id_car_booking is get from Car Booking <b>(required for new data)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6206,7 +6246,7 @@
                 "description": "Returns email subscriptions data",
                 "operationId": "storeEmailSubscriptions",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - redirect_to is optional\n                    <br> - remove object to change to default value\n                    <br> - redirect_to has default value 'abubakr@goforumrah.com'",
+                    "description": "<b>Note:</b><br> - redirect_to is optional\r\n                    <br> - remove object to change to default value\r\n                    <br> - redirect_to has default value 'abubakr@goforumrah.com'",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6251,7 +6291,7 @@
                 "description": "Returns featured city data",
                 "operationId": "storeFeaturedCity",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_featured_city object for create new data Featured City\n                    <br> - city is <b>(required)</b>\n                    <br> - icon is <b>base64 string datatype (required)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_featured_city object for create new data Featured City\r\n                    <br> - city is <b>(required)</b>\r\n                    <br> - icon is <b>base64 string datatype (required)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6304,7 +6344,7 @@
                 "description": "Returns featured city data",
                 "operationId": "showFeaturedCity",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                <br> - id_featured_city for only retrieve 1 data blog",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                <br> - id_featured_city for only retrieve 1 data blog",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6345,7 +6385,7 @@
                 "description": "Returns flight booking data",
                 "operationId": "storeFlightBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6394,7 +6434,11 @@
                 "description": "Returns flight booking data",
                 "operationId": "showFlightBooking",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.\r\n                <br> - Remove id_customer to retrieve all flight bookings.\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+=======
                     "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.\n                <br> - Remove id_customer to retrieve all flight bookings.\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+>>>>>>> 1f553bc2b27b68d6632900a872bb1a37656bbcfc
                     "required": false,
                     "content": {
                         "application/json": {
@@ -6702,7 +6746,7 @@
                 "description": "Returns hotel business setting property data",
                 "operationId": "updateBusinessSettingPropertyHotelAccountMenu",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\n                    <br> - profile_icon is <b>base64 string datatype</b>.",
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\r\n                    <br> - profile_icon is <b>base64 string datatype</b>.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6800,7 +6844,7 @@
                 "description": "Returns hotel business setting contact data",
                 "operationId": "updateBusinessSettingContactHotelAccountMenu",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\n                    <br> - multiple_hotel (1 = yes, 0 = no) default = 0.",
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\r\n                    <br> - multiple_hotel (1 = yes, 0 = no) default = 0.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6959,7 +7003,7 @@
                 "description": "Returns hotel amenities data",
                 "operationId": "storeHotelAmenities",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\n                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>\n                    <br> - extra_bed (0 = No, 1 = Yes)\n                    <br> - amenities is <b>array or object datatype</b>\n                    <br> - id_hotel_layout is get from Hotel Layout",
+                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\r\n                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>\r\n                    <br> - extra_bed (0 = No, 1 = Yes)\r\n                    <br> - amenities is <b>array or object datatype</b>\r\n                    <br> - id_hotel_layout is get from Hotel Layout",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7052,7 +7096,7 @@
                 "description": "Returns hotel amenities data",
                 "operationId": "updateHotelAmenities",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\n                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>\n                    <br> - extra_bed (0 = No, 1 = Yes)\n                    <br> - amenities is <b>array or object datatype</b>\n                    <br> - id_hotel_layout is get from Hotel Layout",
+                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\r\n                    <br> - <b>Hit this API twice will change delete old data and replace with new data</b>\r\n                    <br> - extra_bed (0 = No, 1 = Yes)\r\n                    <br> - amenities is <b>array or object datatype</b>\r\n                    <br> - id_hotel_layout is get from Hotel Layout",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7191,7 +7235,7 @@
                 "description": "Returns hotel availability data",
                 "operationId": "showHotelAvailability",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_layout is required\n                    <br> - date default this month",
+                    "description": "<b>Note:</b><br> - id_hotel_layout is required\r\n                    <br> - date default this month",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7236,7 +7280,7 @@
                 "description": "Returns hotel availability data",
                 "operationId": "storeHotelAvailability",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_layout is required\n                    <br> - start_date & end date is required\n                    <br> - Remove price object to set default price for that room\n                    <br> - status_available (0 = closed, 1 = open)\n                    <br> - non_refundable default = 0 (0 = No, 1 = Yes)\n                    <br> - minimum_stay default = 1 (1 = 1night)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - id_hotel_layout is required\r\n                    <br> - start_date & end date is required\r\n                    <br> - Remove price object to set default price for that room\r\n                    <br> - status_available (0 = closed, 1 = open)\r\n                    <br> - non_refundable default = 0 (0 = No, 1 = Yes)\r\n                    <br> - minimum_stay default = 1 (1 = 1night)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7309,7 +7353,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "storeHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\n                    <br> - special_request is <b>array datatype</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\r\n                    <br> - special_request is <b>array datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7479,7 +7523,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "showHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\r\n                <br> - Remove id_customer to retrieve all booking hotels\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7524,7 +7568,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "detailHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>\n                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>\r\n                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7694,7 +7738,7 @@
                 "description": "Returns hotel business data",
                 "operationId": "storeHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_business object for create new data Hotel Business <b>or</b>\n                    <br> - Fill in the id_hotel_business object for update data Hotel Business\n                    <br> - Empty object if you don't want to change data\n                    <br> - status (0 = need verification, 1 = verified)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_business object for create new data Hotel Business <b>or</b>\r\n                    <br> - Fill in the id_hotel_business object for update data Hotel Business\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - status (0 = need verification, 1 = verified)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -7808,7 +7852,7 @@
                 "description": "Returns hotel business data",
                 "operationId": "loginHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\r\n                    <br> - password is <b>required</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8041,7 +8085,7 @@
                 "description": "Returns overview hotel business dashboard data",
                 "operationId": "overviewHotelBusinessDashboard",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled),\n                <br> - Reservation status (1 = Departure, 2 = Arrival, 3 = Stay-over)",
+                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled),\r\n                <br> - Reservation status (1 = Departure, 2 = Arrival, 3 = Stay-over)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8086,7 +8130,7 @@
                 "description": "Returns latest booking hotel business dashboard data",
                 "operationId": "latestBookingHotelBusinessDashboard",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled),\n                <br> - Reservation status (1 = Departure, 2 = Arrival, 3 = Stay-over)",
+                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled),\r\n                <br> - Reservation status (1 = Departure, 2 = Arrival, 3 = Stay-over)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8299,7 +8343,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "showHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8356,7 +8400,7 @@
                 "description": "Returns detail of hotel business reservation data",
                 "operationId": "detailHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8397,7 +8441,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "updateNoteHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - note is required",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - note is required",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8442,7 +8486,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "markAsCheckinHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8483,7 +8527,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "markAsCheckoutHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8524,7 +8568,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "markAsNoshowHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8565,7 +8609,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "markInvalidCreditcardHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8606,7 +8650,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "reportGuestMisconductHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - note (optional)\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel_booking is required to retrieve data\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - note (optional)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8651,7 +8695,7 @@
                 "description": "Returns hotel category data",
                 "operationId": "storeHotelCategory",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_category object for create new data Hotel Category <b>or</b>\n                    <br> - Fill in the id_hotel_category object for update data Hotel Category\n                    <br> - Empty object if you don't want to change data\n                    <br> - Icon must be base64 string\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_category object for create new data Hotel Category <b>or</b>\r\n                    <br> - Fill in the id_hotel_category object for update data Hotel Category\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - Icon must be base64 string\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8732,7 +8776,7 @@
                 "description": "Returns hotel data",
                 "operationId": "storeHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - Fill in the id_hotel object for update data Hotel\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\n                    <br> - draft (0 = Active, 1 = Drafted)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - Fill in the id_hotel object for update data Hotel\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\r\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\r\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\r\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\r\n                    <br> - draft (0 = Active, 1 = Drafted)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8887,7 +8931,7 @@
                 "description": "Returns hotel property data",
                 "operationId": "showHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - benefits is <b>array datatype</b>\n                    <br> - room_facilities is <b>array datatype</b>\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\n                    <br> - limit is for set limit retrive data",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - benefits is <b>array datatype</b>\r\n                    <br> - room_facilities is <b>array datatype</b>\r\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\r\n                    <br> - limit is for set limit retrive data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9046,7 +9090,7 @@
                 "description": "Returns hotel data",
                 "operationId": "showByStatusHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\r\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9327,7 +9371,7 @@
                 "description": "Returns hotel facilities data",
                 "operationId": "storeHotelFacilities",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_facilities object for create new data Hotel Facilities <b>or</b>\n                    <br> - Fill in the id_hotel_facilities object for update data Hotel Facilities\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - languages is <b>array datatype</b>\n                    <br> - facilities is <b>array datatype</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_facilities object for create new data Hotel Facilities <b>or</b>\r\n                    <br> - Fill in the id_hotel_facilities object for update data Hotel Facilities\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - languages is <b>array datatype</b>\r\n                    <br> - facilities is <b>array datatype</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9452,7 +9496,7 @@
                 "description": "Returns hotel layout data",
                 "operationId": "storeHotelLayout",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\r\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9530,7 +9574,7 @@
                 "description": "Returns hotel layout data",
                 "operationId": "storeV2HotelLayout",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\r\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9634,7 +9678,7 @@
                 "description": "Returns hotel layout data",
                 "operationId": "storeV3HotelLayout",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_layout object for create new data Hotel Layout <b>or</b>\r\n                    <br> - Fill in the id_hotel_layout object for update data Hotel Layout\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9754,7 +9798,7 @@
                 "description": "Returns hotel bed layout data",
                 "operationId": "storeHotelLayoutBed",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_bed object for create new data Hotel Bed <b>or</b>\n                    <br> - Fill in the id_hotel_bed object for update data Hotel Bed\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_bed object for create new data Hotel Bed <b>or</b>\r\n                    <br> - Fill in the id_hotel_bed object for update data Hotel Bed\r\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10003,7 +10047,7 @@
                 "description": "Returns hotel layout photo data",
                 "operationId": "storeHotelLayoutPhoto",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>(required)</b>\n                    <br> - photos is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_hotel_layout is get from Hotel Layout <b>(required)</b>\r\n                    <br> - photos is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10224,7 +10268,7 @@
                 "description": "Returns hotel payments data",
                 "operationId": "storeHotelPayments",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_payments object for create new data Hotel Payments <b>or</b>\n                    <br> - Fill in the id_hotel_payments object for update data Hotel Payments\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_payments object for create new data Hotel Payments <b>or</b>\r\n                    <br> - Fill in the id_hotel_payments object for update data Hotel Payments\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10326,7 +10370,7 @@
                 "description": "Returns hotel photo data",
                 "operationId": "storeHotelPhoto",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\n                    <br> - photos is <b>array of base64 string datatype</b>",
+                    "description": "<b>Note:</b><br> - id_hotel is get from Hotel <b>(required)</b>\r\n                    <br> - photos is <b>array of base64 string datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10459,7 +10503,7 @@
                 "description": "Returns hotel policies data",
                 "operationId": "storeHotelPolicies",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel_policies object for create new data Hotel Policies <b>or</b>\n                    <br> - Fill in the id_hotel_policies object for update data Hotel Policies\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - cancellation_day (fill 3 = 3 days of arrival)\n                    <br> - protect_against (0 = no, 1 = checked)\n                    <br> - pets (0 = no, 1 = allowed pets)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel_policies object for create new data Hotel Policies <b>or</b>\r\n                    <br> - Fill in the id_hotel_policies object for update data Hotel Policies\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - cancellation_day (fill 3 = 3 days of arrival)\r\n                    <br> - protect_against (0 = no, 1 = checked)\r\n                    <br> - pets (0 = no, 1 = allowed pets)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10622,7 +10666,7 @@
                 "description": "Returns hotel policies data",
                 "operationId": "showHotelReview",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\n                    <br> - filter (1 = all review, 2 = with comment, 3 = no reply) default = 1.\n                    <br> - sort (DESC = newest to oldest, ASC = oldest to newest) default = DESC.",
+                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\r\n                    <br> - filter (1 = all review, 2 = with comment, 3 = no reply) default = 1.\r\n                    <br> - sort (DESC = newest to oldest, ASC = oldest to newest) default = DESC.",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10649,6 +10693,270 @@
                                             "4",
                                             "5"
                                         ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job-categories/show-all": {
+            "get": {
+                "tags": [
+                    "Job Categories"
+                ],
+                "summary": "Show All Job categories data",
+                "description": "Returns Job categories Data",
+                "operationId": "showAllJobCategories",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job-categories/store": {
+            "post": {
+                "tags": [
+                    "Job Categories"
+                ],
+                "summary": "Store new or update job categories",
+                "description": "Returns job categories data",
+                "operationId": "storeJobCategory",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_job object for create new data Job Category <b>or</b>\n                    <br> - Fill in the id_category object for update data Job Category\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Travel Tips"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job/show-all": {
+            "get": {
+                "tags": [
+                    "Job"
+                ],
+                "summary": "Show All Job data",
+                "description": "Returns Job Data",
+                "operationId": "showAllJob",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job/show": {
+            "post": {
+                "tags": [
+                    "Job"
+                ],
+                "summary": "show job",
+                "description": "Returns job data",
+                "operationId": "showJob",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_job": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job/store": {
+            "post": {
+                "tags": [
+                    "Job"
+                ],
+                "summary": "Store new or update Job",
+                "description": "Returns Job data",
+                "operationId": "storeJob",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_job object for creating new Job data <b>or</b><br> - Fill in the id_job object for updating Job data<br> - Empty object if you don't want to change data<br> - id_job_category is obtained from Job Category <b>(required for new data)</b><br> - column (1 = one column description, 2 = two column description)<br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_job": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "example": "example name job"
+                                    },
+                                    "id_job_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "location": {
+                                        "type": "string",
+                                        "example": "example location"
+                                    },
+                                    "description": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "title": {
+                                                    "type": "integer",
+                                                    "example": "example title"
+                                                },
+                                                "description": {
+                                                    "type": "string",
+                                                    "example": "example description"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "title": "title1",
+                                                "description": "desc1",
+                                                "column": "2"
+                                            },
+                                            {
+                                                "title": "title2",
+                                                "description": "desc2",
+                                                "column": "2"
+                                            }
+                                        ]
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/job/search": {
+            "post": {
+                "tags": [
+                    "Job"
+                ],
+                "summary": "Search job",
+                "description": "Returns job data",
+                "operationId": "searchJob",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - name is required ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "hello"
                                     }
                                 },
                                 "type": "object"
