@@ -362,8 +362,20 @@ class HotelController extends Controller
             })
             ->where(function($q) use($star_rating){
                 if($star_rating){
-                    foreach($star_rating as $sr){
-                        $sr && $q->orWhere('hotel.star_rating', '>=', $sr);
+                    foreach($star_rating as $key_rating => $sr){
+                        if($sr){
+                            $math_rating = floor($sr);
+                            if($key_rating === 0 && $sr) {
+                                $q->where('hotel.star_rating', '>=', $math_rating);
+                                $q->where('hotel.star_rating', '<', (int)($math_rating+1));
+                            }
+                            else {
+                                $q->orwhere(function($q2) use ($math_rating){
+                                    $q2->where('hotel.star_rating', '>=', $math_rating);
+                                    $q2->where('hotel.star_rating', '<', (int)($math_rating+1));
+                                });
+                            }
+                        }
                     }
                 }
             })

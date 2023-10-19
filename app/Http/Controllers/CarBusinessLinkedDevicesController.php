@@ -75,6 +75,7 @@ class CarBusinessLinkedDevicesController extends Controller
                 'authentication_token.device_info',
                 'authentication_token.location_info',
                 'authentication_token.online',
+                'authentication_token.updated_at as datetime',
             ])
             ->orderBy('authentication_token.id_authentication_token', 'DESC')
             ->get();
