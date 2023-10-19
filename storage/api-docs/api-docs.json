@@ -930,7 +930,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "adminHotelBookingFilter",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>filter_by</b> is <b>required</b><br>\n                - example key : <b>'week'</b>, <b>'month'</b> and <b>'year'</b> <br>\n     * ",
+                    "description": "<b>Note:</b><br> - <b>filter_by</b> is <b>required</b><br>\r\n                - example key : <b>'week'</b>, <b>'month'</b> and <b>'year'</b> <br>\r\n     * ",
                     "required": true,
                     "content": {
                         "application/json": {
