@@ -951,9 +951,11 @@ class AgentController extends Controller
         $device_info = $requestData['device_info'] ?? null;
         $location_info = $requestData['location_info'] ?? null;
 
-        $data = Customer::where(function($query2) use($email, $phone) {
+        $data = Customer::where(function($query2) use($email, $phone, $gsocial_ids, $fsocial_ids) {
                 $email && $query2->where('email', $email);
-                $phone && $query2->orWhere('phone', $phone);
+                $phone && $query2->where('phone', $phone);
+                $gsocial_ids && $query2->where('gsocial_ids', $gsocial_ids);
+                $fsocial_ids && $query2->where('fsocial_ids', $fsocial_ids);
             })
             ->where('type_customer', 2)
             ->select([
