@@ -62,7 +62,7 @@ class BlogController extends Controller
         } else {
             $blog = Blog::where('status', $status)->get();
         }
-        
+
         return ResultHelpers::success($blog, 200, false);
     }
 
@@ -81,6 +81,7 @@ class BlogController extends Controller
                     <br> - Empty object if you don't want to change data
                     <br> - id_blog_category is get from Blog Category <b>(required for new data)</b>
                     <br> - title_icon must be base64 string
+                    <br> - status (0 = drafted blog), (1 = scheduled blog), (2 = published blog) <b>(required for new data)</b>
                     <br> - featured (0 = normal blog, 1 = featured blog)
                     <br> - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
@@ -91,6 +92,7 @@ class BlogController extends Controller
      *              @OA\Property(property="title", type="string", example="Three Festivals to Experience in Saudi Arabia"),
      *              @OA\Property(property="title_icon", type="string", example="base_64string"),
      *              @OA\Property(property="datetime", type="string", example="2023-03-10 13:52"),
+     *              @OA\Property(property="status", type="int", example="2"),
      *              @OA\Property(property="content", type="string", example="With a long history that goes back thousands of years, the Kingdom of Saudi Arabia is home to a number of cultural festivals that date back centuries. Many visitors will want to plan a visit around one of these event. Here are three that stand out."),
      *              @OA\Property(property="featured", type="int", example="1"),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
@@ -122,6 +124,7 @@ class BlogController extends Controller
             'title',
             'title_icon',
             'datetime',
+            'status',
             'content',
             'featured',
             'soft_delete',
@@ -132,6 +135,7 @@ class BlogController extends Controller
         $title = $requestData['title'] ?? null;
         $title_icon = $requestData['title_icon'] ?? null;
         $datetime = $requestData['datetime'] ?? null;
+        $status = $requestData['status'] ?? null;
         $content = $requestData['content'] ?? null;
         $featured = $requestData['featured'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
@@ -165,6 +169,7 @@ class BlogController extends Controller
         $datetime && $data->datetime = $datetime;
         $content && $data->content = $content;
         $featured && $data->featured = $featured;
+        $status && $data->status = $status;
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
         if ($title_icon != null) {
@@ -327,23 +332,94 @@ class BlogController extends Controller
      * )
      */
 
-    public function schedule()
+    public function schedule(Request $request)
     {
-        $blog = Blog::where('status', 1)->get();
-        if (count($blog) == 0) return;
 
-        if ($blog) {
-            foreach ($blog as $item) {
-                $datetime = Carbon::parse($item->datetime);
-                $currentTime = Carbon::now();
+        $token = $request->header('token') ?? null;
 
-                if (
-                    $datetime->format('Y-m-d H:i') == $currentTime->format('Y-m-d H:i')
-                ) {
-                    $item->status = 2;
-                    $item->save();
+        if ($token !== 'EByfJwWyFgN3WzeA' && $token === null) {
+            $res['status_code'] = 401;
+            $res['success'] = false;
+            $res['error'] = "tokenNotFound";
+            $res['detail'] = "Authorization Token not found";
+
+            return response($res, 401);
+        }
+
+        if ($token !== 'EByfJwWyFgN3WzeA') {
+            $blog = Blog::where('status', 1)->get();
+            if (count($blog) == 0) return;
+
+            if ($blog) {
+                foreach ($blog as $item) {
+                    $datetime = Carbon::parse($item->datetime);
+                    $currentTime = Carbon::now();
+
+                    if (
+                        $datetime->format('Y-m-d H:i') <= $currentTime->format('Y-m-d H:i')
+                    ) {
+                        $item->status = 2;
+                        $item->save();
+                    }
                 }
             }
         }
+
+        return response()->json([
+            'status_code' => 200,
+            'success' => true,
+            'message' => 'success get and update blog data schedule'
+        ]);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\post(
+     *      path="/blog/save-draft",
+     *      operationId="saveDraftBlog",
+     *      tags={"Blog"},
+     *      summary="save a Draft blog",
+     *      description="Returns status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_blog</b> required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_blog", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function saveDraft(Request $request)
+    {
+        $requestData = $request->only([
+            'id_blog'
+        ]);
+
+        $id_blog = $requestData['id_blog'] ?? null;
+        if (!$id_blog) return ResultHelpers::errors('id_blog required', 400, false);
+
+        $blog = Blog::find($id_blog);
+        if (!$blog) return ResultHelpers::errors('blog not found', 400, false);
+        $blog->status = 0;
+        $blog->save();
+
+        return ResultHelpers::success($blog, 200, true);
     }
 }

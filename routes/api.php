@@ -123,6 +123,7 @@ Route::post('/agent/check-account', [AgentController::class, 'checkAccount'])->n
 Route::post('/blog-category/show', [BlogCategoryController::class, 'show'])->name('blog-category--show');
 
 Route::post('/blog/show', [BlogController::class, 'show'])->name('blog--show');
+Route::get('/blog/schedule', [BlogController::class, 'schedule'])->name('blog--schedule');
 
 Route::post('/email-subscriptions/store', [EmailSubscriptionsController::class, 'store'])->name('email-subscriptions--store');
 
@@ -335,7 +336,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/blog/show-all', [BlogController::class, 'showAll'])->name('blog--show-all');
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
-    Route::get('/blog/schedule', [BlogController::class, 'schedule'])->name('blog--schedule');
+    Route::post('/blog/save-draft', [BlogController::class, 'saveDraft'])->name('blog--save-draft');
 
     Route::post('/airline-partners/store', [AirlinePartnersController::class, 'store'])->name('airline-partners--store');
 
