@@ -336,7 +336,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/blog/show-all', [BlogController::class, 'showAll'])->name('blog--show-all');
     Route::post('/blog/store', [BlogController::class, 'store'])->name('blog--store');
-    Route::post('/blog/save-draft', [BlogController::class, 'saveDraft'])->name('blog--save-draft');
+    Route::post('/blog/update-status', [BlogController::class, 'updateStatus'])->name('blog--update-status');
 
     Route::post('/airline-partners/store', [AirlinePartnersController::class, 'store'])->name('airline-partners--store');
 

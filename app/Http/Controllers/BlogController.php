@@ -375,17 +375,20 @@ class BlogController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\post(
-     *      path="/blog/save-draft",
-     *      operationId="saveDraftBlog",
+     *      path="/blog/update-status",
+     *      operationId="updateStatusBlog",
      *      tags={"Blog"},
-     *      summary="save a Draft blog",
-     *      description="Returns status",
+     *      summary="update status for blog",
+     *      description="Returns data blog",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_blog</b> required",
+     *          description="<b>Note:</b><br> - <b>id_blog</b> required
+               <br> - status (0 = drafted blog), (1 = scheduled blog), <br>
+               (2 = published blog) <b>(required for update status)</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_blog", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="2"),
      *          )
      *      ),
      *      @OA\Response(
@@ -406,14 +409,19 @@ class BlogController extends Controller
      *      )
      * )
      */
-    public function saveDraft(Request $request)
+    public function updateStatus(Request $request)
     {
         $requestData = $request->only([
-            'id_blog'
+            'id_blog',
+            'status'
         ]);
 
         $id_blog = $requestData['id_blog'] ?? null;
+        $status = $requestData['id_blog'] ?? null;
         if (!$id_blog) return ResultHelpers::errors('id_blog required', 400, false);
+        if (!$status) return ResultHelpers::success('status is required', 400, false);
+
+        if ($status > 2) return ResultHelpers::errors('status parameter must be 1/2/3', 400, false);
 
         $blog = Blog::find($id_blog);
         if (!$blog) return ResultHelpers::errors('blog not found', 400, false);
