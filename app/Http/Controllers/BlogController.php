@@ -14,6 +14,59 @@ use App\Models\Newsletter;
 
 class BlogController extends Controller
 {
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/blog/show-all",
+     *      operationId="showAllBlog",
+     *      tags={"Blog"},
+     *      summary="Show All blog",
+     *      description="Returns All blog data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                <br> - status (0 = drafted blog), (1 = scheduled blog), (2 = published blog)
+                <br> - remove or empty status parameter to show all blog",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="status", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showAll(Request $request)
+    {
+        $requestData = $request->only(['status']);
+
+        $status = $requestData['status'] ?? null;
+        if (!$status) {
+            $blog = Blog::get();
+        } else {
+            $blog = Blog::where('status', $status)->get();
+        }
+        
+        return ResultHelpers::success($blog, 200, false);
+    }
+
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -83,30 +136,29 @@ class BlogController extends Controller
         $featured = $requestData['featured'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_blog != null){
+        if ($id_blog != null) {
             $data = Blog::find($id_blog);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        }else{
-            if(!$title) return ResultHelpers::errors('Title is required.', 400, false);
-            if(!$id_blog_category) return ResultHelpers::errors('Title is required.', 400, false);
+        } else {
+            if (!$title) return ResultHelpers::errors('Title is required.', 400, false);
+            if (!$id_blog_category) return ResultHelpers::errors('Title is required.', 400, false);
 
             $data = Blog::where('title', $title)
                 ->where('id_blog_category', $id_blog_category)
                 ->first();
-            
+
             if (!$data) $data = new Blog();
             $data->soft_delete = 0;
         }
 
-        if($id_blog_category != null){
+        if ($id_blog_category != null) {
             $blog_category = BlogCategory::find($id_blog_category);
-            if(!$blog_category) return ResultHelpers::errors('Data Blog Category not found.', 400, false);
+            if (!$blog_category) return ResultHelpers::errors('Data Blog Category not found.', 400, false);
 
             $data->id_blog_category = $id_blog_category;
         }
 
-        if($datetime) $datetime = Carbon::parse($datetime)->format('Y-m-d h:i');
+        if ($datetime) $datetime = Carbon::parse($datetime)->format('Y-m-d h:i');
         else $datetime = Carbon::now()->format('Y-m-d h:i');
 
         $title && $data->title = $title;
@@ -115,27 +167,26 @@ class BlogController extends Controller
         $featured && $data->featured = $featured;
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
-        if($title_icon != null){
+        if ($title_icon != null) {
             try {
-                if($data->title_icon) Storage::disk('public')->delete($data->title_icon);
+                if ($data->title_icon) Storage::disk('public')->delete($data->title_icon);
                 $image_64 = $title_icon; //your base64 encoded data
-    
+
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
-    
-                $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-    
+
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
                 // find substring fro replace here eg: data:image/png;base64,
-    
-                $image = str_replace($replace, '', $image_64); 
-    
-                $image = str_replace(' ', '+', $image); 
-    
-                $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                $image_path = 'blog/'.$image_name;
-    
+
+                $image = str_replace($replace, '', $image_64);
+
+                $image = str_replace(' ', '+', $image);
+
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'blog/' . $image_name;
+
                 Storage::disk('public')->put($image_path, base64_decode($image));
                 $data->title_icon = $image_path;
-
             } catch (\Throwable $th) {
                 // throw $th;
             }
@@ -146,7 +197,7 @@ class BlogController extends Controller
         $newsletter = Newsletter::where('id_blog', $data->id_blog)
             ->first();
 
-        if($newsletter == null){
+        if ($newsletter == null) {
             $newsletter = new Newsletter();
             $newsletter->id_blog = $data->id_blog;
             $newsletter->save();
@@ -215,25 +266,24 @@ class BlogController extends Controller
         $featured = $requestData['featured'] ?? null;
         $limit = $requestData['limit'] ?? null;
 
-        if($id_blog){
+        if ($id_blog) {
             $data = Blog::find($id_blog);
             if ($data->title_icon) {
                 $url_photo = Storage::disk('public')->url($data->title_icon);
                 $data['title_icon'] = $url_photo;
             }
-
-        }else{
-            if($id_blog_category){
+        } else {
+            if ($id_blog_category) {
                 $blog_category = BlogCategory::find($id_blog_category);
-                if(!$blog_category) return ResultHelpers::errors('Data Blog Category not found.', 400, false);
+                if (!$blog_category) return ResultHelpers::errors('Data Blog Category not found.', 400, false);
             }
 
-            $data = Blog::where(function($query) use($id_blog_category, $featured) {
-                    $id_blog_category && $query->where('id_blog_category', $id_blog_category);
-                    $featured != null && $query->where('featured', $featured);
-                })
-                ->where(function($query) use($search) {
-                    $search && $query->where('title', 'LIKE', '%'.$search.'%');
+            $data = Blog::where(function ($query) use ($id_blog_category, $featured) {
+                $id_blog_category && $query->where('id_blog_category', $id_blog_category);
+                $featured != null && $query->where('featured', $featured);
+            })
+                ->where(function ($query) use ($search) {
+                    $search && $query->where('title', 'LIKE', '%' . $search . '%');
                 })
                 ->where('soft_delete', 0)
                 ->limit($limit)
@@ -248,5 +298,52 @@ class BlogController extends Controller
         }
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/blog/schedule",
+     *      operationId="scheduleBlog",
+     *      tags={"Blog"},
+     *      summary="Schedule blog",
+     *      description="Returns status",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function schedule()
+    {
+        $blog = Blog::where('status', 1)->get();
+        if (count($blog) == 0) return;
+
+        if ($blog) {
+            foreach ($blog as $item) {
+                $datetime = Carbon::parse($item->datetime);
+                $currentTime = Carbon::now();
+
+                if (
+                    $datetime->format('Y-m-d H:i') == $currentTime->format('Y-m-d H:i')
+                ) {
+                    $item->status = 2;
+                    $item->save();
+                }
+            }
+        }
     }
 }
