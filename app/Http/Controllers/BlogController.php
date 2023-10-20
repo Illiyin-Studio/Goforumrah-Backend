@@ -363,13 +363,14 @@ class BlogController extends Controller
                     }
                 }
             }
-        }
 
-        return response()->json([
-            'status_code' => 200,
-            'success' => true,
-            'message' => 'success get and update blog data schedule'
-        ]);
+            
+            return response()->json([
+                'status_code' => 200,
+                'success' => true,
+                'message' => 'success get and update blog data schedule'
+            ]);
+        }
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
