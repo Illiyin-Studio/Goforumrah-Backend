@@ -346,7 +346,7 @@ class BlogController extends Controller
             return response($res, 401);
         }
 
-        if ($token !== 'EByfJwWyFgN3WzeA') {
+        if ($token == 'EByfJwWyFgN3WzeA') {
             $blog = Blog::where('status', 1)->get();
             if (count($blog) == 0) return;
 
