@@ -82,6 +82,7 @@ Route::post('/hotel/selected-layout', [HotelController::class, 'selectedLayout']
 Route::post('/hotel/list-property', [HotelController::class, 'listProperty'])->name('hotel--list-property');
 Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarRating'])->name('hotel--filters-star-rating');
 Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
+Route::post('/hotel/filters/review', [HotelController::class, 'filtersReview'])->name('hotel--filters-review');
 Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
 
 Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-business--store');

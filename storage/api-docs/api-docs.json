@@ -9549,6 +9549,23 @@
                 "summary": "Show list filters of star rating hotel",
                 "description": "Returns hotel data",
                 "operationId": "filtersStarRatingHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - city is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Makkah"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Successful Operation"
@@ -9573,6 +9590,64 @@
                 "summary": "Show list filters of region hotel",
                 "description": "Returns hotel data",
                 "operationId": "filtersRegionHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - city is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Makkah"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel/filters/review": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Show list filters of review customer hotel",
+                "description": "Returns hotel data",
+                "operationId": "filtersReviewHotel",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - city is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Makkah"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Successful Operation"

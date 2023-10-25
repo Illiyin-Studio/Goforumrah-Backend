@@ -125,11 +125,10 @@ class HotelController extends Controller
         $draft = $requestData['draft'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_hotel != null){
+        if ($id_hotel != null) {
             $data = Hotel::find($id_hotel);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        }else{
+        } else {
             $data = new Hotel();
         }
 
@@ -325,98 +324,93 @@ class HotelController extends Controller
 
         $price_low = 0;
         $price_high = 0;
-        if($price_range){
+        if ($price_range) {
             $price_range = explode('-', $price_range);
             $price_low = $price_range[0];
             $price_high = $price_range[1];
         }
 
-        if($sort == 2) {
+        if ($sort == 2) {
             $order_column = 'hotel_layout.price';
             $order_type = 'ASC';
-        }
-        else if($sort == 3) {
+        } else if ($sort == 3) {
             $order_column = 'hotel_layout.price';
             $order_type = 'DESC';
-        }
-        else if($sort == 4) {
+        } else if ($sort == 4) {
             $order_column = 'hotel_review.star';
             $order_type = 'DESC';
-        }
-        else if($sort == 5) {
+        } else if ($sort == 5) {
             $order_column = 'hotel.star_rating';
             $order_type = 'DESC';
-        }else {
+        } else {
             $order_column = 'hotel.viewed';
             $order_type = 'DESC';
         }
 
-        $data = Hotel::where(function($q) use($city, $property_type){
-                $city && $q->where('hotel.city', $city);
+        $data = Hotel::where(function ($q) use ($city, $property_type) {
+            $city && $q->where('hotel.city', $city);
 
-                if($property_type){
-                    foreach ($property_type as $key => $value) {
-                        $q->orwhere('hotel.id_hotel_category', $value);
-                    }
+            if ($property_type) {
+                foreach ($property_type as $key => $value) {
+                    $q->orwhere('hotel.id_hotel_category', $value);
                 }
-            })
-            ->where(function($q) use($star_rating){
-                if($star_rating){
-                    foreach($star_rating as $key_rating => $sr){
-                        if($sr){
+            }
+        })
+            ->where(function ($q) use ($star_rating) {
+                if ($star_rating) {
+                    foreach ($star_rating as $key_rating => $sr) {
+                        if ($sr) {
                             $math_rating = floor($sr);
-                            if($key_rating === 0 && $sr) {
+                            if ($key_rating === 0 && $sr) {
                                 $q->where('hotel.star_rating', '>=', $math_rating);
-                                $q->where('hotel.star_rating', '<', (int)($math_rating+1));
-                            }
-                            else {
-                                $q->orwhere(function($q2) use ($math_rating){
+                                $q->where('hotel.star_rating', '<', (int)($math_rating + 1));
+                            } else {
+                                $q->orwhere(function ($q2) use ($math_rating) {
                                     $q2->where('hotel.star_rating', '>=', $math_rating);
-                                    $q2->where('hotel.star_rating', '<', (int)($math_rating+1));
+                                    $q2->where('hotel.star_rating', '<', (int)($math_rating + 1));
                                 });
                             }
                         }
                     }
                 }
             })
-            ->where(function($q) use($region){
-                if($region){
-                    foreach($region as $r){
-                    $r && $q->orWhere('hotel.country', 'LIKE', '%'.$r.'%');
+            ->where(function ($q) use ($region) {
+                if ($region) {
+                    foreach ($region as $r) {
+                        $r && $q->orWhere('hotel.country', 'LIKE', '%' . $r . '%');
                     }
                 }
             })
-            ->where(function($q) use($autocomplete){
-                $autocomplete && $q->where('hotel.property_name', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.street_address', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.street_address2', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%'.$autocomplete.'%');
+            ->where(function ($q) use ($autocomplete) {
+                $autocomplete && $q->where('hotel.property_name', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('hotel.street_address', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('hotel.street_address2', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('hotel.city', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('hotel.country', 'LIKE', '%' . $autocomplete . '%');
             })
-            ->rightJoin('hotel_layout', function($join) use($price_range, $price_low, $price_high, $number_of_person) {
+            ->rightJoin('hotel_layout', function ($join) use ($price_range, $price_low, $price_high, $number_of_person) {
                 $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel')
                     ->orderBy('hotel_layout.price', 'ASC');
 
-                if($price_range){
+                if ($price_range) {
                     $join->where('hotel_layout.price', '>=', $price_low);
                     $join->where('hotel_layout.price', '<=', $price_high);
                 }
                 $number_of_person && $join->where('hotel_layout.guest_count', '>=', $number_of_person);
-
             })
-            ->leftJoin('hotel_facilities', function($join) use($benefits, $room_facilities){
+            ->leftJoin('hotel_facilities', function ($join) use ($benefits, $room_facilities) {
                 $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
-                if($benefits){
+                if ($benefits) {
                     $join->where('hotel_facilities.breakfast_price', '>', 0);
                 }
 
-                if($room_facilities){
+                if ($room_facilities) {
                     foreach ($room_facilities as $key => $value) {
-                        $join->orwhere('hotel_facilities.facilities', 'like', '%'.$value.'%');
+                        $join->orwhere('hotel_facilities.facilities', 'like', '%' . $value . '%');
                     }
                 }
             })
-            ->leftJoin('hotel_booking', function($join) {
+            ->leftJoin('hotel_booking', function ($join) {
                 $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
                 $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
@@ -557,13 +551,13 @@ class HotelController extends Controller
         $status = $requestData['status'] ?? null;
         $limit = $requestData['limit'] ?? null;
 
-        $data = Hotel::where(function($q) use($status){
-                if($status == 1){
-                    $q->where('hotel.status', '<=', $status);
-                }else{
-                    $q->where('hotel.status', $status);
-                }
-            })
+        $data = Hotel::where(function ($q) use ($status) {
+            if ($status == 1) {
+                $q->where('hotel.status', '<=', $status);
+            } else {
+                $q->where('hotel.status', $status);
+            }
+        })
             ->with('HotelLayout')
             ->where('hotel.soft_delete', 0)
             ->select([
@@ -637,10 +631,10 @@ class HotelController extends Controller
         $payload['check_in'] = $check_in;
         $payload['check_out'] = $check_out;
 
-        $data = Hotel::rightJoin('hotel_category', function($join) {
-                $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
-            })
-            ->rightJoin('hotel_layout', function($join) {
+        $data = Hotel::rightJoin('hotel_category', function ($join) {
+            $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
+        })
+            ->rightJoin('hotel_layout', function ($join) {
                 $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
             })
             ->where('hotel.soft_delete', 0)
@@ -699,22 +693,20 @@ class HotelController extends Controller
                 ->count();
 
             $available_room = (int)$value->number_of_room - (int)$booked_room;
-            if($available_room > 0) {
+            if ($available_room > 0) {
                 $hotel_availability = HotelAvailability::where('id_hotel_layout', $value->id_hotel_layout)
                     ->whereDate('date', $check_in)
                     ->where('soft_delete', 0)
                     ->first();
 
-                if($hotel_availability){
-                    if($hotel_availability->status_availability == 1) $booking_ready = true;
+                if ($hotel_availability) {
+                    if ($hotel_availability->status_availability == 1) $booking_ready = true;
                     else $booking_ready = false;
-                }else {
+                } else {
                     $booking_ready = true;
                 }
-                
-            }
-            else $booking_ready = false;
-                
+            } else $booking_ready = false;
+
             $value['bed_layout'] = $bed_layout;
             $value['available_room'] = $available_room;
             $value['booking_ready'] = $booking_ready;
@@ -951,9 +943,9 @@ class HotelController extends Controller
 
         $id_hotel = $requestData['id_hotel'] ?? null;
 
-        $data = Hotel::rightJoin('hotel_category', function($join) {
-                $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
-            })
+        $data = Hotel::rightJoin('hotel_category', function ($join) {
+            $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
+        })
             ->where('hotel.soft_delete', 0)
             ->where('hotel.id_hotel', $id_hotel)
             ->select([
@@ -999,7 +991,7 @@ class HotelController extends Controller
                     'bed_type',
                     'amount',
                 ]);
-                
+
             $value['bed_layout'] = $bed_layout;
         }
 
@@ -1053,6 +1045,14 @@ class HotelController extends Controller
      *      tags={"Hotel"},
      *      summary="Show list filters of star rating hotel",
      *      description="Returns hotel data",
+     *       @OA\RequestBody(
+     *          description="<b>Note:</b><br> - city is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="city", type="string", example="Makkah"),
+     *          )
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Successful Operation",
@@ -1073,29 +1073,39 @@ class HotelController extends Controller
      */
     public function filtersStarRating(Request $request)
     {
+        $requestData = $request->only([
+            'city'
+        ]);
+
+        $city = $requestData['city'] ?? null;
+
+        if (!$city) return ResultHelpers::errors('city is required', 400, false);
+
         $ratings = [1.0, 2.0, 3.0, 4.0, 5.0];
         $data = [];
-        
-        $nonrating_hotel = Hotel::where(function($w) {
+
+        $nonrating_hotel = Hotel::where(function ($w) {
             $w->orWhere('star_rating', 0);
             $w->orWhere('star_rating', null);
             $w->orWhere('star_rating', '<', 1);
         })
-        ->where('soft_delete', 0)
-        ->count();
+            ->where('soft_delete', 0)
+            ->where('city', $city)
+            ->count();
 
         $data_nonrating['rating'] = 'Unrated';
         $data_nonrating['many_hotels'] = $nonrating_hotel;
         array_push($data, $data_nonrating);
-        
+
         foreach ($ratings as $key => $value) {
             $name_rating = $value;
             $end_rating = $value + 0.99;
             $hotel = Hotel::where('star_rating', '>=', $value)
                 ->where('star_rating', '<=', $end_rating)
                 ->where('soft_delete', 0)
+                ->where('city', $city)
                 ->count();
-            
+
             $new_data['rating'] = $name_rating;
             $new_data['many_hotels'] = $hotel;
             array_push($data, $new_data);
@@ -1113,6 +1123,14 @@ class HotelController extends Controller
      *      tags={"Hotel"},
      *      summary="Show list filters of region hotel",
      *      description="Returns hotel data",
+     *       @OA\RequestBody(
+     *          description="<b>Note:</b><br> - city is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="city", type="string", example="Makkah"),
+     *          )
+     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Successful Operation",
@@ -1133,19 +1151,28 @@ class HotelController extends Controller
      */
     public function filtersRegion(Request $request)
     {
+        $requestData = $request->only([
+            'city'
+        ]);
+
+        $city = $requestData['city'] ?? null;
+        if (!$city) return ResultHelpers::errors('city is required', 400, false);
+
         $data = [];
         $region = Hotel::where('soft_delete', 0)
             ->select([
                 'country',
             ])
+            ->where('city', $city)
             ->distinct()
             ->get();
 
         foreach ($region as $key => $value) {
             $hotel = Hotel::where('soft_delete', 0)
                 ->where('country', $value->country)
+                ->where('city', $city)
                 ->count();
-            
+
             $data_region['region'] = $value->country;
             $data_region['many_hotels'] = $hotel;
             array_push($data, $data_region);
@@ -1154,6 +1181,80 @@ class HotelController extends Controller
         return ResultHelpers::success($data, 200, true);
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/filters/review",
+     *      operationId="filtersReviewHotel",
+     *      tags={"Hotel"},
+     *      summary="Show list filters of review customer hotel",
+     *      description="Returns hotel data",
+     *       @OA\RequestBody(
+     *          description="<b>Note:</b><br> - city is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="city", type="string", example="Makkah"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function filtersReview(Request $request)
+    {
+        $requestData = $request->only([
+            'city'
+        ]);
+
+        $city = $requestData['city'] ?? null;
+        if (!$city) return ResultHelpers::errors('city is required', 400, false);
+
+        $ratings = [1.0, 2.0, 3.0, 4.0, 5.0];
+        $data = [];
+
+        foreach ($ratings as $rating) {
+            $endRating = $rating + 0.99;
+
+            $hotels = Hotel::where('star_rating', '>=', $rating)
+                ->where('star_rating', '<=', $endRating)
+                ->where('soft_delete', 0)
+                ->where('city', $city)
+                
+                ->get();
+
+            $newData = [
+                'rating' => $rating,
+                'many_hotels' => $hotels->count(),
+            ];
+
+            foreach ($hotels as $hotel) {
+                $averageRating = $hotel->reviews->avg('star');
+                $hotel->average_rating = $averageRating;
+            }
+
+            $hotels = $hotels->sortByDesc('average_rating');
+            $newData['hotels'] = $hotels;
+            array_push($data, $newData);
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -1214,5 +1315,4 @@ class HotelController extends Controller
             return ResultHelpers::errors('File is not valid.', 400, false);
         }
     }
-    
 }
