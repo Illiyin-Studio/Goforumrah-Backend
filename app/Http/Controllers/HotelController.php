@@ -1225,32 +1225,40 @@ class HotelController extends Controller
         $city = $requestData['city'] ?? null;
         if (!$city) return ResultHelpers::errors('city is required', 400, false);
 
-        $ratings = [1.0, 2.0, 3.0, 4.0, 5.0];
+        $hotels = Hotel::where('soft_delete', 0)
+            ->where('city', $city)
+            ->get();
+
+
+        $rating1 = 0;
+        $rating2 = 0;
+        $rating3 = 0;
+        $rating4 = 0;
+        $rating5 = 0;
+
+        foreach ($hotels as $hotel) {
+            $averageRating = $hotel->Reviews->avg('star');
+
+            if ($averageRating >= 5) {
+                $rating5 = $rating5 + 1;
+            } else if ($averageRating >= 4) {
+                $rating4 = $rating4 + 1;
+            } else if ($averageRating >= 3) {
+                $rating3 = $rating3 + 1;
+            } else if ($averageRating >= 2) {
+                $rating2 = $rating2 + 1;
+            } else if ($averageRating >= 1) {
+                $rating1 = $rating1 + 1;
+            }
+        }
+
+        $ratings = [$rating1, $rating2, $rating3, $rating4, $rating5];
         $data = [];
 
-        foreach ($ratings as $rating) {
-            $endRating = $rating + 0.99;
-
-            $hotels = Hotel::where('star_rating', '>=', $rating)
-                ->where('star_rating', '<=', $endRating)
-                ->where('soft_delete', 0)
-                ->where('city', $city)
-                
-                ->get();
-
-            $newData = [
-                'rating' => $rating,
-                'many_hotels' => $hotels->count(),
-            ];
-
-            foreach ($hotels as $hotel) {
-                $averageRating = $hotel->reviews->avg('star');
-                $hotel->average_rating = $averageRating;
-            }
-
-            $hotels = $hotels->sortByDesc('average_rating');
-            $newData['hotels'] = $hotels;
-            array_push($data, $newData);
+        for ($i = 1; $i <= 5; $i++) {
+            $newData['rating'] = $i;
+            $newData['many_hotels'] = $ratings[$i - 1];
+            array_push($data,  $newData);
         }
 
         return ResultHelpers::success($data, 200, true);
