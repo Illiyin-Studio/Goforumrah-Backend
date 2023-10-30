@@ -26,7 +26,7 @@ class CarBusinessBookingController extends Controller
      *      description="Returns cars car business booking data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - This API is for retrieve list filters at booking car page",
-     *      ),
+     *       ),
      *      @OA\Response(
      *          response=200,
      *          description="Successful Operation",
@@ -67,20 +67,46 @@ class CarBusinessBookingController extends Controller
             $value['fleet_count'] = $fleet;
         }
 
-        $car_brand = CarBusinessFleet::where('soft_delete', 0)
+        $carBrands = CarBusinessFleet::where('soft_delete', 0)
             ->select('car_brand as brand_name')
             ->distinct()
             ->get();
 
+        $carBrandCounts = [];
+        foreach ($carBrands as $carBrand) {
+            $brandName = $carBrand->brand_name;
+            $brandTotal = CarBusinessFleet::where('car_brand', $brandName)
+                ->where('soft_delete', 0)
+                ->count();
+
+            $carBrandCounts[] = [
+                'brand_name' => $brandName,
+                'brand_total' => $brandTotal,
+            ];
+        }
+
         $specification = ['Air-Conditioning', 'Automatic', 'Manual'];
+        $specificationCounts = [];
+
+        foreach ($specification as $spec) {
+            $specTotal = CarBusinessFleet::where('soft_delete', 0)
+                ->where($spec == 'Air-Conditioning' ? 'aircon' : 'transmission', $spec == 'Air-Conditioning' ? 1 : $spec)
+                ->count();
+
+            $specificationCounts[] = [
+                'spec_name' => $spec,
+                'spec_total' => $specTotal,
+            ];
+        }
 
         $data['dropoff'] = $dropoff;
         $data['supplier'] = $supplier;
-        $data['car_brand'] = $car_brand;
-        $data['specification'] = $specification;
+        $data['car_brand'] = $carBrandCounts;
+        $data['specification'] = $specificationCounts;
 
         return ResultHelpers::success($data, 200, true);
     }
+
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
