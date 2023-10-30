@@ -63,7 +63,7 @@ class CarBusinessBookingController extends Controller
             $fleet = CarBusinessFleet::where('id_car_business', $value->id_car_business)
                 ->where('soft_delete', 0)
                 ->count();
-            
+
             $value['fleet_count'] = $fleet;
         }
 
@@ -72,7 +72,7 @@ class CarBusinessBookingController extends Controller
             ->distinct()
             ->get();
 
-        $specification = ['Air-Conditioning','Automatic','Manual'];
+        $specification = ['Air-Conditioning', 'Automatic', 'Manual'];
 
         $data['dropoff'] = $dropoff;
         $data['supplier'] = $supplier;
@@ -174,62 +174,60 @@ class CarBusinessBookingController extends Controller
         $sort_by = $requestData['sort_by'] ?? 1;
 
         $sort = 'ASC';
-        if($sort_by == 1) $sort = "ASC";
-        else if($sort_by == 2) $sort = "DESC";
+        if ($sort_by == 1) $sort = "ASC";
+        else if ($sort_by == 2) $sort = "DESC";
 
         $price_low = 0;
         $price_high = 0;
-        if($price_range){
+        if ($price_range) {
             $price_range = explode('-', $price_range);
             $price_low = $price_range[0];
             $price_high = $price_range[1];
         }
 
-        $data = CarBusinessFleet::where(function($q) use($car_brand){
-                if($car_brand){
-                    foreach ($car_brand as $key => $value) {
-                        $q->orwhere('car_business_fleet.car_brand', $value);
-                    }
+        $data = CarBusinessFleet::where(function ($q) use ($car_brand) {
+            if ($car_brand) {
+                foreach ($car_brand as $key => $value) {
+                    $q->orwhere('car_business_fleet.car_brand', $value);
                 }
-            })
-            ->where(function ($q2) use ($specification, $price_range, $price_low, $price_high, $passenger){
-                if($specification){
+            }
+        })
+            ->where(function ($q2) use ($specification, $price_range, $price_low, $price_high, $passenger) {
+                if ($specification) {
                     foreach ($specification as $key => $value) {
-                        if($value == "Air-Conditioning"){
+                        if ($value == "Air-Conditioning") {
                             $q2->where('car_business_fleet.aircon', 1);
-                        }else if($value == "Automatic" || $value == "Manual"){
+                        } else if ($value == "Automatic" || $value == "Manual") {
                             $q2->where('car_business_fleet.transmission', $value);
                         }
                     }
                 }
-                if($price_range){
+                if ($price_range) {
                     $q2->where('car_business_fleet.price', '>=', $price_low);
                     $q2->where('car_business_fleet.price', '<=', $price_high);
                 }
-                if($passenger == 1) $q2->where('car_business_fleet.quantity', '<', 5);
-                else if($passenger == 2){
+                if ($passenger == 1) $q2->where('car_business_fleet.quantity', '<', 5);
+                else if ($passenger == 2) {
                     $q2->where('car_business_fleet.quantity', '<=', 6);
                     $q2->where('car_business_fleet.quantity', '>=', 5);
-                }else if($passenger == 3) $q2->where('car_business_fleet.quantity', '>', 6);
+                } else if ($passenger == 3) $q2->where('car_business_fleet.quantity', '>', 6);
             })
-            ->rightjoin('car_business_location', function($join) use($drop_off) {
+            ->rightjoin('car_business_location', function ($join) use ($drop_off) {
                 $join->on('car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business');
                 $drop_off && $join->where('car_business_location.region', $drop_off);
             })
-            ->rightjoin('car_business_company_details', function($join2) use($supplier) {
+            ->rightjoin('car_business_company_details', function ($join2) use ($supplier) {
                 $join2->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business');
-                if($supplier){
-                    foreach ($supplier as $key => $value) {
-                        $join2->orwhere('car_business_company_details.trading_as', $value);
-                    }
+                if ($supplier) {
+                    $join2->whereIn('car_business_company_details.trading_as', $supplier);
                 }
             })
-            ->where(function($q) use($autocomplete){
-                $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('car_business_company_details.country', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('car_business_location.address_line', 'LIKE', '%'.$autocomplete.'%');
-                $autocomplete && $q->orwhere('car_business_location.region', 'LIKE', '%'.$autocomplete.'%');
+            ->where(function ($q) use ($autocomplete) {
+                $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('car_business_company_details.country', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('car_business_location.address_line', 'LIKE', '%' . $autocomplete . '%');
+                $autocomplete && $q->orwhere('car_business_location.region', 'LIKE', '%' . $autocomplete . '%');
             })
             ->where('car_business_fleet.soft_delete', 0)
             ->select([
@@ -253,7 +251,7 @@ class CarBusinessBookingController extends Controller
                 'car_business_location.region',
             ]);
 
-        if($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
+        if ($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
         else $data = $data->orderBy('car_business_fleet.rented_count', "DESC");
         $data = $data->get();
 
@@ -337,7 +335,7 @@ class CarBusinessBookingController extends Controller
         $carbon_dropoff = Carbon::parse($dropoff_date_time);
 
         $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
-        if($diff_day == 0) $diff_day = 1;
+        if ($diff_day == 0) $diff_day = 1;
 
         $book_details['pickup'] = $data->address_line;
         $book_details['dropoff'] = $data->address_line;
@@ -352,7 +350,7 @@ class CarBusinessBookingController extends Controller
         $related_car = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
             ->where('car_business_fleet.soft_delete', 0)
             ->where('car_business_fleet.id_car_business_fleet', '!=', $data->id_car_business_fleet)
-            ->where('car_business_fleet.transmission', 'LIKE', '%'.$data->transmission.'%')
+            ->where('car_business_fleet.transmission', 'LIKE', '%' . $data->transmission . '%')
             ->select([
                 'car_business_fleet.id_car_business_fleet',
                 'car_business_fleet.id_car_business',
@@ -436,27 +434,27 @@ class CarBusinessBookingController extends Controller
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
 
-        if($id_customer) {
+        if ($id_customer) {
             $customer = Customer::find($id_customer);
-            if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+            if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
         }
-        if($id_car_booking) {
+        if ($id_car_booking) {
             $car_booking = CarBooking::find($id_car_booking);
-            if(!$car_booking) return ResultHelpers::errors('Car booking not found.', 400, false);
-        }    
-        if($id_car_business) {
+            if (!$car_booking) return ResultHelpers::errors('Car booking not found.', 400, false);
+        }
+        if ($id_car_business) {
             $car_business = CarBusiness::find($id_car_business);
-            if(!$car_business) return ResultHelpers::errors('Car business account not found.', 400, false);
-        }        
+            if (!$car_business) return ResultHelpers::errors('Car business account not found.', 400, false);
+        }
 
-        $data = CarBooking::where(function ($q) use($id_car_booking, $id_customer) {
-                $id_car_booking && $q->where('id_car_booking', $id_car_booking);
-                $id_customer && $q->where('id_customer', $id_customer);
-            })
-            ->leftjoin('car_business_fleet', function($join) use($id_car_business) {
+        $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
+            $id_car_booking && $q->where('id_car_booking', $id_car_booking);
+            $id_customer && $q->where('id_customer', $id_customer);
+        })
+            ->leftjoin('car_business_fleet', function ($join) use ($id_car_business) {
                 $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
             })
-            ->leftjoin('car_business', function($join) use($id_car_business) {
+            ->leftjoin('car_business', function ($join) use ($id_car_business) {
                 $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
                 $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
             })
@@ -657,10 +655,10 @@ class CarBusinessBookingController extends Controller
         $carbon_dropoff = Carbon::parse($dropoff_date_time);
 
         $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
-        if($diff_day == 0) $diff_day = 1;
+        if ($diff_day == 0) $diff_day = 1;
 
         $total_price = $diff_day * $car_business_fleet->price;
-        if($insurance == 1) $total_price += 40;
+        if ($insurance == 1) $total_price += 40;
 
         $data = new CarBooking();
         $data->id_customer = $id_customer;
@@ -689,7 +687,7 @@ class CarBusinessBookingController extends Controller
         $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
         $data->total_day_for_rent = $diff_day;
         $data->total_price = $total_price;
-        
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -804,7 +802,7 @@ class CarBusinessBookingController extends Controller
         $passenger_issueing_country && $data->passenger_issueing_country = $passenger_issueing_country;
         $passenger_expiry_date && $data->passenger_expiry_date = $passenger_expiry_date;
         $personal_request && $data->personal_request = $personal_request;
-        
+
         $data->save();
 
         return ResultHelpers::success('Car booking updated successfully.', 200, true);
@@ -875,7 +873,7 @@ class CarBusinessBookingController extends Controller
 
         $data = CarBookingPayment::where('id_car_booking', $id_car_booking)
             ->first();
-        if(!$data) $data = new CarBookingPayment();
+        if (!$data) $data = new CarBookingPayment();
 
         $id_car_booking && $data->id_car_booking = $id_car_booking;
         $card_name && $data->card_name = $card_name;
@@ -883,10 +881,10 @@ class CarBusinessBookingController extends Controller
         $card_type && $data->card_type = $card_type;
         $expired_date && $data->expired_date = $expired_date;
         $cvv && $data->cvv = $cvv;
-        
+
         $data->save();
 
-        if($car_booking->status < 1){
+        if ($car_booking->status < 1) {
             $car_booking->status = 1;
             $car_booking->save();
         }
@@ -1065,18 +1063,16 @@ class CarBusinessBookingController extends Controller
         $carbon_dropoff = Carbon::parse($dropoff_date_time);
 
         $diff_day = $carbon_pickup->diffInDays($carbon_dropoff);
-        if($diff_day == 0) $diff_day = 1;
+        if ($diff_day == 0) $diff_day = 1;
 
-        if($data->total_day_for_rent == $diff_day){
+        if ($data->total_day_for_rent == $diff_day) {
             $data->pickup_date_time = $carbon_pickup->copy()->toDateTimeString();
             $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
             $data->save();
 
             return ResultHelpers::success($data, 200, true);
-
-        }else{
+        } else {
             return ResultHelpers::errors('Total rental days must be the same as the previous booking!', 400, false);
         }
     }
-
 }

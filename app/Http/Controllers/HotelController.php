@@ -1239,7 +1239,7 @@ class HotelController extends Controller
         foreach ($hotels as $hotel) {
             $averageRating = $hotel->Reviews->avg('star');
 
-            if ($averageRating >= 5) {
+            if ($averageRating >=   5) {
                 $rating5 = $rating5 + 1;
             } else if ($averageRating >= 4) {
                 $rating4 = $rating4 + 1;
