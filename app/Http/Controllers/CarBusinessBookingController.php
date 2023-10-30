@@ -198,6 +198,7 @@ class CarBusinessBookingController extends Controller
         $car_brand = $requestData['car_brand'] ?? null;
         $specification = $requestData['specification'] ?? null;
         $sort_by = $requestData['sort_by'] ?? 1;
+        $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $sort = 'ASC';
         if ($sort_by == 1) $sort = "ASC";
@@ -279,7 +280,7 @@ class CarBusinessBookingController extends Controller
 
         if ($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
         else $data = $data->orderBy('car_business_fleet.rented_count', "DESC");
-        $data = $data->get();
+        $data = $data->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
     }
