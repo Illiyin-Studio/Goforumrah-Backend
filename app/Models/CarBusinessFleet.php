@@ -9,6 +9,13 @@ class CarBusinessFleet extends Model
 {
     protected $table = 'car_business_fleet';
     protected $primaryKey = 'id_car_business_fleet';
-    protected $fillable = ['id_car_business_fleet','id_car_business','fuel_type','car_brand','model','edition',
-    'transmission','aircon','quantity','total_car','price','price_pay','soft_delete'];
+    protected $fillable = [
+        'id_car_business_fleet', 'id_car_business', 'fuel_type', 'car_brand', 'model', 'edition',
+        'transmission', 'aircon', 'quantity', 'total_car', 'price', 'price_pay', 'soft_delete'
+    ];
+
+    public function Photo()
+    {
+        return $this->hasOne(CarBusinessFleetPhoto::class, 'id_car_business_fleet');
+    }
 }

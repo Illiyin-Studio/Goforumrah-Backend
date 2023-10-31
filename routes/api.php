@@ -45,6 +45,7 @@ use App\Http\Controllers\CronjobController;
 use App\Http\Controllers\AirlinePartnersController;
 use App\Http\Controllers\FlightBookingController;
 use App\Http\Controllers\CarBrandsController;
+use App\Http\Controllers\CarBusinessFleetPhotoController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\FeaturedCityController;
 use App\Http\Controllers\CitiesController;
@@ -177,6 +178,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/fleet/show', [CarBusinessController::class, 'fleetShow'])->name('car-business--fleet-show');
     Route::post('/car-business/allocate-fleet', [CarBusinessController::class, 'allocateFleet'])->name('car-business--allocate-fleet');
     Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-business--set-pricing');
+    Route::post('/car-business/car-photo/store', [CarBusinessFleetPhotoController::class, 'store'])->name('car-business--car-photo--store');
+    Route::post('/car-business/car-photo/show', [CarBusinessFleetPhotoController::class, 'show'])->name('car-business--car-photo--show');
 
     Route::post('/car-business/linked-devices/show', [CarBusinessLinkedDevicesController::class, 'show'])->name('car-business-linked-devices--show');
     Route::post('/car-business/linked-devices/logout', [CarBusinessLinkedDevicesController::class, 'logout'])->name('car-business-linked-devices--logout');

@@ -212,13 +212,16 @@ class CarBusinessBookingController extends Controller
             $price_high = $price_range[1];
         }
 
-        $data = CarBusinessFleet::where(function ($q) use ($car_brand) {
-            if ($car_brand) {
-                foreach ($car_brand as $key => $value) {
-                    $q->orwhere('car_business_fleet.car_brand', $value);
+        $data = CarBusinessFleet::with(['Photo' => function ($query) {
+            $query->select('id_car_business_fleet', 'photo');
+        }])
+            ->where(function ($q) use ($car_brand) {
+                if ($car_brand) {
+                    foreach ($car_brand as $key => $value) {
+                        $q->orwhere('car_business_fleet.car_brand', $value);
+                    }
                 }
-            }
-        })
+            })
             ->where(function ($q2) use ($specification, $price_range, $price_low, $price_high, $passenger) {
                 if ($specification) {
                     foreach ($specification as $key => $value) {
@@ -281,7 +284,6 @@ class CarBusinessBookingController extends Controller
         if ($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
         else $data = $data->orderBy('car_business_fleet.rented_count', "DESC");
         $data = $data->paginate($show_per_page);
-
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -336,7 +338,10 @@ class CarBusinessBookingController extends Controller
         $pickup_date_time = $requestData['pickup_date_time'];
         $dropoff_date_time = $requestData['dropoff_date_time'];
 
-        $data = CarBusinessFleet::leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+        $data = CarBusinessFleet::with(['Photo' => function ($query) {
+            $query->select('id_car_business_fleet', 'photo');
+        }])
+            ->leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
             ->where('car_business_fleet.soft_delete', 0)
             ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet)
             ->select([
