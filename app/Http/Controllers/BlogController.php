@@ -364,7 +364,7 @@ class BlogController extends Controller
                 }
             }
 
-            
+
             return response()->json([
                 'status_code' => 200,
                 'success' => true,
@@ -418,15 +418,17 @@ class BlogController extends Controller
         ]);
 
         $id_blog = $requestData['id_blog'] ?? null;
-        $status = $requestData['id_blog'] ?? null;
-        if (!$id_blog) return ResultHelpers::errors('id_blog required', 400, false);
-        if (!$status) return ResultHelpers::success('status is required', 400, false);
+        $status = $requestData['status'] ?? null;
 
-        if ($status > 2) return ResultHelpers::errors('status parameter must be 1/2/3', 400, false);
+        if (!$id_blog) return ResultHelpers::errors('id_blog required', 400, false);
+        if ($status === null) return ResultHelpers::errors('status is required', 400, false);
+
+        if ($status > 2) return ResultHelpers::errors('status parameter must be 0/1/2', 400, false);
 
         $blog = Blog::find($id_blog);
         if (!$blog) return ResultHelpers::errors('blog not found', 400, false);
-        $blog->status = 0;
+        $blog->status = $status;
+
         $blog->save();
 
         return ResultHelpers::success($blog, 200, true);
