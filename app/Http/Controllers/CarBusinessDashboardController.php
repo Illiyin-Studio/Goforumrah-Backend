@@ -162,12 +162,6 @@ class CarBusinessDashboardController extends Controller
      */
     public function recentOrder(Request $request)
     {
-        // $requestData = $request->only([
-        //     'id_car_business',
-        //     'start_date',
-        //     'end_date',
-        //     'sort',
-        // ]);
         $requestData = $request->only([
             'id_car_business',
             'date_range',
@@ -180,21 +174,6 @@ class CarBusinessDashboardController extends Controller
 
         $car_business = CarBusiness::find($id_car_business);
         if (!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
-
-        // $start_date && $start_date = Carbon::parse($start_date);
-        // $end_date && $end_date = Carbon::parse($end_date);
-        // if($start_date && !$end_date) $end_date = $start_date->copy();
-        // if(!$start_date && $end_date) $start_date = $end_date->copy();
-
-        // $data = CarBooking::where('car_booking.soft_delete', 0)
-        //     ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
-        //     ->where('car_business_fleet.id_car_business', $id_car_business)
-        //     ->where(function ($q) use ($start_date, $end_date){
-        //         $start_date && $q->whereDate('car_booking.pickup_date_time', '>=', $start_date);
-        //         $end_date && $q->whereDate('car_booking.dropoff_date_time', '<=', $end_date);
-        //     })
-        //     ->orderBy('car_booking.id_car_booking', $sort)
-        //     ->get();
 
         $data = CarBooking::where('car_booking.soft_delete', 0)
             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
