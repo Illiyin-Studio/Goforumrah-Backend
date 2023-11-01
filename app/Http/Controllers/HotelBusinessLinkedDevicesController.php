@@ -57,16 +57,16 @@ class HotelBusinessLinkedDevicesController extends Controller
         $hotel_business = HotelBusiness::find($id_hotel_business);
         if (!$hotel_business) return ResultHelpers::errors('Hotel Business not found.', 400, false);
 
-        $duplicateIds = AuthenticationToken::where('user_auth', 'hotelbusiness-'.$id_hotel_business)
-            ->where('useragent_info', '!=', null)
-            ->groupBy('useragent_info')
-            ->distinct('useragent_info')
-            ->orderBy('id_authentication_token', 'DESC')
-            ->pluck("id_authentication_token");
+        // $duplicateIds = AuthenticationToken::where('user_auth', 'hotelbusiness-'.$id_hotel_business)
+        //     ->where('useragent_info', '!=', null)
+        //     ->groupBy('useragent_info')
+        //     ->distinct('useragent_info')
+        //     ->orderBy('id_authentication_token', 'DESC')
+        //     ->pluck("id_authentication_token");
 
-        AuthenticationToken::where('user_auth', 'hotelbusiness-'.$id_hotel_business)
-            ->whereNotIn('id_authentication_token', $duplicateIds)
-            ->forceDelete();
+        // AuthenticationToken::where('user_auth', 'hotelbusiness-'.$id_hotel_business)
+        //     ->whereNotIn('id_authentication_token', $duplicateIds)
+        //     ->forceDelete();
 
         $data = AuthenticationToken::where('authentication_token.user_auth', 'hotelbusiness-'.$id_hotel_business)
             ->select([

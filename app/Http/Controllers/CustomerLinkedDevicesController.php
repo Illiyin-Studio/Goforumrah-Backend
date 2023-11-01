@@ -57,16 +57,16 @@ class CustomerLinkedDevicesController extends Controller
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
 
-        $duplicateIds = AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
-            ->where('useragent_info', '!=', null)
-            ->groupBy('useragent_info')
-            ->distinct('useragent_info')
-            ->orderBy('id_authentication_token', 'DESC')
-            ->pluck("id_authentication_token");
+        // $duplicateIds = AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
+        //     ->where('useragent_info', '!=', null)
+        //     ->groupBy('useragent_info')
+        //     ->distinct('useragent_info')
+        //     ->orderBy('id_authentication_token', 'DESC')
+        //     ->pluck("id_authentication_token");
 
-        AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
-            ->whereNotIn('id_authentication_token', $duplicateIds)
-            ->forceDelete();
+        // AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
+        //     ->whereNotIn('id_authentication_token', $duplicateIds)
+        //     ->forceDelete();
 
         $data = AuthenticationToken::where('authentication_token.user_auth', 'customer-'.$id_customer)
             ->select([

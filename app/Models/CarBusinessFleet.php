@@ -18,4 +18,9 @@ class CarBusinessFleet extends Model
     {
         return $this->hasOne(CarBusinessFleetPhoto::class, 'id_car_business_fleet');
     }
+
+    public function CarCompany()
+    {
+        return $this->hasOne(CarBusinessCompanyDetails::class, 'id_car_business', 'id_car_business');
+    }
 }

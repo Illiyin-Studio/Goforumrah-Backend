@@ -57,16 +57,16 @@ class AdminLinkedDevicesController extends Controller
         $admin = Admin::find($id_admin);
         if (!$admin) return ResultHelpers::errors('Admin not found.', 400, false);
 
-        $duplicateIds = AuthenticationToken::where('user_auth', 'admin-'.$id_admin)
-            ->where('useragent_info', '!=', null)
-            ->groupBy('useragent_info')
-            ->distinct('useragent_info')
-            ->orderBy('id_authentication_token', 'DESC')
-            ->pluck("id_authentication_token");
+        // $duplicateIds = AuthenticationToken::where('user_auth', 'admin-'.$id_admin)
+        //     ->where('useragent_info', '!=', null)
+        //     ->groupBy('useragent_info')
+        //     ->distinct('useragent_info')
+        //     ->orderBy('id_authentication_token', 'DESC')
+        //     ->pluck("id_authentication_token");
 
-        AuthenticationToken::where('user_auth', 'admin-'.$id_admin)
-            ->whereNotIn('id_authentication_token', $duplicateIds)
-            ->forceDelete();
+        // AuthenticationToken::where('user_auth', 'admin-'.$id_admin)
+        //     ->whereNotIn('id_authentication_token', $duplicateIds)
+        //     ->forceDelete();
 
         $data = AuthenticationToken::where('authentication_token.user_auth', 'admin-'.$id_admin)
             ->select([

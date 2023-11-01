@@ -57,16 +57,16 @@ class AgentLinkedDevicesController extends Controller
         $agent = Customer::find($id_customer);
         if (!$agent) return ResultHelpers::errors('Agent not found.', 400, false);
 
-        $duplicateIds = AuthenticationToken::where('user_auth', 'agent-'.$id_customer)
-            ->where('useragent_info', '!=', null)
-            ->groupBy('useragent_info')
-            ->distinct('useragent_info')
-            ->orderBy('id_authentication_token', 'DESC')
-            ->pluck("id_authentication_token");
+        // $duplicateIds = AuthenticationToken::where('user_auth', 'agent-'.$id_customer)
+        //     ->where('useragent_info', '!=', null)
+        //     ->groupBy('useragent_info')
+        //     ->distinct('useragent_info')
+        //     ->orderBy('id_authentication_token', 'DESC')
+        //     ->pluck("id_authentication_token");
 
-        AuthenticationToken::where('user_auth', 'agent-'.$id_customer)
-            ->whereNotIn('id_authentication_token', $duplicateIds)
-            ->forceDelete();
+        // AuthenticationToken::where('user_auth', 'agent-'.$id_customer)
+        //     ->whereNotIn('id_authentication_token', $duplicateIds)
+        //     ->forceDelete();
 
         $data = AuthenticationToken::where('authentication_token.user_auth', 'agent-'.$id_customer)
             ->select([

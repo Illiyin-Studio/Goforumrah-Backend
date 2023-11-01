@@ -13,6 +13,7 @@ use App\Models\CarBusinessLocation;
 use App\Models\Customer;
 use App\Models\CarBooking;
 use App\Models\CarBookingPayment;
+use App\Models\CarReview;
 
 class CarBusinessBookingController extends Controller
 {
@@ -362,6 +363,21 @@ class CarBusinessBookingController extends Controller
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+
+        $car_review = CarReview::rightJoin('car_booking', function ($join) use ($id_car_business_fleet) {
+            $join->on('car_booking.id_car_booking', '=',  'car_review.id_car_booking')
+                ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
+        })->avg('car_review.star');
+
+        $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
+            $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
+                ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
+        })->pluck('car_business_company_details.company_name');
+
+        $data['car_company'] = [
+            'name' => $car_company[0],
+            'rating' => $car_review
+        ];
 
         $carbon_pickup = Carbon::parse($pickup_date_time);
         $carbon_dropoff = Carbon::parse($dropoff_date_time);

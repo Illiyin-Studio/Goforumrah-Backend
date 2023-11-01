@@ -56,15 +56,15 @@ class CarBusinessDashboardController extends Controller
         $id_car_business = $requestData['id_car_business'] ?? null;
 
         $car_business = CarBusiness::find($id_car_business);
-        if(!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
+        if (!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
 
-        if($car_business->new_reservation == 1) $data['new_reservation'] = true;
+        if ($car_business->new_reservation == 1) $data['new_reservation'] = true;
         else $data['new_reservation'] = false;
 
         $now = Carbon::now();
         $first_year = $now->copy()->firstOfYear();
         $car_booking_overview = [];
-        for ($i=0; $i < 12 ; $i++) { 
+        for ($i = 0; $i < 12; $i++) {
             $this_month = $first_year->copy()->format('m');
             $car_booking_reservation_monthly = CarBooking::where('car_booking.soft_delete', 0)
                 ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
@@ -108,7 +108,7 @@ class CarBusinessDashboardController extends Controller
             ->orderBy('id_car_review', 'DESC')
             ->limit(10)
             ->avg('star');
-        
+
         $data['overview'] = $car_booking_overview;
         $data['total_car'] = $total_car;
         $data['total_rented'] = $total_rented;
@@ -132,14 +132,13 @@ class CarBusinessDashboardController extends Controller
      *      description="Returns recent order car business dashboard data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - id_car_business is required to retrieve data.
-                    <br> - start_date & end_date is <b>optional for filter</b>.
+                    <br> - date_range : <b>'today', 'weekly', 'monthly'</b>.
                     <br> - sort is for <b>sorting</b> ('ASC' & 'DESC') default 'ASC'",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_car_business", type="int", example="1"),
-     *              @OA\Property(property="start_date", type="string", example=null),
-     *              @OA\Property(property="end_date", type="string", example=null),
+     *              @OA\Property(property="date_range", type="string", example="today"),
      *              @OA\Property(property="sort", type="string", example="ASC"),
      *          )
      *      ),
@@ -163,32 +162,52 @@ class CarBusinessDashboardController extends Controller
      */
     public function recentOrder(Request $request)
     {
+        // $requestData = $request->only([
+        //     'id_car_business',
+        //     'start_date',
+        //     'end_date',
+        //     'sort',
+        // ]);
         $requestData = $request->only([
             'id_car_business',
-            'start_date',
-            'end_date',
+            'date_range',
             'sort',
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
-        $start_date = $requestData['start_date'] ?? null;
-        $end_date = $requestData['end_date'] ?? null;
         $sort = $requestData['sort'] ?? 'ASC';
+        $date_range = $requestData['date_range'] ?? null;
 
         $car_business = CarBusiness::find($id_car_business);
-        if(!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
+        if (!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
 
-        $start_date && $start_date = Carbon::parse($start_date);
-        $end_date && $end_date = Carbon::parse($end_date);
-        if($start_date && !$end_date) $end_date = $start_date->copy();
-        if(!$start_date && $end_date) $start_date = $end_date->copy();
+        // $start_date && $start_date = Carbon::parse($start_date);
+        // $end_date && $end_date = Carbon::parse($end_date);
+        // if($start_date && !$end_date) $end_date = $start_date->copy();
+        // if(!$start_date && $end_date) $start_date = $end_date->copy();
+
+        // $data = CarBooking::where('car_booking.soft_delete', 0)
+        //     ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+        //     ->where('car_business_fleet.id_car_business', $id_car_business)
+        //     ->where(function ($q) use ($start_date, $end_date){
+        //         $start_date && $q->whereDate('car_booking.pickup_date_time', '>=', $start_date);
+        //         $end_date && $q->whereDate('car_booking.dropoff_date_time', '<=', $end_date);
+        //     })
+        //     ->orderBy('car_booking.id_car_booking', $sort)
+        //     ->get();
 
         $data = CarBooking::where('car_booking.soft_delete', 0)
             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
             ->where('car_business_fleet.id_car_business', $id_car_business)
-            ->where(function ($q) use ($start_date, $end_date){
-                $start_date && $q->whereDate('car_booking.pickup_date_time', '>=', $start_date);
-                $end_date && $q->whereDate('car_booking.dropoff_date_time', '<=', $end_date);
+            ->where(function ($q) use ($date_range) {
+                if ($date_range == 'today') {
+                    $q->whereDate('car_booking.pickup_date_time', today());
+                } else if ($date_range == 'weekly') {
+                    $q->whereBetween('car_booking.pickup_date_time', [now()->startOfWeek(), now()->endOfWeek()]);
+                } else if ($date_range == 'monthly') {
+                    $q->whereYear('car_booking.pickup_date_time', now()->year);
+                    $q->whereMonth('car_booking.pickup_date_time', now()->month);
+                }
             })
             ->orderBy('car_booking.id_car_booking', $sort)
             ->get();
@@ -244,10 +263,10 @@ class CarBusinessDashboardController extends Controller
         $date = $requestData['date'] ?? null;
 
         $car_business = CarBusiness::find($id_car_business);
-        if(!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
+        if (!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
 
-        if($date) $date = Carbon::parse($date);
-        if(!$date) return ResultHelpers::errors('Date is not compatible.', 400, false);
+        if ($date) $date = Carbon::parse($date);
+        if (!$date) return ResultHelpers::errors('Date is not compatible.', 400, false);
 
         $first_month = $date->copy()->firstOfMonth();
         $day_now = $first_month->copy();
@@ -255,15 +274,15 @@ class CarBusinessDashboardController extends Controller
         $number_end_date = $date->copy()->endOfMonth()->day;
         $data = [];
 
-        for($i = 0; $i < $number_end_date; $i++){
+        for ($i = 0; $i < $number_end_date; $i++) {
             $reservation = CarBooking::where('car_booking.soft_delete', 0)
                 ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                 ->where('car_business_fleet.id_car_business', $id_car_business)
                 ->whereDate('car_booking.pickup_date_time', $day_now)
                 ->count();
 
-            $data_day['reservation'] = $reservation; 
-            $data_day['day'] = ($i + 1); 
+            $data_day['reservation'] = $reservation;
+            $data_day['day'] = ($i + 1);
             $data_day['date'] = $day_now->format('Y-m-d');
             $data_day['day_of_week'] = $day_now->dayOfWeekIso;
 
@@ -322,10 +341,10 @@ class CarBusinessDashboardController extends Controller
         $date = $requestData['date'] ?? null;
 
         $car_business = CarBusiness::find($id_car_business);
-        if(!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
+        if (!$car_business) return ResultHelpers::errors('Car Business data not found.', 400, false);
 
-        if($date) $date = Carbon::parse($date);
-        if(!$date) return ResultHelpers::errors('Date is not compatible.', 400, false);
+        if ($date) $date = Carbon::parse($date);
+        if (!$date) return ResultHelpers::errors('Date is not compatible.', 400, false);
 
         $data = CarBooking::where('car_booking.soft_delete', 0)
             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
@@ -387,9 +406,9 @@ class CarBusinessDashboardController extends Controller
         $reservation_status = $requestData['reservation_status'] ?? null;
         $note = $requestData['note'] ?? null;
 
-        if($reservation_status == null) $reservation_status = 3;
+        if ($reservation_status == null) $reservation_status = 3;
         $data = CarBooking::find($id_car_booking);
-        if(!$data) return ResultHelpers::errors('Car Booking data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Car Booking data not found.', 400, false);
 
         $reservation_status && $data->reservation_status = $reservation_status;
         $note && $data->note = $note;

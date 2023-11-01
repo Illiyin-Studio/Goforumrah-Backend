@@ -57,16 +57,16 @@ class CarBusinessLinkedDevicesController extends Controller
         $car_business = CarBusiness::find($id_car_business);
         if (!$car_business) return ResultHelpers::errors('car Business not found.', 400, false);
 
-        $duplicateIds = AuthenticationToken::where('user_auth', 'carbusiness-'.$id_car_business)
-            ->where('useragent_info', '!=', null)
-            ->groupBy('useragent_info')
-            ->distinct('useragent_info')
-            ->orderBy('id_authentication_token', 'DESC')
-            ->pluck("id_authentication_token");
+        // $duplicateIds = AuthenticationToken::where('user_auth', 'carbusiness-'.$id_car_business)
+        //     ->where('useragent_info', '!=', null)
+        //     ->groupBy('useragent_info')
+        //     ->distinct('useragent_info')
+        //     ->orderBy('id_authentication_token', 'DESC')
+        //     ->pluck("id_authentication_token");
 
-        AuthenticationToken::where('user_auth', 'carbusiness-'.$id_car_business)
-            ->whereNotIn('id_authentication_token', $duplicateIds)
-            ->forceDelete();
+        // AuthenticationToken::where('user_auth', 'carbusiness-'.$id_car_business)
+        //     ->whereNotIn('id_authentication_token', $duplicateIds)
+        //     ->forceDelete();
 
         $data = AuthenticationToken::where('authentication_token.user_auth', 'carbusiness-'.$id_car_business)
             ->select([
