@@ -69,6 +69,8 @@ class CustomerReviewController extends Controller
                 'id_hotel',
                 'id_hotel_layout',
                 'reservation_status',
+                'checkin',
+                'checkout',
                 DB::raw('"hotel" as review_tipe'),
             ])
             ->get();

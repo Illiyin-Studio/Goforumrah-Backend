@@ -83,7 +83,7 @@ class CarBusinessFleetPhotoController extends Controller
             $data->soft_delete = 0;
         }
 
-        if ($data->image) Storage::disk('public')->delete($data->photo);
+        if ($data->photo) Storage::disk('public')->delete($data->photo);
         $image_64 = $photo; //your base64 encoded data
 
         $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf

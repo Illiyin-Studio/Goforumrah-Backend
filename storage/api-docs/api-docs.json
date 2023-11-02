@@ -2642,6 +2642,79 @@
                 }
             }
         },
+        "/car-business/store-v2": {
+            "post": {
+                "tags": [
+                    "Car Business Account"
+                ],
+                "summary": "Store new or update car business with profile icon",
+                "description": "Returns car business data",
+                "operationId": "storeCarBusinessV2",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_car_business object for create new data Car Business <b>or</b>\r\n                    <br> - Fill in the id_car_business object for update data Car Business\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - status (0 = need verification, 1 = verified)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+62896875448312"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": null
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    },
+                                    "profile_photo": {
+                                        "type": "string",
+                                        "example": "photo3_base64"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/login": {
             "post": {
                 "tags": [
