@@ -85,12 +85,17 @@ class AdminHotelBusinessController extends Controller
      *      description="Returns hotel partner data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).
-                    <br> - limit is for set limit retrive data.",
+                    <br> - limit is for set limit retrive data.
+                    <br> - <b>filter</b> ( 0 = today, 1 = this week, 2 = this Month, 3 = this year )
+                    <br> - <b>search</b> ( search for Business Name and Location)
+                    <br> - remove <b>Filter</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
+     *              @OA\Property(property="filter", type="int", example="1"),
+     *              @OA\Property(property="search", type="string", example="Sheraton"),
      *          )
      *      ),
      *      @OA\Response(
@@ -116,27 +121,52 @@ class AdminHotelBusinessController extends Controller
         $requestData = $request->only([
             'status',
             'show_per_page',
+            'filter',
+            'search'
         ]);
 
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
+        $filter  = $requestData['filter'] ?? null;
+        $search = $requestData['search'] ?? null;
 
-        $data = Hotel::where(function($q) use($status){
-                $status != null && $q->where('hotel.status', $status);
-            })
-            ->where('hotel.soft_delete', 0)
-            ->rightJoin('hotel_layout', function($join) {
+        $data = Hotel::where(function ($q) use ($status) {
+            $status != null && $q->where('hotel.status', $status);
+        });
+
+        if ($filter) {
+            if ($filter === 0) {
+                $data->whereDate('hotel.updated_at', now());
+            } else if ($filter === 1) {
+                $data->whereBetween('hotel.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 2) {
+                $data->whereYear('hotel.updated_at', now()->year)
+                    ->whereMonth('hotel.updated_at', now()->month);
+            } else if ($filter === 3) {
+                $data->whereYear('hotel.updated_at', now()->year);
+            }
+        }
+
+        if ($search) {
+            $data->where(function ($query) use ($search) {
+                $query->where('hotel.property_name', 'like', "%$search%")
+                    ->orWhere('hotel.street_address', 'like', "%$search%");
+            });
+        }
+
+        $data = $data->where('hotel.soft_delete', 0)
+            ->rightJoin('hotel_layout', function ($join) {
                 $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel')
                     ->orderBy('hotel_layout.price', 'ASC');
             })
-            ->leftJoin('hotel_facilities', function($join) {
+            ->leftJoin('hotel_facilities', function ($join) {
                 $join->on('hotel_facilities.id_hotel', '=', 'hotel.id_hotel');
             })
-            ->leftJoin('hotel_booking', function($join) {
+            ->leftJoin('hotel_booking', function ($join) {
                 $join->on('hotel_booking.id_hotel', '=', 'hotel.id_hotel');
                 $join->leftJoin('hotel_review', 'hotel_review.id_hotel_booking', '=', 'hotel_booking.id_hotel_booking');
             })
-            ->with(['HotelPhoto','HotelBusiness'])
+            ->with(['HotelPhoto', 'HotelBusiness'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
@@ -155,17 +185,16 @@ class AdminHotelBusinessController extends Controller
                 'hotel_facilities.breakfast',
                 'hotel_facilities.facilities',
                 DB::raw('AVG(hotel_review.star) AS customer_rating')
-            ])
-            ->groupBy('hotel.id_hotel')
+            ])->groupBy('hotel.id_hotel')
             ->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
             $last_active = AuthenticationToken::where('soft_delete', 0)
-                ->where('user_auth', 'hotelbusiness-'.$value->id_hotel_business)
+                ->where('user_auth', 'hotelbusiness-' . $value->id_hotel_business)
                 ->orderBy('id_authentication_token', 'DESC')
                 ->first();
 
-            if(!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
+            if (!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
             else $value['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
         }
 
@@ -281,7 +310,7 @@ class AdminHotelBusinessController extends Controller
         $id_hotel = $requestData['id_hotel'] ?? null;
 
         $hotel = Hotel::where('hotel.soft_delete', 0)
-            ->with(['HotelPhoto','HotelLayout.HotelBed','HotelFacilities','HotelAmenities','HotelBusiness'])
+            ->with(['HotelPhoto', 'HotelLayout.HotelBed', 'HotelFacilities', 'HotelAmenities', 'HotelBusiness'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
@@ -303,11 +332,11 @@ class AdminHotelBusinessController extends Controller
         if (!$hotel) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         $last_active = AuthenticationToken::where('soft_delete', 0)
-            ->where('user_auth', 'hotelbusiness-'.$hotel->id_hotel_business)
+            ->where('user_auth', 'hotelbusiness-' . $hotel->id_hotel_business)
             ->orderBy('id_authentication_token', 'DESC')
             ->first();
 
-        if(!$last_active) $hotel['last_active'] = Carbon::parse($hotel->updated_at)->diffForHumans();
+        if (!$last_active) $hotel['last_active'] = Carbon::parse($hotel->updated_at)->diffForHumans();
         else $hotel['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
 
         $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
@@ -425,58 +454,56 @@ class AdminHotelBusinessController extends Controller
         if (!$hotel) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         $now = Carbon::now();
-        if($filter == 1){
+        if ($filter == 1) {
             $day_now = $now->copy()->startOfWeek();
             $data = [];
 
-            for($i = 0; $i < 7; $i++){
+            for ($i = 0; $i < 7; $i++) {
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
                     ->whereDate('created_at', $day_now)
-                    ->sum('price_amount'); 
+                    ->sum('price_amount');
 
-                $data_month['revenue'] = $revenue; 
+                $data_month['revenue'] = $revenue;
                 $data_month['label'] = $day_now->copy()->format('D');
-                $data_month['label_number'] = ($i+1); 
+                $data_month['label_number'] = ($i + 1);
                 $data_month['date'] = $day_now->copy()->format('Y-m-d');
 
                 array_push($data, $data_month);
                 $day_now = $day_now->addDays(1);
             }
-
-        }else if($filter == 2){
+        } else if ($filter == 2) {
             $total_header = $now->copy()->endOfMonth()->weekOfMonth;
             $start_week = $now->copy()->firstOfMonth()->startOfWeek();
             $end_week = $now->copy()->firstOfMonth()->endOfWeek();
             $data = [];
 
-            for($i = 1; $i <= $total_header; $i++){
-                if($i == 1) $start_week = $now->copy()->firstOfMonth();
-                if($i == $total_header) $end_week = $now->copy()->endOfMonth();
+            for ($i = 1; $i <= $total_header; $i++) {
+                if ($i == 1) $start_week = $now->copy()->firstOfMonth();
+                if ($i == $total_header) $end_week = $now->copy()->endOfMonth();
 
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
                     ->whereDate('created_at', '>=', $start_week)
-                    ->whereDate('created_at', '<=', $end_week) 
-                    ->sum('price_amount'); 
+                    ->whereDate('created_at', '<=', $end_week)
+                    ->sum('price_amount');
 
-                $data_month['revenue'] = $revenue; 
-                $data_month['label'] = 'Week-'.($i); 
-                $data_month['label_number'] = ($i); 
+                $data_month['revenue'] = $revenue;
+                $data_month['label'] = 'Week-' . ($i);
+                $data_month['label_number'] = ($i);
 
                 array_push($data, $data_month);
                 $start_week = $start_week->addWeeks(1)->startOfWeek();
                 $end_week = $end_week->addWeeks(1)->endOfWeek();
             }
-
-        }else{
+        } else {
             $month_name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             $month_now = $now->copy()->firstOfYear();
             $data = [];
 
-            for($i = 0; $i < 12; $i++){
+            for ($i = 0; $i < 12; $i++) {
                 $first_month = $month_now->copy()->firstOfMonth();
                 $end_month = $month_now->copy()->endOfMonth();
 
@@ -484,12 +511,12 @@ class AdminHotelBusinessController extends Controller
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
                     ->whereDate('created_at', '>=', $first_month)
-                    ->whereDate('created_at', '<=', $end_month) 
-                    ->sum('price_amount'); 
+                    ->whereDate('created_at', '<=', $end_month)
+                    ->sum('price_amount');
 
-                $data_month['revenue'] = $revenue; 
-                $data_month['label'] = $month_name[$i]; 
-                $data_month['label_number'] = ($i + 1); 
+                $data_month['revenue'] = $revenue;
+                $data_month['label'] = $month_name[$i];
+                $data_month['label_number'] = ($i + 1);
 
                 array_push($data, $data_month);
                 $month_now = $month_now->addMonths(1);

@@ -13,6 +13,7 @@ use App\Models\CarBusinessLocation;
 use App\Models\Customer;
 use App\Models\CarBooking;
 use App\Models\CarBookingPayment;
+use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarReview;
 
 class CarBusinessBookingController extends Controller
@@ -136,6 +137,7 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="price_range", type="string", example="100-1000"),
      *              @OA\Property(property="passenger", type="int", example="2"),
      *              @OA\Property(property="sort_by", type="int", example="1"),
+     *              @OA\Property(property="show_per_page", type="int", example="10"),
      *              @OA\Property(
      *                  property="supplier",
      *                  type="array",
@@ -187,6 +189,7 @@ class CarBusinessBookingController extends Controller
             'car_brand',
             'specification',
             'sort_by',
+            'show_per_page'
         ]);
 
         $autocomplete = $requestData['autocomplete'] ?? null;
@@ -378,6 +381,19 @@ class CarBusinessBookingController extends Controller
             'name' => $car_company[0],
             'rating' => $car_review
         ];
+
+        $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $id_car_business_fleet)
+            ->leftJoin('car_facilities', 'car_business_fleet_facilities.id_car_facilities', '=', 'car_facilities.id_car_facilities')
+            ->where('car_business_fleet_facilities.soft_delete', 0)
+            ->orderBy('car_business_fleet_facilities.id_fleet_facilities', 'ASC')
+            ->select([
+                'car_business_fleet_facilities.status',
+                'car_business_fleet_facilities.amount',
+                'car_facilities.name_facility',
+            ])
+            ->get();
+
+        $data['car_facilities'] = $car_facilities;
 
         $carbon_pickup = Carbon::parse($pickup_date_time);
         $carbon_dropoff = Carbon::parse($dropoff_date_time);

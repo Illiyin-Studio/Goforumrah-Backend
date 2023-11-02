@@ -1036,7 +1036,7 @@
                 "description": "Returns hotel partner data",
                 "operationId": "hotelPartnerAdminHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.\r\n                    <br> - <b>filter</b> ( 0 = today, 1 = this week, 2 = this Month, 3 = this year )\r\n                    <br> - <b>search</b> ( search for Business Name and Location)\r\n                    <br> - remove <b>Filter</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1049,6 +1049,14 @@
                                     "show_per_page": {
                                         "type": "integer",
                                         "example": "10"
+                                    },
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "Sheraton"
                                     }
                                 },
                                 "type": "object"
@@ -3091,6 +3099,10 @@
                                     "sort_by": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
                                     },
                                     "supplier": {
                                         "type": "array",
