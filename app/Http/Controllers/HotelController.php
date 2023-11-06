@@ -245,6 +245,12 @@ class HotelController extends Controller
      *                  @OA\Items(type="double"),
      *              ),
      *              @OA\Property(
+     *                  property="review_rating",
+     *                  type="array",
+     *                  example={"4.5","5"},
+     *                  @OA\Items(type="double"),
+     *              ),
+     *              @OA\Property(
      *                  property="region",
      *                  type="array",
      *                  example={"Saudi Arabia","Yordania"},
@@ -300,6 +306,7 @@ class HotelController extends Controller
             'number_of_person',
             'price_range',
             'star_rating',
+            'review_rating',
             'region',
             'benefits',
             'room_facilities',
@@ -315,6 +322,7 @@ class HotelController extends Controller
         $number_of_person = $requestData['number_of_person'] ?? 1;
         $price_range = $requestData['price_range'] ?? null;
         $star_rating = $requestData['star_rating'] ?? null;
+        $review_rating = $requestData['review_rating'] ?? null;
         $region = $requestData['region'] ?? null;
         $benefits = $requestData['benefits'] ?? null;
         $room_facilities = $requestData['room_facilities'] ?? null;
@@ -347,6 +355,7 @@ class HotelController extends Controller
             $order_type = 'DESC';
         }
 
+
         $data = Hotel::where(function ($q) use ($city, $property_type) {
             $city && $q->where('hotel.city', $city);
 
@@ -368,6 +377,24 @@ class HotelController extends Controller
                                 $q->orwhere(function ($q2) use ($math_rating) {
                                     $q2->where('hotel.star_rating', '>=', $math_rating);
                                     $q2->where('hotel.star_rating', '<', (int)($math_rating + 1));
+                                });
+                            }
+                        }
+                    }
+                }
+            })
+            ->where(function ($q) use ($review_rating) {
+                if ($review_rating) {
+                    foreach ($review_rating as $key_rating => $sr) {
+                        if ($sr) {
+                            $math_rating = floor($sr);
+                            if ($key_rating === 0 && $sr) {
+                                $q->where('hotel_review.star', '>=', $math_rating);
+                                $q->where('hotel_review.star', '<', (int)($math_rating + 1));
+                            } else {
+                                $q->orwhere(function ($q2) use ($math_rating) {
+                                    $q2->where('hotel_review.star', '>=', $math_rating);
+                                    $q2->where('hotel_review.star', '<', (int)($math_rating + 1));
                                 });
                             }
                         }

@@ -15,6 +15,102 @@
         }
     ],
     "paths": {
+        "/admin-agent/statistic": {
+            "get": {
+                "tags": [
+                    "Admin Agent"
+                ],
+                "summary": "Show list of  agent statistic",
+                "description": "Returns agent statistic data",
+                "operationId": "adminAgentStatistic",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-booking/summary": {
+            "get": {
+                "tags": [
+                    "Admin Car Booking"
+                ],
+                "summary": "Admin Car Booking Summary data",
+                "operationId": "adaminCarBookingSummary",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-car-booking/data": {
+            "post": {
+                "tags": [
+                    "Admin Car Booking"
+                ],
+                "summary": "admin car booking data",
+                "description": "Returns admin car booking data",
+                "operationId": "adminCarBookingData",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-car-business/car-partner-statistic": {
             "get": {
                 "tags": [
@@ -48,12 +144,16 @@
                 "description": "Returns car partner data",
                 "operationId": "carPartnerAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - limit is for set limit retrive data.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
                                     "status": {
                                         "type": "integer",
                                         "example": null
@@ -825,120 +925,32 @@
                 }
             }
         },
-        "/admin-hotel-booking/show-all": {
-            "get": {
-                "tags": [
-                    "Admin Hotel Booking"
-                ],
-                "summary": "Show all hotel booking",
-                "description": "Returns all hotel booking Data",
-                "operationId": "adminHotelBookingShowAll",
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/admin-hotel-booking/ongoing": {
-            "get": {
-                "tags": [
-                    "Admin Hotel Booking"
-                ],
-                "summary": "Show ongoing hotel booking",
-                "description": "Returns ongoing hotel booking Data",
-                "operationId": "adminHotelBookingOngoing",
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/admin-hotel-booking/complete": {
-            "get": {
-                "tags": [
-                    "Admin Hotel Booking"
-                ],
-                "summary": "Show hotel booking complete data",
-                "description": "Returnshotel booking  complete Data",
-                "operationId": "adminHotelBookingComplete",
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/admin-hotel-booking/canceled": {
-            "get": {
-                "tags": [
-                    "Admin Hotel Booking"
-                ],
-                "summary": "Show hotel booking canceled data",
-                "description": "Returnshotel booking canceled Data",
-                "operationId": "adminHotelBookingCanceled",
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/admin-hotel-booking/filter": {
+        "/admin-hotel-booking/data": {
             "post": {
                 "tags": [
                     "Admin Hotel Booking"
                 ],
-                "summary": "show hotel booking by weekly, monthly and yearly",
-                "description": "Returns hotel booking data",
-                "operationId": "adminHotelBookingFilter",
+                "summary": "admin hotel booking data",
+                "description": "Returns admin hotel booking data",
+                "operationId": "adminHotelBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>filter_by</b> is <b>required</b><br>\r\n                - example key : <b>'week'</b>, <b>'month'</b> and <b>'year'</b> <br>\r\n     * ",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "filter_by": {
-                                        "type": "string",
-                                        "example": "week/month/year"
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
                                     }
                                 },
                                 "type": "object"
@@ -9409,6 +9421,16 @@
                                         "example": "100-1000"
                                     },
                                     "star_rating": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "double"
+                                        },
+                                        "example": [
+                                            "4.5",
+                                            "5"
+                                        ]
+                                    },
+                                    "review_rating": {
                                         "type": "array",
                                         "items": {
                                             "type": "double"

@@ -61,154 +61,26 @@ class AdminHotelBookingController extends Controller
         return ResultHelpers::success($summary, 200, true);
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/admin-hotel-booking/show-all",
-     *      operationId="adminHotelBookingShowAll",
-     *      tags={"Admin Hotel Booking"},
-     *      summary="Show all hotel booking",
-     *      description="Returns all hotel booking Data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
 
-    public function showAll()
-    {
 
-        $bookings = HotelBooking::get();
-        return ResultHelpers::success($bookings, 200, true);
-    }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/admin-hotel-booking/ongoing",
-     *      operationId="adminHotelBookingOngoing",
-     *      tags={"Admin Hotel Booking"},
-     *      summary="Show ongoing hotel booking",
-     *      description="Returns ongoing hotel booking Data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-
-    public function onGoing()
-    {
-        $bookings = HotelBooking::where('status', 1)->get();
-        return ResultHelpers::success($bookings, 200, true);
-    }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/admin-hotel-booking/complete",
-     *      operationId="adminHotelBookingComplete",
-     *      tags={"Admin Hotel Booking"},
-     *      summary="Show hotel booking complete data",
-     *      description="Returnshotel booking  complete Data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-
-    public function complete()
-    {
-        $bookings = HotelBooking::where('status', 2)->get();
-        return ResultHelpers::success($bookings, 200, true);
-    }
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/admin-hotel-booking/canceled",
-     *      operationId="adminHotelBookingCanceled",
-     *      tags={"Admin Hotel Booking"},
-     *      summary="Show hotel booking canceled data",
-     *      description="Returnshotel booking canceled Data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-
-    public function canceled()
-    {
-        $bookings = HotelBooking::where('status', 4)->get();
-        return ResultHelpers::success($bookings, 200, true);
-    }
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/admin-hotel-booking/filter",
-     *      operationId="adminHotelBookingFilter",
+     *      path="/admin-hotel-booking/data",
+     *      operationId="adminHotelBookingData",
      *      tags={"Admin Hotel Booking"},
-     *      summary="show hotel booking by weekly, monthly and yearly",
-     *      description="Returns hotel booking data",
+     *      summary="admin hotel booking data",
+     *      description="Returns admin hotel booking data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>filter_by</b> is <b>required</b><br>
-                - example key : <b>'week'</b>, <b>'month'</b> and <b>'year'</b> <br>
-     * ",
+     *          description="<b>Note:</b><br>
+                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="filter_by", type="string", example="week/month/year"),
+     *              @OA\Property(property="filter", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="1"),
+     *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
      *      @OA\Response(
@@ -230,36 +102,37 @@ class AdminHotelBookingController extends Controller
      * )
      */
 
-    public function filter(Request $request)
-    {
+     public function data(Request $request)
+     {
+         $requestData = $request->only([
+             'status',
+             'filter',
+             'show_per_page'
+         ]);
+ 
+         $filter = $requestData['filter'] ?? null;
+         $status = $requestData['status'] ?? null;
+         $show_per_page = $requestData['show_per_page'] ?? 10;
+ 
+         $data = HotelBooking::where('soft_delete', 0);
+         if ($filter) {
+             if ($filter === 1) {
+                 $data->whereDate('hotel_booking.updated_at', now());
+             } else if ($filter === 2) {
+                 $data->whereBetween('hotel_booking.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+             } else if ($filter === 3) {
+                 $data->whereYear('hotel_booking.updated_at', now()->year)
+                     ->whereMonth('hotel_booking.updated_at', now()->month);
+             }
+         }
+         if ($status) {
+             $data->where('status', $status);
+         }
+         $data = $data->paginate($show_per_page);
+ 
+         return ResultHelpers::success($data, 200, true);
+     }
 
-        $requestData = $request->only(['filter_by']);
-        $filter_by = $requestData['filter_by'] ?? null;
-
-        if (!$filter_by) {
-            return ResultHelpers::errors('filter_by is required', 400, false);
-        }
-
-        $currentDate = Carbon::now();
-        $currentWeekStartDate = now()->startOfWeek();
-        $currentWeekEndDate = now()->endOfWeek();
-        $month = $currentDate->month;
-        $year = $currentDate->year;
-
-        if ($filter_by === 'week') {
-            $bookings = HotelBooking::whereBetween('created_at', [$currentWeekStartDate, $currentWeekEndDate])->get();
-        } elseif ($filter_by === 'month') {
-            $bookings = HotelBooking::whereMonth('created_at', $month)->get();
-        } elseif ($filter_by === 'year') {
-            $bookings = HotelBooking::whereYear('created_at', $year)->get();
-        } else {
-            return ResultHelpers::errors('filter_by must be week/month/year', 400, false);
-        }
-        if (count($bookings) === 0) {
-            return ResultHelpers::errors("bookings by $filter_by is empty", 400, false);
-        }
-        return ResultHelpers::success($bookings, 200, true);
-    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

@@ -86,11 +86,13 @@ class AdminCarBusinessController extends Controller
      *      summary="Show list of car partner",
      *      description="Returns car partner data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).
-                    <br> - limit is for set limit retrive data.",
+     *          description="<b>Note:</b><br>
+                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
+                 - limit is for set limit retrive data.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
@@ -116,10 +118,12 @@ class AdminCarBusinessController extends Controller
     public function carPartner(Request $request)
     {
         $requestData = $request->only([
+            'filter',
             'status',
             'show_per_page',
         ]);
 
+        $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
@@ -135,8 +139,19 @@ class AdminCarBusinessController extends Controller
                 'car_business.email',
                 'car_business.phone',
                 'car_business.status',
-            ])
-            ->paginate($show_per_page);
+            ]);
+
+            if ($filter) {
+                if ($filter === 1) {
+                    $data->whereDate('car_business.updated_at', now());
+                } else if ($filter === 2) {
+                    $data->whereBetween('car_business.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                } else if ($filter === 3) {
+                    $data->whereYear('car_business.updated_at', now()->year)
+                        ->whereMonth('car_business.updated_at', now()->month);
+                }
+            }
+            $data = $data->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
             $last_active = AuthenticationToken::where('soft_delete', 0)
