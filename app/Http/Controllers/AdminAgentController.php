@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
 use App\Models\AuthenticationToken;
+use App\Models\CarBooking;
 use App\Models\Customer;
+use App\Models\HotelBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -192,6 +194,7 @@ class AdminAgentController extends Controller
 
         $agent = Customer::join('customer_personal', 'customer.id_customer', 'customer_personal.id_customer');
         $personal = $agent->select([
+            'customer.id_customer',
             'customer_personal.fullname',
             'customer_personal.email',
             'customer_personal.profile_photo',
@@ -199,15 +202,13 @@ class AdminAgentController extends Controller
             'customer.created_at as joined'
         ])->find($id_agent);
 
-        if (!$personal) return ResultHelpers::errors('agent not found', 400, false);
+        if (!$personal) return ResultHelpers::errors('agent personal info not found, please update', 400, false);
         $data['personal_info'] = $personal;
 
         $last_active = AuthenticationToken::where('user_auth', "customer-$id_agent")->latest()->first();
-        $data['personal_info']['last_active'] = $last_active ? $last_active->updated_at : $agent->created_at;
+        $data['personal_info']['last_active'] = $last_active ? $last_active->updated_at : "-";
 
-        return ResultHelpers::success($data, 200, true);
-
-        $bookingList = [
+        $sales_overview = [
             'January' =>  '',
             'February' => '',
             'March' => '',
@@ -221,5 +222,44 @@ class AdminAgentController extends Controller
             'November' => '',
             'December' => ''
         ];
+
+
+        foreach ($sales_overview as $month => $value) {
+            $monthNumber = array_search($month, array_keys($sales_overview)) + 1;
+
+            $total_booking_hotel = HotelBooking::where('soft_delete', 0)
+                ->whereYear('created_at', now()->year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $total_booking_car = CarBooking::where('soft_delete', 0)
+                ->whereYear('created_at', now()->year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $sales_overview[$month] = $total_booking_hotel + $total_booking_car;
+        }
+
+        $data['sales_overview'] = $sales_overview;
+
+        $hotel_boking = HotelBooking::where('soft_delete', 0)
+            ->where('id_customer', $id_agent)
+            ->select([
+                'id_hotel_booking',
+                'fullname',
+                'checkin',
+                'status'
+            ])->selectRaw("'hotel' as booking_type")->get();
+
+        $car_booking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
+            ->select([
+                'id_car_booking',
+                'fullname',
+                'pickup_date_time',
+                'status'
+            ])->selectRaw("'car' as booking_type")->get();
+
+        $data['booking_data'] = $hotel_boking->merge($car_booking);
+        return ResultHelpers::success($data, 200, true);
     }
 }
