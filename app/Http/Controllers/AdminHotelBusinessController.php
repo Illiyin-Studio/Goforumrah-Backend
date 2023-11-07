@@ -86,7 +86,7 @@ class AdminHotelBusinessController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).
                     <br> - limit is for set limit retrive data.
-                    <br> - <b>filter</b> ( 0 = today, 1 = this week, 2 = this Month, 3 = this year )
+                    <br> - <b>filter</b> ( 1 = today, 2 = this week, 3 = this Month, 4 = this year )
                     <br> - <b>search</b> ( search for Business Name and Location)
                     <br> - remove <b>Filter</b>",
      *          required=true,
@@ -127,7 +127,7 @@ class AdminHotelBusinessController extends Controller
 
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
-        $filter  = $requestData['filter'] ?? null;
+        $filter  = $requestData['filter'] ?? 1;
         $search = $requestData['search'] ?? null;
 
         $data = Hotel::where(function ($q) use ($status) {
@@ -135,14 +135,14 @@ class AdminHotelBusinessController extends Controller
         });
 
         if ($filter) {
-            if ($filter === 0) {
+            if ($filter === 1) {
                 $data->whereDate('hotel.updated_at', now());
-            } else if ($filter === 1) {
-                $data->whereBetween('hotel.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
             } else if ($filter === 2) {
+                $data->whereBetween('hotel.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 3) {
                 $data->whereYear('hotel.updated_at', now()->year)
                     ->whereMonth('hotel.updated_at', now()->month);
-            } else if ($filter === 3) {
+            } else if ($filter === 4) {
                 $data->whereYear('hotel.updated_at', now()->year);
             }
         }

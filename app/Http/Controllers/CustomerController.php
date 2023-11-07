@@ -17,6 +17,7 @@ use App\Models\CustomerPersonal;
 use App\Models\CustomerPayment;
 use App\Models\CustomerNotification;
 use App\Models\AuthenticationToken;
+use Illuminate\Support\Facades\Storage;
 
 class CustomerController extends Controller
 {
@@ -307,6 +308,7 @@ class CustomerController extends Controller
      *              @OA\Property(property="address", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
      *              @OA\Property(property="city", type="string", example="Mecca"),
      *              @OA\Property(property="postcode", type="string", example="15121"),
+     *              @OA\Property(property="profile_photo", type="string", example="base64_image"),
      *          )
      *      ),
      *      @OA\Response(
@@ -342,6 +344,7 @@ class CustomerController extends Controller
             'address',
             'city',
             'postcode',
+            'profile_photo'
         ]);
 
         $id_customer = $requestData['id_customer'] ?? null;
@@ -356,6 +359,7 @@ class CustomerController extends Controller
         $address = $requestData['address'] ?? null;
         $city = $requestData['city'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
+        $profile_photo = $requestData['profile_photo'] ?? null;
 
         if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
         $customer = Customer::find($id_customer);
@@ -378,6 +382,32 @@ class CustomerController extends Controller
         $address && $data->address = $address;
         $city && $data->city = $city;
         $postcode && $data->postcode = $postcode;
+
+        if($profile_photo !== null){
+            try {
+                if ($data->profile_photo) Storage::disk('public')->delete($data->profile_photo);
+                $image_64 = $profile_photo; //your base64 encoded data
+
+                $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
+                // find substring fro replace here eg: data:image/png;base64,
+
+                $image = str_replace($replace, '', $image_64);
+
+                $image = str_replace(' ', '+', $image);
+
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'customer_profile/' . $image_name;
+
+                Storage::disk('public')->put($image_path, base64_decode($image));
+                $data->profile_photo = $image_path;
+            } catch (\Throwable $th) {
+                // throw $th;
+            }
+        }
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
