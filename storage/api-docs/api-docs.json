@@ -991,6 +991,71 @@
                 }
             }
         },
+        "/admin-dashboard/summary": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show data summary of admin dashboard",
+                "description": "Retursn summary data total revenue, total customer, visitors, total partner",
+                "operationId": "adminDashboardSummary",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-dashboard/booking-overview": {
+            "post": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "admin dashboard booking overview",
+                "description": "Returns booking overview for dashboard",
+                "operationId": "adminDashboardBookingOverview",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/summary": {
             "get": {
                 "tags": [

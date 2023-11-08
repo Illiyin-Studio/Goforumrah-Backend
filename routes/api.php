@@ -19,6 +19,7 @@ use App\Http\Controllers\HotelBusinessReservationController;
 use App\Http\Controllers\AdminHotelBusinessController;
 use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\AdminCustomerController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminHotelBookingController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
@@ -328,6 +329,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-business/fleet-photo/show', [AdminCarBusinessController::class, 'showFleetPhoto'])->name('admin-car-business--fleet-photo-show');
     Route::post('/admin-car-business/fleet-photo/store', [AdminCarBusinessController::class, 'storeFleetPhoto'])->name('admin-car-business--fleet-photo-store');
     Route::post('/admin-car-business/fleet-photo/delete', [AdminCarBusinessController::class, 'deleteFleetPhoto'])->name('admin-car-business--fleet-photo-delete');
+
+    Route::get('/admin-dashboard/summary', [AdminDashboardController::class , 'summary'])->name('admin-dashboard--summary');
+    Route::post('/admin-dashboard/booking-overview', [AdminDashboardController::class , 'bookingOverview'])->name('admin-dashboard--booking-overview');
 
     Route::get('/admin-car-booking/summary', [AdminCarBookingController::class, 'summary'])->name('admin-car-booking--summary');
     Route::post('/admin-car-booking/data', [AdminCarBookingController::class, 'data'])->name('admin-car-booking--data');

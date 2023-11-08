@@ -242,24 +242,50 @@ class AdminAgentController extends Controller
 
         $data['sales_overview'] = $sales_overview;
 
-        $hotel_boking = HotelBooking::where('soft_delete', 0)
-            ->where('id_customer', $id_agent)
-            ->select([
-                'id_hotel_booking',
-                'fullname',
-                'checkin',
-                'status'
-            ])->selectRaw("'hotel' as booking_type")->get();
+        $hotel_booking = HotelBooking::where('soft_delete', 0)
+            ->where('id_customer', $id_agent);
 
-        $car_booking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
-            ->select([
-                'id_car_booking',
-                'fullname',
-                'pickup_date_time',
-                'status'
-            ])->selectRaw("'car' as booking_type")->get();
+        $hotel_booking_data = $hotel_booking->select([
+            'id_hotel_booking',
+            'fullname',
+            'checkin',
+            'status'
+        ])->selectRaw("'hotel' as booking_type")->get();
 
-        $data['booking_data'] = $hotel_boking->merge($car_booking);
+        $car_booking = CarBooking::where('soft_delete', 0)
+            ->where('id_customer', $id_agent);
+
+        $car_booking_data = $car_booking->select([
+            'id_car_booking',
+            'fullname',
+            'pickup_date_time',
+            'status'
+        ])->selectRaw("'car' as booking_type")->get();
+
+        $data['booking_data'] = $hotel_booking_data->merge($car_booking_data);
+
+        $priceHotel = $hotel_booking->select('price_amount')->get();
+        $priceCar = $car_booking->select('total_price')->get();
+        $totalPriceHotel = 0;
+        $totalPriceCar = 0;
+
+        foreach ($priceHotel as $price) {
+            $totalPriceHotel += $price->price_amount;
+        }
+
+        foreach ($priceCar as $price) {
+            $totalPriceCar += $price->total_price;
+        }
+
+        $totalBooking = $hotel_booking->count() + $car_booking->count();
+        $completeBooking = $hotel_booking->where('status', 2)->count() + $car_booking->where('status', 2)->count();
+        $canceledBooking = $hotel_booking->where('status', 4)->count() + $car_booking->where('status', 4)->count();
+
+        $data['monthly_overview']['transaction'] = $totalPriceCar + $totalPriceHotel;
+        $data['monthly_overview']['total_booking'] = $totalBooking;
+        $data['monthly_overview']['complete_booking'] = $completeBooking;
+        $data['monthly_overview']['canceled_booking'] = $canceledBooking;
+
         return ResultHelpers::success($data, 200, true);
     }
 }
