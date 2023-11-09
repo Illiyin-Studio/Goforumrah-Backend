@@ -1024,13 +1024,17 @@
                 "description": "Returns booking overview for dashboard",
                 "operationId": "adminDashboardBookingOverview",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>",
+                    "description": "<b>Note:</b><br>\r\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>\r\n                <br> - type <b>(1 = hotels, 2 = Flight, 3 = Car, 4 = Tour )</b> *required",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "type": {
                                         "type": "integer",
                                         "example": "1"
                                     }
