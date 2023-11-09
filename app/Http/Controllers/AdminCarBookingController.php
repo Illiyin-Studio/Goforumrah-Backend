@@ -127,7 +127,15 @@ class AdminCarBookingController extends Controller
         if ($status) {
             $data->where('status', $status);
         }
-        $data = $data->paginate($show_per_page);
+        $data = $data->select([
+            'id_car_booking',
+            'fullname',
+            'pickup',
+            'pickup_date_time',
+            'dropoff',
+            'dropoff_date_time',
+            'status'
+        ])->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
     }

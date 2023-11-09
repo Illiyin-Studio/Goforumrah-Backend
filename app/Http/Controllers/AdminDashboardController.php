@@ -209,6 +209,61 @@ class AdminDashboardController extends Controller
         $totalCustomer = $customerLast->count();
         $data['active_user_percentage'] =  $totalCustomer !== 0 ? round(($data['active_user'] / $totalCustomer) * 100, 2) : 0;
 
+        //earning perweeks current month
+        $start_date_month = Carbon::now()->startOfMonth();
+        $end_date_month = (clone $start_date_month)->endOfMonth();
+        $weeks = [];
+
+        while ($start_date_month->lte($end_date_month)) {
+            $week['start'] = $start_date_month->toDateTimeString();
+            $week['end'] = (clone $start_date_month)->endOfWeek()->toDateTimeString();
+            $weeks[] = $week;
+            $start_date_month->addWeek()->startOfWeek();
+        }
+
+        $bookingBar = [];
+        foreach ($weeks as $weekKey => $week) {
+            $hotelBookingCurentMonth =  HotelBooking::where('soft_delete', 0)
+                ->where('status', '<', 4)
+                ->whereDate('checkin', '>=', $week['start'])
+                ->whereDate('checkin', '<=', $week['end'])
+                ->count();
+
+            array_push($bookingBar, ["week_" . $weekKey + 1 => $hotelBookingCurentMonth]);
+        }
+
+        $data['booking_bar_chart'] = $bookingBar;
+
+
+        $earning_overview = [
+            'January' =>  '',
+            'February' => '',
+            'March' => '',
+            'April' => '',
+            'May' => '',
+            'June' => '',
+            'July' => '',
+            'August' => '',
+            'September' => '',
+            'October' => '',
+            'November' => '',
+            'December' => ''
+        ];
+
+        foreach ($earning_overview as $month => $value) {
+            $monthNumber = array_search($month, array_keys($earning_overview)) + 1;
+
+            $total_booking_hotel = HotelBooking::where('soft_delete', 0)
+                ->where('status', '<', 4)
+                ->whereYear('created_at', now()->year)
+                ->whereMonth('created_at', $monthNumber)
+                ->sum('price_amount');
+
+            $earning_overview[$month] = round($total_booking_hotel, 2);
+        }
+
+        $data['earning_overview'] = $earning_overview;
+
         return ResultHelpers::success($data, 200, true);
     }
 }

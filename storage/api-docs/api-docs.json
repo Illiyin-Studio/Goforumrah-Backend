@@ -1024,7 +1024,7 @@
                 "description": "Returns booking overview for dashboard",
                 "operationId": "adminDashboardBookingOverview",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>",
+                    "description": "<b>Note:</b><br>\r\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>",
                     "required": true,
                     "content": {
                         "application/json": {
