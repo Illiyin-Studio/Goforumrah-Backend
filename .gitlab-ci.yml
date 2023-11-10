@@ -13,7 +13,7 @@ packndeploy_laravel:
     - cicd
     - devops
     - illiyin
-    - umarah
+    - goforumrah
   stage: packndeploy
   before_script:
     - source .${CI_COMMIT_REF_NAME}.env
@@ -36,4 +36,4 @@ packndeploy_laravel:
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'rm -f '"$ZIP_FILE"
     - rm -f $ZIP_FILE
   only:
-    - staging
+    - production
