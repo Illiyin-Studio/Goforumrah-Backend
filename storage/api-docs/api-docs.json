@@ -3966,6 +3966,10 @@
                                     "registration_number": {
                                         "type": "string",
                                         "example": "CSA987654321"
+                                    },
+                                    "profile_icon": {
+                                        "type": "string",
+                                        "example": "base64_image"
                                     }
                                 },
                                 "type": "object"

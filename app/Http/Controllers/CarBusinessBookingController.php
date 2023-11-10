@@ -250,12 +250,13 @@ class CarBusinessBookingController extends Controller
                 $join->on('car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business');
                 $drop_off && $join->where('car_business_location.region', $drop_off);
             })
-            ->rightjoin('car_business_company_details', function ($join2) use ($supplier) {
-                $join2->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business');
+            ->rightJoin('car_business_company_details', function ($join) use ($supplier) {
+                $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business');
                 if ($supplier) {
-                    $join2->whereIn('car_business_company_details.trading_as', $supplier);
+                    $join->whereIn('car_business_company_details.trading_as', $supplier);
                 }
             })
+
             ->where(function ($q) use ($autocomplete) {
                 $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%' . $autocomplete . '%');
                 $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%' . $autocomplete . '%');
@@ -283,6 +284,8 @@ class CarBusinessBookingController extends Controller
                 'car_business_location.address_line',
                 'car_business_location.city',
                 'car_business_location.region',
+                'car_business_company_details.company_name',
+                'car_business_company_details.profile_icon',
             ]);
 
         if ($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
@@ -375,10 +378,11 @@ class CarBusinessBookingController extends Controller
         $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
             $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
                 ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
-        })->pluck('car_business_company_details.company_name');
+        })->select(['car_business_company_details.company_name', 'car_business_company_details.profile_icon'])->get();
 
         $data['car_company'] = [
-            'name' => $car_company[0],
+            'name' => $car_company[0]->company_name,
+            'profile_icon' => $car_company[0]->profile_icon,
             'rating' => $car_review
         ];
 

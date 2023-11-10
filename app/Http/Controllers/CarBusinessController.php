@@ -11,6 +11,8 @@ use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessLocation;
 use App\Models\CarBusinessWorkingTime;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 
 class CarBusinessController extends Controller
 {
@@ -36,6 +38,7 @@ class CarBusinessController extends Controller
      *              @OA\Property(property="language", type="string", example="Arab"),
      *              @OA\Property(property="vat_number", type="string", example="SA0123456789"),
      *              @OA\Property(property="registration_number", type="string", example="CSA987654321"),
+     *              @OA\Property(property="profile_icon", type="string", example="base64_image"),
      *          )
      *      ),
      *      @OA\Response(
@@ -67,6 +70,7 @@ class CarBusinessController extends Controller
             'language',
             'vat_number',
             'registration_number',
+            'profile_icon'
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
@@ -77,12 +81,13 @@ class CarBusinessController extends Controller
         $language = $requestData['language'] ?? null;
         $vat_number = $requestData['vat_number'] ?? null;
         $registration_number = $requestData['registration_number'] ?? null;
+        $profile_icon = $requestData['profile_icon'] ?? null;
 
         if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
         $data = CarBusinessCompanyDetails::where('id_car_business', $id_car_business)
             ->first();
 
-        if(!$data){
+        if (!$data) {
             $data = new CarBusinessCompanyDetails();
             $data->id_car_business = $id_car_business;
         }
@@ -94,6 +99,19 @@ class CarBusinessController extends Controller
         $language && $data->language = $language;
         $vat_number && $data->vat_number = $vat_number;
         $registration_number && $data->registration_number = $registration_number;
+
+        if ($profile_icon) {
+
+            $image_64 = $profile_icon;
+            $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];
+            $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+            $image = str_replace($replace, '', $image_64);
+            $image = str_replace(' ', '+', $image);
+            $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+            $image_path = 'car_business_company_detials_icon/' . $image_name;
+            $data->profile_icon = $image_path;
+            Storage::disk('public')->put($image_path, base64_decode($image));
+        }
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -220,7 +238,7 @@ class CarBusinessController extends Controller
         $data = CarBusinessLocation::where('id_car_business', $id_car_business)
             ->first();
 
-        if(!$data){
+        if (!$data) {
             $data = new CarBusinessLocation();
             $data->id_car_business = $id_car_business;
         }
@@ -353,7 +371,7 @@ class CarBusinessController extends Controller
             ->where('day_name', $day_name)
             ->first();
 
-        if(!$data){
+        if (!$data) {
             $data = new CarBusinessWorkingTime();
             $data->id_car_business = $id_car_business;
             $data->day_name = $day_name;
@@ -494,18 +512,17 @@ class CarBusinessController extends Controller
         $aircon = $requestData['aircon'] ?? null;
         $quantity = $requestData['quantity'] ?? null;
 
-        if($id_car_business_fleet != null){
+        if ($id_car_business_fleet != null) {
             $data = CarBusinessFleet::find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        }else{
+        } else {
             if (!$id_car_business) return ResultHelpers::errors('ID Car Business must filled for new data.', 400, false);
             if (!$fuel_type) return ResultHelpers::errors('Fuel Type must filled for new data.', 400, false);
             if (!$car_brand) return ResultHelpers::errors('Car Brand must filled for new data.', 400, false);
             if (!$model) return ResultHelpers::errors('Model must filled for new data', 400, false);
             if (!$edition) return ResultHelpers::errors('Edition must filled for new data', 400, false);
             if (!$transmission) return ResultHelpers::errors('Transmission must filled for new data', 400, false);
-            
+
             $data = new CarBusinessFleet();
         }
 
@@ -572,12 +589,12 @@ class CarBusinessController extends Controller
         $data = CarBusinessFleet::where('id_car_business', $id_car_business)
             ->get();
 
-        if($id_car_business_fleet){
+        if ($id_car_business_fleet) {
             $data = CarBusinessFleet::find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        }else{
+        } else {
             $data = CarBusinessFleet::where('soft_delete', 0)
-                ->where(function($q) use ($id_car_business) {
+                ->where(function ($q) use ($id_car_business) {
                     $id_car_business && $q->where('id_car_business', $id_car_business);
                 })
                 ->get();
@@ -632,7 +649,7 @@ class CarBusinessController extends Controller
         $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
         $total_car = $requestData['total_car'] ?? null;
 
-        if($id_car_business_fleet != null){
+        if ($id_car_business_fleet != null) {
             $data = CarBusinessFleet::find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }
@@ -689,12 +706,12 @@ class CarBusinessController extends Controller
         $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
         $price = $requestData['price'] ?? null;
 
-        if($id_car_business_fleet != null){
+        if ($id_car_business_fleet != null) {
             $data = CarBusinessFleet::find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }
 
-        if($price){
+        if ($price) {
             $price_pay = 0.85 * $price;
             $price_pay = number_format((float)$price_pay, 2, '.', '');
 
