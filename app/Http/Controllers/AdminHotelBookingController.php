@@ -129,6 +129,7 @@ class AdminHotelBookingController extends Controller
          if ($status) {
              $data->where('status', $status);
          }
+         $data = $data->with(['Hotel', 'HotelLayout']);
          $data = $data->paginate($show_per_page);
  
          return ResultHelpers::success($data, 200, true);
