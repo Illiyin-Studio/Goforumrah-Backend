@@ -1101,6 +1101,30 @@
                 }
             }
         },
+        "/admin-dashboard/customer-satisfaction": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show Customer Satisfaction data",
+                "description": "Returns Customer Satisfaction",
+                "operationId": "adminDashboardSatisfaction",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/summary": {
             "get": {
                 "tags": [
@@ -1134,7 +1158,11 @@
                 "description": "Returns admin hotel booking data",
                 "operationId": "adminHotelBookingData",
                 "requestBody": {
+<<<<<<< HEAD
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                 - remove <b>status<b> and <b>filter<b> to show all hotel booking data",
+=======
                     "description": "<b>Note:</b><br>\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>\n                 - remove <b>status<b> and <b>filter<b> to show all hotel booking data",
+>>>>>>> 00474991a07e8e2397411290dcc532d4584a421a
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8201,6 +8229,10 @@
                                         "example": "1"
                                     },
                                     "sort": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "checkout": {
                                         "type": "integer",
                                         "example": "1"
                                     }

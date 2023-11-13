@@ -326,12 +326,14 @@ class HotelBookingController extends Controller
      *          description="<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer
                 <br> - Remove id_customer to retrieve all booking hotels
                 <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
-                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+                <br> - Sort (1 = Newest, 2 = Oldest) default: 1
+                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="sort", type="int", example="1"),
+     *              @OA\Property(property="checkout", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -357,9 +359,11 @@ class HotelBookingController extends Controller
         $requestData = $request->only([
             'id_customer',
             'sort',
+            'checkout'
         ]);
 
         $id_customer = $requestData['id_customer'] ?? null;
+        $checkout = $requestData['checkout'] ?? null;
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
 
@@ -374,6 +378,10 @@ class HotelBookingController extends Controller
 
         if ($id_customer || $id_customer !== 0) {
             $data->with('HotelReview');
+        }
+
+        if ($checkout === 1) {
+            $data->whereDate('checkout', '<=', now());
         }
 
         $data = $data->where('soft_delete', 0)
