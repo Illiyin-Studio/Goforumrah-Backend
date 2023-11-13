@@ -333,6 +333,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::get('/admin-dashboard/summary', [AdminDashboardController::class, 'summary'])->name('admin-dashboard--summary');
     Route::post('/admin-dashboard/booking-overview', [AdminDashboardController::class, 'bookingOverview'])->name('admin-dashboard--booking-overview');
     Route::post('/admin-dashboard/monthly-report', [AdminDashboardController::class, 'monthlyReport'])->name('admin-dashboard--monthly-report');
+    Route::get('/admin-dashboard/customer-satisfaction', [AdminDashboardController::class, 'customerSatisfaction'])->name('admin-dashboard--customer-satisfaction');
 
     Route::get('/admin-car-booking/summary', [AdminCarBookingController::class, 'summary'])->name('admin-car-booking--summary');
     Route::post('/admin-car-booking/data', [AdminCarBookingController::class, 'data'])->name('admin-car-booking--data');

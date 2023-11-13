@@ -1101,6 +1101,30 @@
                 }
             }
         },
+        "/admin-dashboard/customer-satisfaction": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show Customer Satisfaction data",
+                "description": "Returns Customer Satisfaction",
+                "operationId": "adminDashboardSatisfaction",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/summary": {
             "get": {
                 "tags": [

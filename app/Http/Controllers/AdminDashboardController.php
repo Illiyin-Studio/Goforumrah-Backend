@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
 use App\Models\CarBusiness;
+use App\Models\CarReview;
 use App\Models\Customer;
 use App\Models\Hotel;
 use App\Models\HotelBooking;
+use App\Models\HotelReview;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -42,7 +44,7 @@ class AdminDashboardController extends Controller
 
     public function summary()
     {
-        $hotelBooking = HotelBooking::where('sBt_delete$', 0)->where('status', '<', 4);
+        $hotelBooking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
         $carBooking = CarBooking::where('soft_delete', 0)->where('status', '<', 4);
 
         $priceHotel = $hotelBooking->select('price_amount')->get();
@@ -92,8 +94,8 @@ class AdminDashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', $currentMonth)->count();
 
-        $data['total_customer_percentage'] = ($totalCustomerMonth / $totalCustomerLastMonth) * 100;
-        $data['total_partner_percentage'] = ($totalPartnerMonth / $totalPartnerLastMonth) * 100;
+        $data['total_customer_percentage'] = ($totalCustomerMonth - $totalCustomerLastMonth) / $totalCustomerLastMonth  * 100;
+        $data['total_partner_percentage'] = ($totalPartnerMonth - $totalPartnerLastMonth) / $totalPartnerLastMonth  * 100;
 
         return ResultHelpers::success($data, 200, false);
     }
@@ -212,16 +214,16 @@ class AdminDashboardController extends Controller
 
         if ($type === 1) {
             $totalEarnings = $hotelBookingLast->sum('price_amount');
-            $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round(($data['earning_summary'] / $totalEarnings * 100),) : 0;
+            $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round((($data['earning_summary'] - $totalEarnings)  / $totalEarnings * 100),) : 0;
         }
 
         if ($type === 3) {
             $totalBooking =  $carBookingLast->count();
-            $data['total_booking_percentage'] = $totalBooking !== 0 ? round(($data['total_booking'] / $totalBooking * 100), 2) : 0;
+            $data['total_booking_percentage'] = $totalBooking !== 0 ? round((($data['total_booking'] - $totalBooking) / $totalBooking * 100), 2) : 0;
         }
 
         $totalCustomer = $customerLast->count();
-        $data['active_user_percentage'] =  $totalCustomer !== 0 ? round(($data['active_user'] / $totalCustomer) * 100, 2) : 0;
+        $data['active_user_percentage'] =  $totalCustomer !== 0 ? round((($data['active_user'] - $totalCustomer) / $totalCustomer) * 100, 2) : 0;
 
         //earning perweeks current month
         $start_date_month = Carbon::now()->startOfMonth();
@@ -374,6 +376,98 @@ class AdminDashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', now()->month)->count();
 
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-dashboard/customer-satisfaction",
+     *      operationId="adminDashboardSatisfaction",
+     *      tags={"Admin Dashboard"},
+     *      summary="Show Customer Satisfaction data",
+     *      description="Returns Customer Satisfaction",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function customerSatisfaction()
+    {
+
+        $totalHotelReview = HotelReview::groupBy('id_customer')->pluck('star');
+        $totalCarReview = CarReview::groupBy('id_customer')->pluck('star');
+        $performanceScore = (round($totalHotelReview->merge($totalCarReview)->avg(), 2) / 5) * 10;
+
+        $data['performance_score'] = $performanceScore;
+
+        $lastTotalHotelReview = HotelReview::groupBy('id_customer')
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', Carbon::now()->subMonth())
+            ->pluck('star');
+        $LastTotalCarReview = CarReview::groupBy('id_customer')
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', Carbon::now()->subMonth())
+            ->pluck('star');
+
+        $LastPerformanceScore = (round($lastTotalHotelReview->merge($LastTotalCarReview)->avg(), 2) / 5) * 10;
+
+        $data['performance_score_percentage'] = round((($performanceScore - $LastPerformanceScore) / $LastPerformanceScore) * 100, 2);
+
+        $customer = Customer::where('soft_delete', 0)
+            ->where('type_customer', 1)
+            ->count();
+
+        $carReviewExcellent = CarReview::where('star', 5)->groupBy('id_customer')->count();
+        $hotelReviewExcellent = HotelReview::where('star', 5)->groupBy('id_customer')->count();
+
+        $data['excellent_customer'] = $carReviewExcellent + $hotelReviewExcellent;
+        $data['excellent_customer_percentage'] = round(($data['excellent_customer'] / $customer) * 100, 2);
+
+        $carReviewVeryGood = CarReview::whereBetween('star', [4, 5])->groupBy('id_customer')->count();
+        $hotelReviewVeryGood = HotelReview::whereBetween('star', [4, 5])->groupBy('id_customer')->count();
+
+        $data['very_good_customer'] = $carReviewVeryGood + $hotelReviewVeryGood;
+        $data['very_good_customer_percentage'] = round(($data['very_good_customer'] / $customer) * 100, 2);
+
+        $carReviewGood = CarReview::whereBetween('star', [3, 4])->groupBy('id_customer')->count();
+        $hotelReviewGood = HotelReview::whereBetween('star', [3, 4])->groupBy('id_customer')->count();
+
+        $data['good_customer'] = $carReviewGood + $hotelReviewGood;
+        $data['good_customer_percentage'] = round(($data['good_customer'] / $customer) * 100, 2);
+
+        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+
+        $data['poor_customer'] = $carReviewPoor + $hotelReviewPoor;
+        $data['poor_customer_percentage'] = round(($data['poor_customer'] / $customer) * 100, 2);
+
+        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+
+        $data['poor_customer'] = $carReviewPoor + $hotelReviewPoor;
+        $data['poor_customer_percentage'] = round(($data['poor_customer'] / $customer) * 100, 2);
+
+        $carReviewVeryPoor = CarReview::whereBetween('star', [0, 2])->groupBy('id_customer')->count();
+        $hotelReviewVeryPoor = HotelReview::whereBetween('star', [0, 2])->groupBy('id_customer')->count();
+
+        $data['very_poor_customer'] = $carReviewVeryPoor + $hotelReviewVeryPoor;
+        $data['very_poor_customer_percentage'] = round(($data['very_poor_customer'] / $customer) * 100, 2);
 
         return ResultHelpers::success($data, 200, true);
     }
