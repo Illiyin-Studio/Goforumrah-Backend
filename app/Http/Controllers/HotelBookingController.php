@@ -111,12 +111,11 @@ class HotelBookingController extends Controller
         $special_request = $requestData['special_request'] ?? null;
         $note = $requestData['note'] ?? null;
 
-        if($id_hotel_booking != null){
+        if ($id_hotel_booking != null) {
             $data = HotelBooking::find($id_hotel);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
             $new_booking = false;
-
-        }else{
+        } else {
             $data = new HotelBooking();
             if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
             if (!$id_hotel) return ResultHelpers::errors('ID Hotel is required.', 400, false);
@@ -124,14 +123,13 @@ class HotelBookingController extends Controller
             if (!$checkin) return ResultHelpers::errors('Checkin is required.', 400, false);
             if (!$checkout) return ResultHelpers::errors('Checkout is required.', 400, false);
             $new_booking = true;
-
         }
 
         $hotel = Hotel::find($id_hotel);
         $hotel_layout = HotelLayout::find($id_hotel_layout);
 
-        if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
-        if(!$hotel_layout) return ResultHelpers::errors('Hotel Layout not found.', 400, false);
+        if (!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
+        if (!$hotel_layout) return ResultHelpers::errors('Hotel Layout not found.', 400, false);
 
         $booked_room = HotelBooking::where('id_hotel', $id_hotel)
             ->where('id_hotel_layout', $id_hotel_layout)
@@ -142,7 +140,7 @@ class HotelBookingController extends Controller
             ->count();
 
         $available_room = (int)$hotel_layout->number_of_room - (int)$booked_room;
-        if($available_room < 1) return ResultHelpers::errors('Hotel Layout not available because it has been fully booked.', 400, false);
+        if ($available_room < 1) return ResultHelpers::errors('Hotel Layout not available because it has been fully booked.', 400, false);
 
         $id_customer && $data->id_customer = $id_customer;
         $id_hotel && $data->id_hotel = $id_hotel;
@@ -158,11 +156,11 @@ class HotelBookingController extends Controller
         $guest_fullname && $data->guest_fullname = $guest_fullname;
         $note && $data->note = $note;
 
-        if($checkin && $checkout){
+        if ($checkin && $checkout) {
             $checkin_date = Carbon::parse($checkin);
             $checkout_date = Carbon::parse($checkout);
             $booking_days = $checkout_date->diffInDays($checkin_date);
-    
+
             $hotel_price = $booking_days * $hotel_layout->price;
             $data->price_amount = $hotel_price;
 
@@ -172,7 +170,7 @@ class HotelBookingController extends Controller
                 ->where('soft_delete', 0)
                 ->count();
 
-            if($hotel_layout->number_of_room <= $booked_room_count && $new_booking){
+            if ($hotel_layout->number_of_room <= $booked_room_count && $new_booking) {
                 return ResultHelpers::errors('This hotel layout was not available on that day', 400, false);
             }
 
@@ -182,13 +180,13 @@ class HotelBookingController extends Controller
             $carbon_end = Carbon::parse($checkout);
             $diff_date = $carbon_start->diff($carbon_end)->days;
             $date_now = $carbon_start->copy();
-            if($diff_date == 0) $diff_date = 1;
-            for($i = 0; $i < $diff_date; $i++){
+            if ($diff_date == 0) $diff_date = 1;
+            for ($i = 0; $i < $diff_date; $i++) {
                 $hotel_availability = HotelAvailability::where('id_hotel_layout', $id_hotel_layout)
                     ->whereDate('date', $date_now->copy()->toDateString())
                     ->first();
 
-                if($hotel_availability == null) {
+                if ($hotel_availability == null) {
                     $hotel_availability = new HotelAvailability();
                     $hotel_availability->status_available = 1;
                 }
@@ -212,7 +210,7 @@ class HotelBookingController extends Controller
             }
         }
 
-        if($special_request){
+        if ($special_request) {
             HotelBookingSpecialRequest::where('id_hotel_booking', $data->id_hotel_booking)
                 ->forceDelete();
 
@@ -285,17 +283,17 @@ class HotelBookingController extends Controller
         $expired_date = $requestData['expired_date'] ?? null;
         $cvv = $requestData['cvv'] ?? null;
 
-        if($id_hotel_booking != null){
+        if ($id_hotel_booking != null) {
             $hotel_booking = HotelBooking::find($id_hotel_booking);
             if (!$hotel_booking) return ResultHelpers::errors('Data not found.', 400, false);
-        }else{
+        } else {
             return ResultHelpers::errors('ID Hotel Booking is required.', 400, false);
         }
 
         $data = HotelBookingPayment::where('id_hotel_booking', $id_hotel_booking)
             ->first();
 
-        if(!$data) $data = new HotelBookingPayment();
+        if (!$data) $data = new HotelBookingPayment();
 
         $id_hotel_booking && $data->id_hotel_booking = $id_hotel_booking;
         $card_name && $data->card_name = $card_name;
@@ -303,10 +301,10 @@ class HotelBookingController extends Controller
         $card_type && $data->card_type = $card_type;
         $expired_date && $data->expired_date = $expired_date;
         $cvv && $data->cvv = $cvv;
-        
+
         $data->save();
 
-        if($hotel_booking->status < 1){
+        if ($hotel_booking->status < 1) {
             $hotel_booking->status = 1;
             $hotel_booking->save();
         }
@@ -365,16 +363,21 @@ class HotelBookingController extends Controller
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
 
-        if($id_customer) {
+        if ($id_customer) {
             $customer = Customer::find($id_customer);
-            if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
-        }        
+            if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        }
 
-        $data = HotelBooking::where(function ($q) use($id_customer) {
-                $id_customer && $q->where('id_customer', $id_customer);
-            })
-            ->where('soft_delete', 0)
-            ->with(['Hotel.HotelPhoto','HotelLayout'])
+        $data = HotelBooking::where(function ($q) use ($id_customer) {
+            $id_customer && $q->where('id_customer', $id_customer);
+        });
+
+        if ($id_customer || $id_customer !== 0) {
+            $data->with('HotelReview');
+        }
+
+        $data = $data->where('soft_delete', 0)
+            ->with(['Hotel.HotelPhoto', 'HotelLayout'])
             ->orderBy('id_hotel_booking', $sort)
             ->select([
                 'id_hotel_booking',
@@ -445,7 +448,7 @@ class HotelBookingController extends Controller
         $data = HotelBooking::with('Hotel.HotelPhoto', 'HotelLayout')
             ->find($id_hotel_booking);
 
-        if(!$data) return ResultHelpers::errors('Hotel Booking data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel Booking data not found.', 400, false);
 
         $hotel_special_request = HotelBookingSpecialRequest::where('id_hotel_booking', $id_hotel_booking)
             ->where('soft_delete', 0)

@@ -1060,6 +1060,47 @@
                 }
             }
         },
+        "/admin-dashboard/monthly-report": {
+            "post": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "admin dashboard Monthly report",
+                "description": "Returns Monthly report",
+                "operationId": "adminDashboardMonthlyReport",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\r\n                <br> - type <b>(1 = hotels, 2 = Flight, 3 = Car, 4 = Tour )</b> *required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "type": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/summary": {
             "get": {
                 "tags": [

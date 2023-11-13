@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
 use App\Models\Customer;
+use App\Models\Hotel;
 use App\Models\HotelBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -275,6 +276,76 @@ class AdminDashboardController extends Controller
         }
 
         $data['earning_overview'] = $earning_overview;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-dashboard/monthly-report",
+     *      operationId="adminDashboardMonthlyReport",
+     *      tags={"Admin Dashboard"},
+     *      summary="admin dashboard Monthly report",
+     *      description="Returns Monthly report",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                <br> - type <b>(1 = hotels, 2 = Flight, 3 = Car, 4 = Tour )</b> *required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="type", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function monthlyReport(Request $request)
+    {
+        $requestData = $request->only([
+            'type'
+        ]);
+
+        $type = $requestData['type'] ?? null;
+
+        if (!$type) return ResultHelpers::errors('type data required', 400, false);
+
+        $data['total_properties'] = Hotel::where('soft_delete', 0)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)->count();
+
+        $data['new_booking'] = HotelBooking::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)->count();
+
+        $data['new_customer'] = Customer::where('soft_delete', 0)
+            ->where('type_customer', 1)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)->count();
+
+        $data['transaction'] = HotelBooking::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', now()->month)->sum('price_amount');
+            
 
         return ResultHelpers::success($data, 200, true);
     }
