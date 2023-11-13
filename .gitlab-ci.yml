@@ -12,7 +12,7 @@ packndeploy_laravel:
   tags:
     - cicd
     - devops
-    - illiyin
+    - runner
     - goforumrah
   stage: packndeploy
   before_script:
