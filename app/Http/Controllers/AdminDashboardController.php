@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
+use App\Models\CarBusiness;
 use App\Models\Customer;
 use App\Models\Hotel;
 use App\Models\HotelBooking;
@@ -327,25 +328,52 @@ class AdminDashboardController extends Controller
 
         if (!$type) return ResultHelpers::errors('type data required', 400, false);
 
-        $data['total_properties'] = Hotel::where('soft_delete', 0)
-            ->whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)->count();
+        $dataType = [
+            'modelName' => null,
+            'date' => null,
+            'priceField' => null,
+        ];
 
-        $data['new_booking'] = HotelBooking::where('soft_delete', 0)
+        if ($type === 2 || $type === 4) return ResultHelpers::errors('This type is not yet available', 400, false);
+
+        if ($type === 1) {
+            $dataType = [
+                'modelName' => Hotel::class,
+                'date' => 'created_at',
+                'modelBookingName' => HotelBooking::class,
+                'dateBooking' => 'checkin',
+                'priceField' => 'price_amount',
+            ];
+        } else if ($type === 3) {
+            $dataType = [
+                'modelName' => CarBusiness::class,
+                'date' => 'created_at',
+                'modelBookingName' => CarBooking::class,
+                'dateBooking' => 'pickup_date_time',
+                'priceField' => 'total_price',
+            ];
+        }
+
+        $data['total_properties'] = $dataType['modelName']::where('soft_delete', 0)
+            ->whereYear($dataType['date'], now()->year)
+            ->whereMonth($dataType['date'], now()->month)->count();
+
+        $data['new_booking'] = $dataType['modelBookingName']::where('soft_delete', 0)
             ->where('status', '<', 4)
-            ->whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)->count();
+            ->whereYear($dataType['dateBooking'], now()->year)
+            ->whereMonth($dataType['dateBooking'], now()->month)->count();
+
+        $data['transaction'] = $dataType['modelBookingName']::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->whereYear($dataType['dateBooking'], now()->year)
+            ->whereMonth($dataType['dateBooking'], now()->month)->sum($dataType['priceField']);
+
 
         $data['new_customer'] = Customer::where('soft_delete', 0)
             ->where('type_customer', 1)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', now()->month)->count();
 
-        $data['transaction'] = HotelBooking::where('soft_delete', 0)
-            ->where('status', '<', 4)
-            ->whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)->sum('price_amount');
-            
 
         return ResultHelpers::success($data, 200, true);
     }

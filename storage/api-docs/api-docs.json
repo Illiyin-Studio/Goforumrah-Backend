@@ -1134,7 +1134,7 @@
                 "description": "Returns admin hotel booking data",
                 "operationId": "adminHotelBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                 - remove <b>status<b> and <b>filter<b> to show all hotel booking data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8190,7 +8190,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "showHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\r\n                <br> - Remove id_customer to retrieve all booking hotels\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\r\n                <br> - Remove id_customer to retrieve all booking hotels\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\r\n                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8201,6 +8201,10 @@
                                         "example": "1"
                                     },
                                     "sort": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "checkout": {
                                         "type": "integer",
                                         "example": "1"
                                     }
