@@ -73,8 +73,8 @@ class AdminHotelBookingController extends Controller
      *      description="Returns admin hotel booking data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
-                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>
                  - remove <b>status<b> and <b>filter<b> to show all hotel booking data",
      *          required=true,
      *          @OA\JsonContent(
@@ -129,6 +129,7 @@ class AdminHotelBookingController extends Controller
          if ($status) {
              $data->where('status', $status);
          }
+         $data = $data->with(['Hotel', 'HotelLayout']);
          $data = $data->paginate($show_per_page);
  
          return ResultHelpers::success($data, 200, true);
