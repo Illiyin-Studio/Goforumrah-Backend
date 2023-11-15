@@ -232,7 +232,7 @@ class CustomerReviewController extends Controller
      *              @OA\Property(property="comfortable", type="string", example="5.0"),
      *              @OA\Property(property="money", type="string", example="5.0"),
      *              @OA\Property(property="condition", type="string", example="5.0"),
-     *              @OA\Property(property="description", type="string", example="5.0"),
+     *              @OA\Property(property="description", type="string", example="In the quietude of the twilight, the azure sky embraced the earth, casting a warm, golden glow upon the serene landscape"),
      *          )
      *      ),
      *      @OA\Response(

@@ -383,7 +383,7 @@ class CarBusinessBookingController extends Controller
         $data['car_company'] = [
             'name' => $car_company[0]->company_name,
             'profile_icon' => $car_company[0]->profile_icon,
-            'rating' => $car_review
+            'rating' => round($car_review, 2)
         ];
 
         $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $id_car_business_fleet)
@@ -419,6 +419,9 @@ class CarBusinessBookingController extends Controller
             ->where('car_business_fleet.soft_delete', 0)
             ->where('car_business_fleet.id_car_business_fleet', '!=', $data->id_car_business_fleet)
             ->where('car_business_fleet.transmission', 'LIKE', '%' . $data->transmission . '%')
+            ->with(['Photo' => function ($query) {
+                $query->select('id_car_business_fleet', 'photo');
+            }])
             ->select([
                 'car_business_fleet.id_car_business_fleet',
                 'car_business_fleet.id_car_business',
@@ -440,6 +443,84 @@ class CarBusinessBookingController extends Controller
             ->get();
 
         $data['related_car'] = $related_car;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/passengers-reviews",
+     *      operationId="carBusinessBookingPassengersReviews",
+     *      tags={"Car Business Booking"},
+     *      summary="passengers Reviews",
+     *      description="Returns passengers reviews data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b>
+                    <br> - filter <b>( 1 = Highest Rating, 2 Lowest Rating )</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="filter", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function passengersReviews(Request $request)
+    {
+
+        $requestData = $request->only([
+            'filter'
+        ]);
+
+        $filter = $requestData['filter'] ?? null;
+
+        $passengers_rate['overall'] = CarReview::where('soft_delete', 0)->avg('star');
+        $passengers_rate['money'] = round(CarReview::where('soft_delete', 0)->avg('money'), 2);
+        $passengers_rate['condition'] = round(CarReview::where('soft_delete', 0)->avg('condition'), 2);
+        $passengers_rate['clean'] = round(CarReview::where('soft_delete', 0)->avg('clean'), 2);
+        $passengers_rate['facilities'] = round(CarReview::where('soft_delete', 0)->avg('facilities'), 2);
+        $passengers_rate['comfortable'] = round(CarReview::where('soft_delete', 0)->avg('comfortable'), 2);
+        $passengers_rate['staff'] = round(CarReview::where('soft_delete', 0)->avg('staff'), 2);
+
+        $data['passengers_rate'] = $passengers_rate;
+
+        $carReview = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('customer_personal', 'car_review.id_customer', '=', 'customer_personal.id_customer');
+
+        if ($filter === 1) {
+            $carReview->orderBy('car_review.star', 'desc');
+        } else if ($filter === 2) {
+            $carReview->orderBy('car_review.star', 'asc');
+        }
+
+        $carReview = $carReview->select([
+            'customer_personal.profile_photo as photo',
+            'customer_personal.fullname as name',
+            'customer_personal.address',
+            'car_review.star',
+            'car_review.description'
+        ])->get();
+
+        $data['passengers_reviews'] = $carReview;
 
         return ResultHelpers::success($data, 200, true);
     }

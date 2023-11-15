@@ -191,6 +191,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/linked-devices/status-offline', [CarBusinessLinkedDevicesController::class, 'statusOffline'])->name('car-business-linked-devices--status-offline');
 
     Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
+    Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-business-booking--show-booking');
     Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-business-booking--add-booking');
     Route::post('/car-business-booking/update-booking-details', [CarBusinessBookingController::class, 'updateBookingDetails'])->name('car-business-booking--update-booking-details');
@@ -334,6 +335,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-dashboard/booking-overview', [AdminDashboardController::class, 'bookingOverview'])->name('admin-dashboard--booking-overview');
     Route::post('/admin-dashboard/monthly-report', [AdminDashboardController::class, 'monthlyReport'])->name('admin-dashboard--monthly-report');
     Route::get('/admin-dashboard/customer-satisfaction', [AdminDashboardController::class, 'customerSatisfaction'])->name('admin-dashboard--customer-satisfaction');
+    Route::get('/admin-dashboard/latest-booking', [AdminDashboardController::class, 'latestBooking'])->name('admin-dashboard--latest-booking');
 
     Route::get('/admin-car-booking/summary', [AdminCarBookingController::class, 'summary'])->name('admin-car-booking--summary');
     Route::post('/admin-car-booking/data', [AdminCarBookingController::class, 'data'])->name('admin-car-booking--data');
