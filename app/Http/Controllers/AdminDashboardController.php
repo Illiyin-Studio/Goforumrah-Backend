@@ -471,4 +471,88 @@ class AdminDashboardController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-dashboard/latest-booking",
+     *      operationId="adminDashboardLatestBooking",
+     *      tags={"Admin Dashboard"},
+     *      summary="Show latest booking data",
+     *      description="Return latest booking data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function latestBooking()
+    {
+        $hotelBooking = HotelBooking::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->orderBy('checkin', 'desc')
+            ->take(2)
+            ->select([
+                'id_hotel_booking as order_id',
+                'checkin as date',
+                'fullname',
+                'country as address',
+                'status',
+                'price_amount as total_price'
+            ])->selectRaw("'hotel' as booking_type")->get();
+
+        $carBooking = CarBooking::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->orderBy('pickup_date_time', 'desc')
+            ->take(2)
+            ->select([
+                'id_car_booking as order_id',
+                'pickup_date_time as date',
+                'fullname',
+                'pickup as address',
+                'status',
+                'total_price as total_price'
+            ])->selectRaw("'car' as booking_type")->get();
+
+        $hotelBooking = $hotelBooking->map(function ($item) {
+            return [
+                'order_id' => $item['order_id'],
+                'date' => $item['date'],
+                'fullname' => $item['fullname'],
+                'address' => $item['address'] ?? null,
+                'status' => $item['status'],
+                'total_price' => $item['total_price'],
+                'booking_type' => $item['booking_type'],
+            ];
+        });
+
+        $carBooking = $carBooking->map(function ($item) {
+            return [
+                'order_id' => $item['order_id'],
+                'date' => $item['date'],
+                'fullname' => $item['fullname'],
+                'address' => $item['address'],
+                'status' => $item['status'],
+                'total_price' => $item['total_price'],
+                'booking_type' => $item['booking_type'],
+            ];
+        });
+
+        $data = $hotelBooking->merge($carBooking);
+
+        return ResultHelpers::success($data, 200, true);
+    }
 }

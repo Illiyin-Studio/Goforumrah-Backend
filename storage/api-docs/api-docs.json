@@ -1125,6 +1125,30 @@
                 }
             }
         },
+        "/admin-dashboard/latest-booking": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show latest booking data",
+                "description": "Return latest booking data",
+                "operationId": "adminDashboardLatestBooking",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/summary": {
             "get": {
                 "tags": [
@@ -3491,6 +3515,47 @@
                                     "dropoff_date_time": {
                                         "type": "string",
                                         "example": "2023-03-04 15:00"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car-business-booking/passengers-reviews": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "passengers Reviews",
+                "description": "Returns passengers reviews data",
+                "operationId": "carBusinessBookingPassengersReviews",
+                "requestBody": {
+                    "description": "<b>Note:</b>\r\n                    <br> - filter <b>( 1 = Highest Rating, 2 Lowest Rating )</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -6908,7 +6973,7 @@
                                     },
                                     "description": {
                                         "type": "string",
-                                        "example": "5.0"
+                                        "example": "In the quietude of the twilight, the azure sky embraced the earth, casting a warm, golden glow upon the serene landscape"
                                     }
                                 },
                                 "type": "object"
