@@ -33,6 +33,7 @@ packndeploy_laravel:
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chown -R '"$UMARAH_API_INSTANCE_OWNED"' '"$UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 755 '"$UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 777 '"$UMARAH_API_STORAGE_DIR"
+    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 777 '"$UMARAH_API_BOOTSTRTAP_CACHE_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rm -rf '"$UMARAH_API_DEPLOY_TEMP"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rm -f '"$ZIP_FILE"
     - rm -f $ZIP_FILE
