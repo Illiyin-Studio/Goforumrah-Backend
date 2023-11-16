@@ -179,7 +179,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/verif-account?u='.$email.'&c='.$email_code.'&t="customer"</p>
+                    <p>'.env("APP_URL").'/verif-account?type="customer"&email="'.$email.'"&code="'.$email_code.'"</p>
                     </body>
                 ';
     
@@ -823,7 +823,7 @@ class CustomerController extends Controller
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("CUSTOMER_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'&t="customer"</p>
+                        <p>'.env("APP_URL").'/verif-account?type="customer"&email="'.$data->email.'"&code="'.$email_code.'"</p>
                         </body>
                     ';
         
@@ -991,7 +991,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'&t="customer"</p>
+                    <p>'.env("APP_URL").'/reset-password?type="customer"&email="'.$data->email.'"&code="'.$forgot_code.'"</p>
                     </body>
                 ';
     

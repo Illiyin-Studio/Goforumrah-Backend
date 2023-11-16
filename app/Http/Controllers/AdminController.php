@@ -252,7 +252,7 @@ class AdminController extends Controller
                 <body>
                 <h1>Click link below to verif your account</h1>
                 <p>--------------------------------------------------------------</p>
-                <p>'.env("APP_URL").'api/users/verif-account?u='.$email.'&c='.$code_verification.'</p>
+                <p>'.env("APP_URL").'/verif-account?type="admin"&email="'.$email.'"&code="'.$code_verification.'"</p>
                 </body>
             ';
  
