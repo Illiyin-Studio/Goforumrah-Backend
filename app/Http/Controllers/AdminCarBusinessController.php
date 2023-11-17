@@ -87,13 +87,17 @@ class AdminCarBusinessController extends Controller
      *      description="Returns car partner data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
-                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
+                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year ) <br>
+                 - status (0 = need verification, 1 = verified ) <br>
+                 - soft_delete (0 = active, 1 = not active/deleted ) <br>
                  - limit is for set limit retrive data.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="search", type="string", example="hello"),
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example=null),
+     *              @OA\Property(property="soft_delete", type="int", example=0),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -120,18 +124,25 @@ class AdminCarBusinessController extends Controller
         $requestData = $request->only([
             'filter',
             'status',
+            'soft_delete',
             'show_per_page',
+            'search'
         ]);
 
+        $search = $requestData['search'] ?? null;
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
+        $soft_delete = $reuquestData['soft_delete'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $data = CarBusiness::where(function($q) use($status){
-                $status && $q->where('car_business.status', $status);
-            })
+        $data = CarBusiness::where(function ($q) use ($status, $soft_delete) {
+            $status && $q->where('car_business.status', $status);
+            if ($soft_delete !== null) {
+                $q->where('car_business.soft_delete', $soft_delete);
+            }
+        })
             ->where('car_business.soft_delete', 0)
-            ->with(['CompanyDetail','CarFleet','CarLocation'])
+            ->with(['CompanyDetail', 'CarFleet', 'CarLocation'])
             ->select([
                 'car_business.id_car_business',
                 'car_business.firstname',
@@ -139,27 +150,41 @@ class AdminCarBusinessController extends Controller
                 'car_business.email',
                 'car_business.phone',
                 'car_business.status',
+                'car_business.soft_delete',
             ]);
 
-            if ($filter) {
-                if ($filter === 1) {
-                    $data->whereDate('car_business.updated_at', now());
-                } else if ($filter === 2) {
-                    $data->whereBetween('car_business.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
-                } else if ($filter === 3) {
-                    $data->whereYear('car_business.updated_at', now()->year)
-                        ->whereMonth('car_business.updated_at', now()->month);
-                }
+        if ($filter) {
+            if ($filter === 1) {
+                $data->whereDate('car_business.updated_at', now());
+            } else if ($filter === 2) {
+                $data->whereBetween('car_business.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 3) {
+                $data->whereYear('car_business.updated_at', now()->year)
+                    ->whereMonth('car_business.updated_at', now()->month);
             }
-            $data = $data->paginate($show_per_page);
+        }
+
+        if ($search) {
+            $data->where(function ($query) use ($search) {
+                $query->where('car_business.firstname', 'like', "%$search%")
+                    ->orWhere('car_business.lastname', 'like', "%$search%")
+                    ->orWhereHas('CompanyDetail', function ($query) use ($search) {
+                        $query->where('car_business_company_details.company_name', 'like', "%$search%")
+                            ->orWhere('car_business_company_details.country', 'like', "%$search%")
+                            ->orWhere('car_business_company_details.currency', 'like', "%$search%");
+                    });
+            });
+        }
+
+        $data = $data->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
             $last_active = AuthenticationToken::where('soft_delete', 0)
-                ->where('user_auth', 'carbusiness-'.$value->id_car_business)
+                ->where('user_auth', 'carbusiness-' . $value->id_car_business)
                 ->orderBy('id_authentication_token', 'DESC')
                 ->first();
 
-            if(!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
+            if (!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
             else $value['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
         }
 
@@ -210,7 +235,7 @@ class AdminCarBusinessController extends Controller
         $id_car_business = $requestData['id_car_business'] ?? null;
 
         $car = CarBusiness::where('car_business.soft_delete', 0)
-            ->with(['CompanyDetail','CarFleet','CarLocation'])
+            ->with(['CompanyDetail', 'CarFleet', 'CarLocation'])
             ->where('car_business.soft_delete', 0)
             ->select([
                 'car_business.id_car_business',
@@ -227,11 +252,11 @@ class AdminCarBusinessController extends Controller
         if (!$car) return ResultHelpers::errors('Data car not found.', 400, false);
 
         $last_active = AuthenticationToken::where('soft_delete', 0)
-            ->where('user_auth', 'carbusiness-'.$car->id_car_business)
+            ->where('user_auth', 'carbusiness-' . $car->id_car_business)
             ->orderBy('id_authentication_token', 'DESC')
             ->first();
 
-        if(!$last_active) $car['last_active'] = Carbon::parse($car->updated_at)->diffForHumans();
+        if (!$last_active) $car['last_active'] = Carbon::parse($car->updated_at)->diffForHumans();
         else $car['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
 
         $car_review = CarReview::where('car_review.soft_delete', 0)
@@ -260,7 +285,7 @@ class AdminCarBusinessController extends Controller
         $now = Carbon::now();
         $first_month = $now->copy()->firstOfMonth();
         $end_month = $now->copy()->endOfMonth();
-            
+
         $transaction = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
             ->where('car_business_fleet.id_car_business', $car->id_car_business)
             ->where('car_booking.soft_delete', 0)
@@ -354,60 +379,58 @@ class AdminCarBusinessController extends Controller
         if (!$car) return ResultHelpers::errors('Data car not found.', 400, false);
 
         $now = Carbon::now();
-        if($filter == 1){
+        if ($filter == 1) {
             $day_now = $now->copy()->startOfWeek();
             $data = [];
 
-            for($i = 0; $i < 7; $i++){
+            for ($i = 0; $i < 7; $i++) {
                 $revenue = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                     ->where('car_business_fleet.id_car_business', $car->id_car_business)
                     ->where('car_booking.soft_delete', 0)
                     ->where('car_booking.status', 2)
                     ->whereDate('car_booking.created_at', $day_now)
-                    ->sum('car_booking.total_price'); 
+                    ->sum('car_booking.total_price');
 
-                $data_month['revenue'] = $revenue; 
+                $data_month['revenue'] = $revenue;
                 $data_month['label'] = $day_now->copy()->format('D');
-                $data_month['label_number'] = ($i+1); 
+                $data_month['label_number'] = ($i + 1);
                 $data_month['date'] = $day_now->copy()->format('Y-m-d');
 
                 array_push($data, $data_month);
                 $day_now = $day_now->addDays(1);
             }
-
-        }else if($filter == 2){
+        } else if ($filter == 2) {
             $total_header = $now->copy()->endOfMonth()->weekOfMonth;
             $start_week = $now->copy()->firstOfMonth()->startOfWeek();
             $end_week = $now->copy()->firstOfMonth()->endOfWeek();
             $data = [];
 
-            for($i = 1; $i <= $total_header; $i++){
-                if($i == 1) $start_week = $now->copy()->firstOfMonth();
-                if($i == $total_header) $end_week = $now->copy()->endOfMonth();
+            for ($i = 1; $i <= $total_header; $i++) {
+                if ($i == 1) $start_week = $now->copy()->firstOfMonth();
+                if ($i == $total_header) $end_week = $now->copy()->endOfMonth();
 
                 $revenue = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                     ->where('car_business_fleet.id_car_business', $car->id_car_business)
                     ->where('car_booking.soft_delete', 0)
                     ->where('car_booking.status', 2)
                     ->whereDate('car_booking.created_at', '>=', $start_week)
-                    ->whereDate('car_booking.created_at', '<=', $end_week) 
-                    ->sum('car_booking.total_price'); 
+                    ->whereDate('car_booking.created_at', '<=', $end_week)
+                    ->sum('car_booking.total_price');
 
-                $data_month['revenue'] = $revenue; 
-                $data_month['label'] = 'Week-'.($i); 
-                $data_month['label_number'] = ($i); 
+                $data_month['revenue'] = $revenue;
+                $data_month['label'] = 'Week-' . ($i);
+                $data_month['label_number'] = ($i);
 
                 array_push($data, $data_month);
                 $start_week = $start_week->addWeeks(1)->startOfWeek();
                 $end_week = $end_week->addWeeks(1)->endOfWeek();
             }
-
-        }else{
+        } else {
             $month_name = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             $month_now = $now->copy()->firstOfYear();
             $data = [];
 
-            for($i = 0; $i < 12; $i++){
+            for ($i = 0; $i < 12; $i++) {
                 $first_month = $month_now->copy()->firstOfMonth();
                 $end_month = $month_now->copy()->endOfMonth();
 
@@ -416,12 +439,12 @@ class AdminCarBusinessController extends Controller
                     ->where('car_booking.soft_delete', 0)
                     ->where('car_booking.status', 2)
                     ->whereDate('car_booking.created_at', '>=', $first_month)
-                    ->whereDate('car_booking.created_at', '<=', $end_month) 
-                    ->sum('car_booking.total_price'); 
+                    ->whereDate('car_booking.created_at', '<=', $end_month)
+                    ->sum('car_booking.total_price');
 
-                $data_month['revenue'] = $revenue; 
-                $data_month['label'] = $month_name[$i]; 
-                $data_month['label_number'] = ($i + 1); 
+                $data_month['revenue'] = $revenue;
+                $data_month['label'] = $month_name[$i];
+                $data_month['label_number'] = ($i + 1);
 
                 array_push($data, $data_month);
                 $month_now = $month_now->addMonths(1);
@@ -482,18 +505,15 @@ class AdminCarBusinessController extends Controller
         if (!$car) return ResultHelpers::errors('Data car not found.', 400, false);
 
         $now = Carbon::now();
-        if($filter == 1){
+        if ($filter == 1) {
             $start_date = $now->copy()->startOfWeek()->toDateString();
             $end_date = $now->copy()->endOfWeek()->toDateString();
-            
-        }else if($filter == 2){
+        } else if ($filter == 2) {
             $start_date = $now->copy()->firstOfMonth()->toDateString();
             $end_date = $now->copy()->endOfMonth()->toDateString();
-
-        }else{
+        } else {
             $start_date = $now->copy()->firstOfYear()->toDateString();
             $end_date = $now->copy()->endOfYear()->toDateString();
-
         }
 
         $data = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
@@ -651,7 +671,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 1)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 1;
         $data->status = 1;
@@ -663,7 +683,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 2)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 2;
         $data->status = 1;
@@ -675,7 +695,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 3)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 3;
         $data->status = 1;
@@ -687,7 +707,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 4)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 4;
         $baggage && $data->status = $baggage;
@@ -698,7 +718,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 5)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 5;
         $baby_seat && $data->status = $baby_seat;
@@ -709,7 +729,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 6)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 6;
         $wifi && $data->status = $wifi;
@@ -720,7 +740,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 7)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 7;
         $child_seat && $data->status = $child_seat;
@@ -731,7 +751,7 @@ class AdminCarBusinessController extends Controller
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 8)
             ->first();
-        if(!$data) $data = new CarBusinessFleetFacilities();
+        if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 8;
         $gps && $data->status = $gps;
@@ -785,7 +805,7 @@ class AdminCarBusinessController extends Controller
         $id_car_business = $requestData['id_car_business'] ?? null;
 
         $car_business = CarBusiness::find($id_car_business);
-        if(!$car_business) return ResultHelpers::errors('Data car business not found.', 400, false);
+        if (!$car_business) return ResultHelpers::errors('Data car business not found.', 400, false);
 
         $data = CarBusinessFleet::where('id_car_business', $id_car_business)
             ->where('soft_delete', 0)
@@ -860,33 +880,32 @@ class AdminCarBusinessController extends Controller
         $photos = $requestData['photos'] ?? null;
 
         $car_fleet = CarBusinessFleet::find($id_car_business_fleet);
-        if(!$car_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
+        if (!$car_fleet) return ResultHelpers::errors('Data car fleet not found.', 400, false);
 
-        if($photos){
+        if ($photos) {
             foreach ($photos as $key => $value) {
                 try {
                     $data = new CarBusinessFleetPhoto();
                     $data->id_car_business_fleet = $id_car_business_fleet;
-                    
+
                     $image_64 = $value; //your base64 encoded data
-    
+
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
-    
-                    $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-    
+
+                    $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
                     // find substring fro replace here eg: data:image/png;base64,
-    
-                    $image = str_replace($replace, '', $image_64); 
-    
-                    $image = str_replace(' ', '+', $image); 
-    
-                    $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                    $image_path = 'car_fleet_photos/'.$image_name;
-    
+
+                    $image = str_replace($replace, '', $image_64);
+
+                    $image = str_replace(' ', '+', $image);
+
+                    $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                    $image_path = 'car_fleet_photos/' . $image_name;
+
                     Storage::disk('public')->put($image_path, base64_decode($image));
                     $data->photo = $image_path;
                     $data->save();
-
                 } catch (\Throwable $th) {
                     // throw $th;
                 }
@@ -940,10 +959,10 @@ class AdminCarBusinessController extends Controller
         $id_fleet_photo = $requestData['id_fleet_photo'] ?? null;
 
         $data = CarBusinessFleetPhoto::find($id_fleet_photo);
-        if(!$data) return ResultHelpers::errors('Data car fleet photo not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Data car fleet photo not found.', 400, false);
 
         try {
-            if($data->photo) {
+            if ($data->photo) {
                 $storage_photo = explode('storage/', $data->photo);
                 $storage_photo = $storage_photo[count($storage_photo) - 1];
                 Storage::disk('public')->delete($storage_photo);

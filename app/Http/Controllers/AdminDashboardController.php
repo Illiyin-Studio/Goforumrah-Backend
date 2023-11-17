@@ -47,18 +47,8 @@ class AdminDashboardController extends Controller
         $hotelBooking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
         $carBooking = CarBooking::where('soft_delete', 0)->where('status', '<', 4);
 
-        $priceHotel = $hotelBooking->select('price_amount')->get();
-        $priceCar = $carBooking->select('total_price')->get();
-        $totalPriceHotel = 0;
-        $totalPriceCar = 0;
-
-        foreach ($priceHotel as $price) {
-            $totalPriceHotel += $price->price_amount;
-        }
-
-        foreach ($priceCar as $price) {
-            $totalPriceCar += $price->total_price;
-        }
+        $totalPriceHotel = $hotelBooking->sum('price_amount');
+        $totalPriceCar = $carBooking->sum('total_price');
 
         $currentMonth = Carbon::now()->format('m');
 
@@ -74,28 +64,57 @@ class AdminDashboardController extends Controller
 
         $data['total_partner'] = $totalPartner;
 
+        //hotel last month
+        $totalRevenueHotelLastMonth = HotelBooking::where('soft_delete', 0)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', Carbon::now()->subMonth())->sum('price_amount');
+
+        //car last month
+        $totalRevenueCarLastMonth = CarBooking::where('soft_delete', 0)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', Carbon::now()->subMonth())->sum('total_price');
+
+        $totalRevenueLastMonth = $totalRevenueHotelLastMonth + $totalRevenueCarLastMonth;
+
+        //customer last month
         $totalCustomerLastMonth = Customer::where('soft_delete', 0)
             ->where('type_customer', 1)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())->count();
 
+        //partner last month
         $totalPartnerLastMonth = Customer::where('soft_delete', 0)
             ->where('type_customer', 2)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())->count();
 
+        //hotel current month
+        $totalRevenueHotelMonth = HotelBooking::where('soft_delete', 0)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', $currentMonth)->sum('price_amount');
+
+        //car current month
+        $totalRevenueCarMonth = CarBooking::where('soft_delete', 0)
+            ->whereYear('created_at', now()->year)
+            ->whereMonth('created_at', $currentMonth)->sum('total_price');
+
+        $totalRevenueMonth = $totalRevenueHotelMonth + $totalRevenueCarMonth;
+
+        //customer current month
         $totalCustomerMonth = Customer::where('soft_delete', 0)
             ->where('type_customer', 1)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', $currentMonth)->count();
 
+        //partner current month
         $totalPartnerMonth = Customer::where('soft_delete', 0)
             ->where('type_customer', 2)
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', $currentMonth)->count();
 
-        $data['total_customer_percentage'] = ($totalCustomerMonth - $totalCustomerLastMonth) / $totalCustomerLastMonth  * 100;
-        $data['total_partner_percentage'] = ($totalPartnerMonth - $totalPartnerLastMonth) / $totalPartnerLastMonth  * 100;
+        $data['total_revenue_percentage']  = round(($totalRevenueMonth - $totalRevenueLastMonth) / $totalRevenueLastMonth * 100, 2);
+        $data['total_customer_percentage'] = round(($totalCustomerMonth - $totalCustomerLastMonth) / $totalCustomerLastMonth  * 100, 2);
+        $data['total_partner_percentage'] = round(($totalPartnerMonth - $totalPartnerLastMonth) / $totalPartnerLastMonth  * 100, 2);
 
         return ResultHelpers::success($data, 200, false);
     }

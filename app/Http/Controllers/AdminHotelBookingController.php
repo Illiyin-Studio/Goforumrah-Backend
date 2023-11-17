@@ -4,11 +4,79 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
 use App\Models\HotelBooking;
+use App\Models\HotelLayout;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminHotelBookingController extends Controller
 {
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\post(
+     *      path="/admin-hotel-booking/show-all",
+     *      operationId="adminHotelBookingShowAll",
+     *      tags={"Admin Hotel Booking"},
+     *      summary="Show all hotel booking",
+     *      description="Returns all hotel booking Data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          required=true,
+     *      @OA\RequestBody(
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="show_per_page", type="int", example="10"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showAll(Request $request)
+    {
+
+        $requestData = $request->only(['show_per_page']);
+
+        $show_per_page = $requestData['show_per_page'] ?? 10;
+
+        $hotelBooking = HotelBooking::where('hotel_booking.soft_delete', 0)
+            ->rightJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
+            ->rightJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->rightJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
+            ->select([
+                'hotel_booking.id_hotel_booking',
+                'hotel.id_hotel',
+                'customer.agency_name as customer_name',
+                'hotel.property_name as hotel_name',
+                'hotel_layout.room_type',
+                'hotel.street_address',
+                'hotel_booking.checkin',
+                'hotel_booking.status',
+                DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
+            ])
+            ->paginate($show_per_page);
+
+        return ResultHelpers::success($hotelBooking, 200, true);
+    }
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Get(
@@ -63,7 +131,7 @@ class AdminHotelBookingController extends Controller
 
 
 
-   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
      *      path="/admin-hotel-booking/data",
@@ -103,37 +171,37 @@ class AdminHotelBookingController extends Controller
      * )
      */
 
-     public function data(Request $request)
-     {
-         $requestData = $request->only([
-             'status',
-             'filter',
-             'show_per_page'
-         ]);
- 
-         $filter = $requestData['filter'] ?? null;
-         $status = $requestData['status'] ?? null;
-         $show_per_page = $requestData['show_per_page'] ?? 10;
- 
-         $data = HotelBooking::where('soft_delete', 0);
-         if ($filter) {
-             if ($filter === 1) {
-                 $data->whereDate('hotel_booking.updated_at', now());
-             } else if ($filter === 2) {
-                 $data->whereBetween('hotel_booking.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
-             } else if ($filter === 3) {
-                 $data->whereYear('hotel_booking.updated_at', now()->year)
-                     ->whereMonth('hotel_booking.updated_at', now()->month);
-             }
-         }
-         if ($status) {
-             $data->where('status', $status);
-         }
-         $data = $data->with(['Hotel', 'HotelLayout']);
-         $data = $data->paginate($show_per_page);
- 
-         return ResultHelpers::success($data, 200, true);
-     }
+    public function data(Request $request)
+    {
+        $requestData = $request->only([
+            'status',
+            'filter',
+            'show_per_page'
+        ]);
+
+        $filter = $requestData['filter'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $show_per_page = $requestData['show_per_page'] ?? 10;
+
+        $data = HotelBooking::where('soft_delete', 0);
+        if ($filter) {
+            if ($filter === 1) {
+                $data->whereDate('hotel_booking.updated_at', now());
+            } else if ($filter === 2) {
+                $data->whereBetween('hotel_booking.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 3) {
+                $data->whereYear('hotel_booking.updated_at', now()->year)
+                    ->whereMonth('hotel_booking.updated_at', now()->month);
+            }
+        }
+        if ($status) {
+            $data->where('status', $status);
+        }
+        $data = $data->with(['Hotel', 'HotelLayout']);
+        $data = $data->paginate($show_per_page);
+
+        return ResultHelpers::success($data, 200, true);
+    }
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
+use App\Models\CarBusiness;
+use Illuminate\Support\Facades\Storage;
+use App\Models\CustomerPersonal;
 use Illuminate\Http\Request;
 
 class AdminCarBookingController extends Controller
@@ -77,6 +80,7 @@ class AdminCarBookingController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="search", type="int", example="makkah"),
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example="1"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
@@ -106,11 +110,13 @@ class AdminCarBookingController extends Controller
         $requestData = $request->only([
             'status',
             'filter',
-            'show_per_page'
+            'show_per_page',
+            'search'
         ]);
 
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
+        $search = $requestData['search'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = CarBooking::where('soft_delete', 0);
@@ -127,6 +133,16 @@ class AdminCarBookingController extends Controller
         if ($status) {
             $data->where('status', $status);
         }
+
+        if ($search) {
+            $data->where(function ($query) use ($search) {
+                $query->where('car_booking.fullname', 'like', "%$search%")
+                    ->orWhere('car_booking.pickup', 'like', "%$search%")
+                    ->orWhere('car_booking.pickup_date_time', 'like', "%$search%")
+                    ->orWhere('car_booking.dropoff', 'like', "%$search%")
+                    ->orWhere('car_booking.dropoff_date_time', 'like', "%$search%");
+            });
+        }
         $data = $data->select([
             'id_car_booking',
             'fullname',
@@ -138,5 +154,194 @@ class AdminCarBookingController extends Controller
         ])->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-booking/booking-details",
+     *      operationId="adminCarBookingDetails",
+     *      tags={"Admin Car Booking"},
+     *      summary="admin car booking details",
+     *      description="Returns admin car booking details",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - id_car_booking is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function bookingDetails(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking'
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'] ?? null;
+
+        if (!$id_car_booking) return ResultHelpers::errors('id_car_booking is required', 400, false);
+
+        $carBooking = CarBooking::where('car_booking.soft_delete', 0)
+            ->rightJoin('car_business_fleet_photo', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
+            ->rightJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet')
+            ->rightJoin('car_business_location', 'car_business_fleet.id_car_business', '=', 'car_business_location.id_car_business')
+            ->select([
+                'car_booking.id_car_booking',
+                'car_booking.id_customer',
+                'car_business_fleet.id_car_business',
+                'car_business_fleet_photo.photo',
+                'car_business_fleet.car_brand',
+                'car_booking.total_day_for_rent',
+                'car_business_fleet.quantity',
+                'car_booking.pickup',
+                'car_booking.pickup_date_time',
+                'car_booking.dropoff',
+                'car_booking.dropoff_date_time',
+                'car_booking.note',
+                'car_business_location.location_name',
+                'car_booking.total_price'
+            ])
+            ->find($id_car_booking);
+
+        $url_photo = Storage::disk('public')->url($carBooking->photo);
+        $carBooking->photo = $url_photo;
+
+        $customer = CustomerPersonal::where('soft_delete', 0)
+            ->select([
+                'profile_photo',
+                'fullname',
+                'email',
+                'phone'
+            ])
+            ->where('id_customer', $carBooking->id_customer)
+            ->first();
+
+        $carBusiness = CarBusiness::where('car_business.soft_delete', 0)
+            ->rightJoin('car_business_company_details', 'car_business.id_car_business', '=', 'car_business_company_details.id_car_business')
+            ->select([
+                'car_business_company_details.profile_icon',
+                'car_business_company_details.company_name',
+                'car_business.firstname',
+                'car_business.lastname',
+                'car_business.email',
+                'car_business.phone'
+            ])
+            ->find($carBooking->id_car_business);
+
+        $url_photo = Storage::disk('public')->url($carBusiness->profile_icon);
+        $carBusiness->profile_icon = $url_photo;
+
+        $data['booking_details'] = $carBooking;
+        $data['customer'] = $customer;
+        $data['car_business'] = $carBusiness;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-booking/update-status",
+     *      operationId="adminCarBookingUpdateStatus",
+     *      tags={"Admin Car Booking"},
+     *      summary="admin car booking Update Status",
+     *      description="Returns admin car booking Update status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - id_car_booking is required <br>
+                 - Status ( 2 = Confirmed, 4 = Cancelled, 5 = suspend) <br>
+                 - <b>note = </b> admin note for booking suspend status <br>
+                 - soft_delete ( 1 = delete ) <br>
+                 - remove <b>status</b> to delete booking <br>
+                 - remove <b>soft_delete</b> to update status booking",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="2"),
+     *              @OA\Property(property="note", type="string", example="customers don't pay"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function updateStatus(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'status',
+            'note',
+            'soft_delete'
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $note = $requestData['note'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if (!$id_car_booking) return ResultHelpers::errors('id_car_booking required', 400, false);
+
+        $carBooking = CarBooking::find($id_car_booking);
+        if (!$carBooking) return ResultHelpers::errors('Car Booking Not found', 400, false);
+
+        if ($status) {
+            if ($status ===  2) {
+                $message = 'Booking Successfully Completed';
+            } else if ($status ===  4) {
+                $message = 'Booking Successfully Canceled';
+            } else if ($status === 5) {
+                $carBooking->admin_note = $note;
+                $message = 'Booking Successfully Suspended';
+            }
+            $carBooking->status = $status;
+        }
+
+        if ($soft_delete !== null) {
+            $carBooking->soft_delete = $soft_delete;
+
+            $soft_delete === 1 && $message = 'Booking Successfully Deleted';
+            $soft_delete === 0 && $message = 'Booking Successfully Actived';
+        }
+
+        $carBooking->save();
+        return ResultHelpers::errors($message, 400, false);
     }
 }
