@@ -20,6 +20,7 @@ use App\Http\Controllers\AdminHotelBusinessController;
 use App\Http\Controllers\AdminCarBusinessController;
 use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminEmailController;
 use App\Http\Controllers\AdminHotelBookingController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
@@ -341,6 +342,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-booking/data', [AdminCarBookingController::class, 'data'])->name('admin-car-booking--data');
     Route::post('/admin-car-booking/booking-details', [AdminCarBookingController::class, 'bookingDetails'])->name('admin-car-booking--booking-details');
     Route::post('/admin-car-booking/update-status', [AdminCarBookingController::class, 'updateStatus'])->name('admin-car-booking--update-status');
+
+    Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
+    Route::post('admin-email/create-email', [AdminEmailController::class, 'createEmail'])->name('admin-email--create-email');
+    Route::post('admin-email/show-all', [AdminEmailController::class, 'showAll'])->name('admin-email--show-all');
+    Route::post('admin-email/show', [AdminEmailController::class, 'show'])->name('admin-email--show');
+    Route::post('admin-email/update-status', [AdminEmailController::class, 'updateStatus'])->name('admin-email--update-status');
+    Route::post('admin-email/reply-email', [AdminEmailController::class, 'replyEmail'])->name('admin-email--reply-email');
 
     Route::get('/admin-customer/statistic', [AdminCustomerController::class, 'statistic'])->name('admin-customer--statistic');
     Route::post('/admin-customer/list', [AdminCustomerController::class, 'list'])->name('admin-customer--list');

@@ -324,12 +324,12 @@ class AdminCarBookingController extends Controller
 
         if ($status) {
             if ($status ===  2) {
-                $message = 'Booking Successfully Completed';
+                $message = 'The booking has been completed';
             } else if ($status ===  4) {
-                $message = 'Booking Successfully Canceled';
+                $message = 'The booking has been cancelled';
             } else if ($status === 5) {
                 $carBooking->admin_note = $note;
-                $message = 'Booking Successfully Suspended';
+                $message = 'Booking has been suspended';
             }
             $carBooking->status = $status;
         }
@@ -337,8 +337,8 @@ class AdminCarBookingController extends Controller
         if ($soft_delete !== null) {
             $carBooking->soft_delete = $soft_delete;
 
-            $soft_delete === 1 && $message = 'Booking Successfully Deleted';
-            $soft_delete === 0 && $message = 'Booking Successfully Actived';
+            $soft_delete === 1 && $message = 'The Booking Has Been Deleted';
+            $soft_delete === 0 && $message = 'The Booking Has Been Actived';
         }
 
         $carBooking->save();

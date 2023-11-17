@@ -58,12 +58,13 @@ class CustomerReviewController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
 
         $customer = Customer::find($id_customer);
-        if($customer == null) return ResultHelpers::errors('Data hotel review not found.', 400, false);
+        if ($customer == null) return ResultHelpers::errors('Data hotel review not found.', 400, false);
 
         $hotel_booking = HotelBooking::where('id_customer', $id_customer)
             ->where('soft_delete', 0)
             ->where('reservation_status', 2)
-            ->with('Hotel','HotelLayout','HotelReview')
+            ->where('checkout', '<', now()->format('Y-m-d H:i:s'))
+            ->with('Hotel', 'HotelLayout', 'HotelReview')
             ->select([
                 'id_hotel_booking',
                 'id_hotel',
@@ -74,11 +75,12 @@ class CustomerReviewController extends Controller
                 DB::raw('"hotel" as review_tipe'),
             ])
             ->get();
-        
+
         $car_booking = CarBooking::where('id_customer', $id_customer)
             ->where('soft_delete', 0)
             ->where('status', 2)
             ->with('CarBusinessFleet', 'CarReview')
+            ->where('dropoff_date_time', '<', now()->format('Y-m-d H:i:s'))
             ->select([
                 'id_car_booking',
                 'id_car_business_fleet',
@@ -171,11 +173,10 @@ class CustomerReviewController extends Controller
         $location = $requestData['location'] ?? null;
         $description = $requestData['description'] ?? null;
 
-        if($id_hotel_review != null){
+        if ($id_hotel_review != null) {
             $data = HotelReview::find($id_hotel_review);
             if (!$data) return ResultHelpers::errors('Data hotel review not found.', 400, false);
-
-        }else{
+        } else {
             $data = HotelReview::where('id_customer', $id_customer)
                 ->where('id_hotel_booking', $id_hotel_booking)
                 ->first();
@@ -187,8 +188,8 @@ class CustomerReviewController extends Controller
             $customer = Customer::find($id_customer);
             $hotel_booking = HotelBooking::find($id_hotel_booking);
 
-            if($customer == null) return ResultHelpers::errors('Data customer not found.', 400, false);
-            if($hotel_booking == null) return ResultHelpers::errors('Data hotel booking not found.', 400, false);
+            if ($customer == null) return ResultHelpers::errors('Data customer not found.', 400, false);
+            if ($hotel_booking == null) return ResultHelpers::errors('Data hotel booking not found.', 400, false);
         }
 
         $id_customer && $data->id_customer = $id_customer;
@@ -281,11 +282,10 @@ class CustomerReviewController extends Controller
         $condition = $requestData['condition'] ?? null;
         $description = $requestData['description'] ?? null;
 
-        if($id_car_review != null){
+        if ($id_car_review != null) {
             $data = CarReview::find($id_car_review);
             if (!$data) return ResultHelpers::errors('Data car review not found.', 400, false);
-
-        }else{
+        } else {
             $data = CarReview::where('id_customer', $id_customer)
                 ->where('id_car_booking', $id_car_booking)
                 ->first();
@@ -297,8 +297,8 @@ class CustomerReviewController extends Controller
             $customer = Customer::find($id_customer);
             $car_booking = CarBooking::find($id_car_booking);
 
-            if($customer == null) return ResultHelpers::errors('Data customer not found.', 400, false);
-            if($car_booking == null) return ResultHelpers::errors('Data car booking not found.', 400, false);
+            if ($customer == null) return ResultHelpers::errors('Data customer not found.', 400, false);
+            if ($car_booking == null) return ResultHelpers::errors('Data car booking not found.', 400, false);
         }
 
         $id_customer && $data->id_customer = $id_customer;

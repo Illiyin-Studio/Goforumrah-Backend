@@ -1255,6 +1255,318 @@
                 }
             }
         },
+        "/admin-email/contact-us": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "Email Contact us",
+                "description": "Returns email contact us ",
+                "operationId": "adminEmailContactUs",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "John"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "Doe"
+                                    },
+                                    "email_address": {
+                                        "type": "string",
+                                        "example": "johndoe@mail.com"
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "example": "Goforumrah Contact Us"
+                                    },
+                                    "email_body": {
+                                        "type": "string",
+                                        "example": "hello iam john doe"
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "base_64string",
+                                            "base_64string"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-email/create-email": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "admin Email create email",
+                "description": "Returns admin email",
+                "operationId": "adminEmailCreateEmail",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "John"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "Doe"
+                                    },
+                                    "email_address": {
+                                        "type": "string",
+                                        "example": "johndoe@mail.com"
+                                    },
+                                    "subject": {
+                                        "type": "string",
+                                        "example": "Goforumrah Contact Us"
+                                    },
+                                    "email_body": {
+                                        "type": "string",
+                                        "example": "hello iam john doe"
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "base_64string",
+                                            "base_64string"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-email/show-all": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "Email Show All",
+                "description": "Returns all email ",
+                "operationId": "adminEmailShowAll",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - email_type : (1 = from customer, 2 sent to customer) <br>\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email_type": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-email/show": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "Email Show",
+                "description": "Returns email ",
+                "operationId": "adminEmailShow",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - id_email : required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_email": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-email/update-status": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "Email Update Status",
+                "description": "Returns email Updated Status",
+                "operationId": "adminEmailUpdateStatus",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - id_email : required <br>\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)\n                 - status is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_email": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-email/reply-email": {
+            "post": {
+                "tags": [
+                    "Admin Email"
+                ],
+                "summary": "admin Reply Email",
+                "description": "Returns admin email replied",
+                "operationId": "adminReplyEmail",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                 - id_email : required <br>\n                 - id_admin : required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_admin": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_email": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "email_body": {
+                                        "type": "string",
+                                        "example": "Lorem Ipsum is simply dummy text of the unchanged"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-hotel-booking/show-all": {
             "get": {
                 "tags": [
