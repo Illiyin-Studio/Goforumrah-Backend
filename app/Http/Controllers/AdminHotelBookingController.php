@@ -14,23 +14,12 @@ class AdminHotelBookingController extends Controller
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
-     * @OA\post(
+     * @OA\get(
      *      path="/admin-hotel-booking/show-all",
      *      operationId="adminHotelBookingShowAll",
      *      tags={"Admin Hotel Booking"},
      *      summary="Show all hotel booking",
      *      description="Returns all hotel booking Data",
-     *      @OA\RequestBody(
-     *          description="<b>Note:</b><br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
-     *          required=true,
-     *      @OA\RequestBody(
-     *          required=true,
-     *          @OA\JsonContent(
-     *              type="object",
-     *              @OA\Property(property="show_per_page", type="int", example="10"),
-     *          )
-     *      ),
      *      @OA\Response(
      *          response=200,
      *          description="Successful Operation",
@@ -50,12 +39,8 @@ class AdminHotelBookingController extends Controller
      * )
      */
 
-    public function showAll(Request $request)
+    public function showAll()
     {
-
-        $requestData = $request->only(['show_per_page']);
-
-        $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $hotelBooking = HotelBooking::where('hotel_booking.soft_delete', 0)
             ->rightJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
@@ -72,7 +57,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])
-            ->paginate($show_per_page);
+            ->get();
 
         return ResultHelpers::success($hotelBooking, 200, true);
     }
@@ -128,45 +113,6 @@ class AdminHotelBookingController extends Controller
 
         return ResultHelpers::success($summary, 200, true);
     }
-
-
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/admin-hotel-booking/show-all",
-     *      operationId="adminHotelBookingShowAll",
-     *      tags={"Admin Hotel Booking"},
-     *      summary="Show all hotel booking",
-     *      description="Returns all hotel booking Data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-
-     public function showAll()
-     {
-         $bookings = HotelBooking::where('soft_delete', 0)
-            ->orderBy('id_hotel_booking', 'DESC')
-            ->with(['Hotel', 'HotelLayout'])
-            ->get();
-         return ResultHelpers::success($bookings, 200, true);
-     }
-
-
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
