@@ -174,7 +174,7 @@ class AgentController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("AGENT_URL").'/verif-account?u='.$email.'&c='.$email_code.'&t="agent"</p>
+                    <p>'.env("APP_URL").'/verif-account?type="agent"&email="'.$email.'"&code="'.$email_code.'"</p>
                     </body>
                 ';
     
@@ -293,7 +293,7 @@ class AgentController extends Controller
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("AGENT_URL").'/verif-account?u='.$data->email.'&c='.$email_code.'&t="agent"</p>
+                        <p>'.env("APP_URL").'/verif-account?type="agent"&email="'.$data->email.'"&code="'.$email_code.'"</p>
                         </body>
                     ';
         
@@ -461,7 +461,7 @@ class AgentController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("AGENT_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'&t="agent"</p>
+                    <p>'.env("APP_URL").'/reset-password?type="agent"&email="'.$data->email.'"&code="'.$forgot_code.'"</p>
                     </body>
                 ';
     

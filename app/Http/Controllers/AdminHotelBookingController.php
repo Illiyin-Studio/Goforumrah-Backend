@@ -130,6 +130,43 @@ class AdminHotelBookingController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-hotel-booking/show-all",
+     *      operationId="adminHotelBookingShowAll",
+     *      tags={"Admin Hotel Booking"},
+     *      summary="Show all hotel booking",
+     *      description="Returns all hotel booking Data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+     public function showAll()
+     {
+         $bookings = HotelBooking::where('soft_delete', 0)
+            ->orderBy('id_hotel_booking', 'DESC')
+            ->with(['Hotel', 'HotelLayout'])
+            ->get();
+         return ResultHelpers::success($bookings, 200, true);
+     }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

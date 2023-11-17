@@ -350,6 +350,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/admin-hotel-booking/show-all', [AdminHotelBookingController::class, 'showAll'])->name('admin-hotel-booking--show-all');
     Route::get('/admin-hotel-booking/summary', [AdminHotelBookingController::class, 'summary'])->name('admin-hotel-booking--summary');
+    Route::get('/admin-hotel-booking/show-all', [AdminHotelBookingController::class, 'showAll'])->name('admin-hotel-booking--show-all');
     Route::post('/admin-hotel-booking/data', [AdminHotelBookingController::class, 'data'])->name('admin-hotel-booking--data');
     Route::post('/admin-hotel-booking/show', [AdminHotelBookingController::class, 'show'])->name('admin-hotel-booking--show');
 
