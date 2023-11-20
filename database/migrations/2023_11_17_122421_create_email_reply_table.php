@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('email_reply', function (Blueprint $table) {
             $table->increments('id_email_reply');
             $table->unsignedInteger('id_email');
-            $table->unsignedSmallInteger('id_admin');
+            $table->unsignedInteger('id_admin');
             $table->text('email_body');
 
             $table->foreign('id_email')->references('id_email')->on('email');
