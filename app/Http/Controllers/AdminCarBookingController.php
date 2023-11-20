@@ -256,8 +256,10 @@ class AdminCarBookingController extends Controller
             ])
             ->find($carBooking->id_car_business);
 
-        $url_photo = Storage::disk('public')->url($carBusiness->profile_icon);
-        $carBusiness->profile_icon = $url_photo;
+        if ($carBusiness->profile_icon) {
+            $url_photo = Storage::disk('public')->url($carBusiness->profile_icon);
+            $carBusiness->profile_icon = $url_photo;
+        }
 
         $data['booking_details'] = $carBooking;
         $data['customer'] = $customer;
