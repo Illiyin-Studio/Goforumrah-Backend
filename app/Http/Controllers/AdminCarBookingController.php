@@ -203,7 +203,7 @@ class AdminCarBookingController extends Controller
         if (!$id_car_booking) return ResultHelpers::errors('id_car_booking is required', 400, false);
 
         $carBooking = CarBooking::where('car_booking.soft_delete', 0)
-            ->rightJoin('car_business_fleet_photo', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
+            ->leftJoin('car_business_fleet_photo', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
             ->rightJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet')
             ->rightJoin('car_business_location', 'car_business_fleet.id_car_business', '=', 'car_business_location.id_car_business')
             ->select([
