@@ -1335,14 +1335,6 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "firstname": {
-                                        "type": "string",
-                                        "example": "John"
-                                    },
-                                    "lastname": {
-                                        "type": "string",
-                                        "example": "Doe"
-                                    },
                                     "email_address": {
                                         "type": "string",
                                         "example": "johndoe@mail.com"
@@ -1396,7 +1388,7 @@
                 "description": "Returns all email ",
                 "operationId": "adminEmailShowAll",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - email_type : (1 = from customer, 2 sent to customer) <br>\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)",
+                    "description": "<b>Note:</b><br>\r\n                 - email_type : (1 = from customer, 2 sent to customer) <br>\r\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1441,7 +1433,7 @@
                 "description": "Returns email ",
                 "operationId": "adminEmailShow",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_email : required",
+                    "description": "<b>Note:</b><br>\r\n                 - id_email : required",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1482,7 +1474,7 @@
                 "description": "Returns email Updated Status",
                 "operationId": "adminEmailUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_email : required <br>\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)\n                 - status is required",
+                    "description": "<b>Note:</b><br>\r\n                 - id_email : required <br>\r\n                 - status :  (1 = unread (inbox), 2 = readed (Delivered), 3 = draft, 4 = sent)\r\n                 - status is required",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1527,7 +1519,7 @@
                 "description": "Returns admin email replied",
                 "operationId": "adminReplyEmail",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_email : required <br>\n                 - id_admin : required",
+                    "description": "<b>Note:</b><br>\r\n                 - id_email : required <br>\r\n                 - id_admin : required",
                     "required": true,
                     "content": {
                         "application/json": {

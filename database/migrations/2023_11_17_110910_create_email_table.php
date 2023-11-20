@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('email', function (Blueprint $table) {
             $table->increments('id_email');
-            $table->string('firstname');
-            $table->string('lastname');
+            $table->string('firstname')->nullable();
+            $table->string('lastname')->nullable();
             $table->string('email_address');
             $table->string('subject');
             $table->text('email_body');

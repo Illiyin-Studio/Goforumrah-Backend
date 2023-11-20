@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 
 class AdminEmailController extends Controller
 {
@@ -87,31 +89,32 @@ class AdminEmailController extends Controller
 
         if ($photos) {
             foreach ($photos as $key => $value) {
-                try {
+                if (is_string($value) && preg_match('/^data:image\/\w+;base64,/', $value)) {
+                    try {
+                        $photo = new EmailPhotos();
+                        $photo->id_email = $data->id_email;
 
-                    $photo = new EmailPhotos();
-                    $photo->id_email = $data->id_email;
+                        $image_64 = $value; //your base64 encoded data
 
-                    $image_64 = $value; //your base64 encoded data
+                        $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-                    $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+                        $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
-                    $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+                        // find substring fro replace here eg: data:image/png;base64,
 
-                    // find substring fro replace here eg: data:image/png;base64,
+                        $image = str_replace($replace, '', $image_64);
 
-                    $image = str_replace($replace, '', $image_64);
+                        $image = str_replace(' ', '+', $image);
 
-                    $image = str_replace(' ', '+', $image);
+                        $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                        $image_path = 'email_photos/' . $image_name;
 
-                    $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
-                    $image_path = 'email_photos/' . $image_name;
-
-                    Storage::disk('public')->put($image_path, base64_decode($image));
-                    $photo->photo = $image_path;
-                    $photo->save();
-                } catch (\Throwable $th) {
-                    // throw $th;
+                        Storage::disk('public')->put($image_path, base64_decode($image));
+                        $photo->photo = $image_path;
+                        $photo->save();
+                    } catch (\Throwable $th) {
+                        // throw $th;
+                    }
                 }
             }
         }
@@ -132,8 +135,6 @@ class AdminEmailController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="firstname", type="string", example="John"),
-     *              @OA\Property(property="lastname", type="string", example="Doe"),
      *              @OA\Property(property="email_address", type="string", example="johndoe@mail.com"),
      *              @OA\Property(property="subject", type="string", example="Goforumrah Contact Us"),
      *              @OA\Property(property="email_body", type="string", example="hello iam john doe"),
@@ -167,24 +168,18 @@ class AdminEmailController extends Controller
     public function createEmail(Request $request)
     {
         $requestData = $request->only([
-            'firstname',
-            'lastname',
             'email_address',
             'subject',
             'email_body',
             'photos',
         ]);
 
-        $firstName = $requestData['firstname'] ?? null;
-        $lastName = $requestData['lastname'] ?? null;
         $email_address = $requestData['email_address'] ?? null;
         $subject = $requestData['subject'] ?? null;
         $email_body = $requestData['email_body'] ?? null;
         $photos = $requestData['photos'] ?? null;
 
         $data = new Email();
-        $data->firstname = $firstName;
-        $data->lastname = $lastName;
         $data->email_address = $email_address;
         $data->subject = $subject;
         $data->email_body = $email_body;
@@ -194,33 +189,179 @@ class AdminEmailController extends Controller
 
         if ($photos) {
             foreach ($photos as $key => $value) {
-                try {
+                if (is_string($value) && preg_match('/^data:image\/\w+;base64,/', $value)) {
+                    try {
 
-                    $photo = new EmailPhotos();
-                    $photo->id_email = $data->id_email;
+                        $photo = new EmailPhotos();
+                        $photo->id_email = $data->id_email;
 
-                    $image_64 = $value; //your base64 encoded data
+                        $image_64 = $value; //your base64 encoded data
 
-                    $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+                        $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-                    $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+                        $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
-                    // find substring fro replace here eg: data:image/png;base64,
+                        // find substring fro replace here eg: data:image/png;base64,
 
-                    $image = str_replace($replace, '', $image_64);
+                        $image = str_replace($replace, '', $image_64);
 
-                    $image = str_replace(' ', '+', $image);
+                        $image = str_replace(' ', '+', $image);
 
-                    $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
-                    $image_path = 'email_photos/' . $image_name;
+                        $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                        $image_path = 'email_photos/' . $image_name;
 
-                    Storage::disk('public')->put($image_path, base64_decode($image));
-                    $photo->photo = $image_path;
-                    $photo->save();
-                } catch (\Throwable $th) {
-                    // throw $th;
+                        Storage::disk('public')->put($image_path, base64_decode($image));
+                        $photo->photo = $image_path;
+                        $photo->save();
+                    } catch (\Throwable $th) {
+                        // throw $th;
+                    }
                 }
             }
+        }
+
+        require base_path("vendor/autoload.php");
+
+        $mail = new PHPMailer(true); // Passing `true` enables exceptions
+
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($email_address);
+            $mail->addCC('solikinikilos1@gmail.com');
+            $mail->addBCC('solikinikilos1@gmail.com');
+
+            $photoHtml = ''; // Initialize an empty string to store HTML for embedded images
+            if ($photos) {
+                foreach ($photos as $key => $value) {
+                    if (is_string($value) && preg_match('/^data:image\/\w+;base64,/', $value)) {
+                        $image_64 = $value;
+                        $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];
+                        $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+                        $image = str_replace($replace, '', $image_64);
+                        $image = str_replace(' ', '+', $image);
+                        $image_name = 'photo' . $key . '.' . $extension;
+
+                        // Add the image as an attachment
+                        $mail->addStringAttachment(base64_decode($image), $image_name, 'base64', 'image/' . $extension);
+
+                        // Add the image to the email body (optional)
+                        $cid = $mail->addStringEmbeddedImage(base64_decode($image), 'photo' . $key, $image_name);
+                        $photoHtml .= '<img src="cid:' . $cid . '" alt="Photo ' . $key . '" style="max-width: 100%; height: auto;"><br>'; // Add the image to the HTML
+                    }
+                }
+            }
+
+            $html_body = '
+    <!DOCTYPE html>
+    <html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Email Template</title>
+        <style>
+            body {
+                font-family: \'Arial\', sans-serif;
+                margin: 0;
+                padding: 0;
+                background-color: #f4f4f4;
+            }
+
+            .container {
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+                background-color: #ffffff;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            header {
+                background-color: #1CB78D;
+                padding: 15px;
+                color: #ffffff;
+                text-align: center;
+                display : flex;
+                align-items:center;
+                justify-content : center;
+                width:100%;
+
+            }
+
+            h1 {
+                color: #fff;
+            }
+
+            img {
+                max-width: 100%;
+                height: auto;
+            }
+
+            .cta-button {
+                display: inline-block;
+                padding: 10px 20px;
+                background-color: #1CB78D;
+                color: #ffffff;
+                text-decoration: none;
+                border-radius: 5px;
+            }
+
+            footer {
+                margin-top: 20px;
+                text-align: center;
+                color: #888888;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div class="container">
+
+            <!-- Header Section -->
+            <header>
+                <h1>Goforumrah</h1>
+            </header>
+
+            <!-- Text Section -->
+            <section>
+                <p>
+                    Hello ' . $email_address . ',
+                    ' . $email_body . '.
+                </p>
+            </section>
+            <footer>
+                &copy; ' . date("Y") . env("MAIL_FROM_NAME") . '. All rights reserved.
+            </footer>
+
+        </div>
+
+    </body>
+
+    </html>
+';
+
+            // Set HTML email content
+            $mail->isHTML(true);
+            $mail->Subject = $subject;
+            $mail->Body = $html_body;
+
+            if (!$mail->send()) {
+                return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+            } else {
+                return ResultHelpers::success('Email has been sent.', 200, true);
+            }
+        } catch (Exception $e) {
+            return ResultHelpers::errors($e, 400, false);
+            // return ResultHelpers::errors('Message could not be sent.', 400, false);
         }
 
         return ResultHelpers::success('Email sent.', 200, true);

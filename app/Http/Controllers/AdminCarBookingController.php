@@ -212,6 +212,8 @@ class AdminCarBookingController extends Controller
                 'car_business_fleet.id_car_business',
                 'car_business_fleet_photo.photo',
                 'car_business_fleet.car_brand',
+                'car_business_fleet.model',
+                'car_business_fleet.edition',
                 'car_booking.total_day_for_rent',
                 'car_business_fleet.quantity',
                 'car_booking.pickup',
@@ -220,6 +222,7 @@ class AdminCarBookingController extends Controller
                 'car_booking.dropoff_date_time',
                 'car_booking.note',
                 'car_business_location.location_name',
+                'car_business_location.address_line',
                 'car_booking.total_price'
             ])
             ->find($id_car_booking);
