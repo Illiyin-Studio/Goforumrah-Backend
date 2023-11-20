@@ -229,9 +229,10 @@ class AdminCarBookingController extends Controller
 
         if (!$carBooking) return ResultHelpers::errors('car booking not found', 400, false);
 
-        $url_photo = Storage::disk('public')->url($carBooking->photo);
-        $carBooking->photo = $url_photo;
-
+        if ($carBooking->photo) {
+            $url_photo = Storage::disk('public')->url($carBooking->photo);
+            $carBooking->photo = $url_photo;
+        }
 
         $customer = CustomerPersonal::where('soft_delete', 0)
             ->select([
