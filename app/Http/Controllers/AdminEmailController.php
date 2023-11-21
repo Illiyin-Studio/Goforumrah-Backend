@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
+use App\Models\AdminNotifications;
 use App\Models\Email;
 use App\Models\EmailPhotos;
 use App\Models\EmailReply;
@@ -119,6 +120,10 @@ class AdminEmailController extends Controller
             }
         }
 
+        $adminNotif = new AdminNotifications();
+        $adminNotif->id_email = $data->id_email;
+        $adminNotif->save();
+
         return ResultHelpers::success('Email sent.', 200, true);
     }
 
@@ -191,10 +196,8 @@ class AdminEmailController extends Controller
             foreach ($photos as $key => $value) {
                 if (is_string($value) && preg_match('/^data:image\/\w+;base64,/', $value)) {
                     try {
-
                         $photo = new EmailPhotos();
                         $photo->id_email = $data->id_email;
-
                         $image_64 = $value; //your base64 encoded data
 
                         $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
@@ -260,94 +263,92 @@ class AdminEmailController extends Controller
                 }
             }
 
-            $html_body = '
-    <!DOCTYPE html>
-    <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Email Template</title>
-        <style>
-            body {
-                font-family: \'Arial\', sans-serif;
-                margin: 0;
-                padding: 0;
-                background-color: #f4f4f4;
-            }
-
-            .container {
-                max-width: 600px;
-                margin: 0 auto;
-                padding: 20px;
-                background-color: #ffffff;
-                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-            }
-
-            header {
-                background-color: #1CB78D;
-                padding: 15px;
-                color: #ffffff;
-                text-align: center;
-                display : flex;
-                align-items:center;
-                justify-content : center;
-                width:100%;
-
-            }
-
-            h1 {
-                color: #fff;
-            }
-
-            img {
-                max-width: 100%;
-                height: auto;
-            }
-
-            .cta-button {
-                display: inline-block;
-                padding: 10px 20px;
-                background-color: #1CB78D;
-                color: #ffffff;
-                text-decoration: none;
-                border-radius: 5px;
-            }
-
-            footer {
-                margin-top: 20px;
-                text-align: center;
-                color: #888888;
-            }
-        </style>
-    </head>
-
-    <body>
-
-        <div class="container">
-
-            <!-- Header Section -->
-            <header>
-                <h1>Goforumrah</h1>
-            </header>
-
-            <!-- Text Section -->
-            <section>
-                <p>
+            $html_body = '<!DOCTYPE html>
+            <html lang="en">
+            
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Email Template</title>
+              <style>
+                body {
+                  font-family: \'Arial\', sans-serif;
+                  margin: 0;
+                  padding: 0;
+                  background-color: #f4f4f4;
+                }
+            
+                .container {
+                  margin: 0 auto;
+                  padding: 20px;
+                  background-color: #ffffff;
+                  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                }
+            
+                header {
+                  background-color: #1CB78D;
+                  padding: 15px;
+                  color: #ffffff;
+                  text-align: center;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 100%;
+            
+                }
+            
+                h1 {
+                  color: #fff;
+                }
+            
+                img {
+                  max-width: 100%;
+                  height: auto;
+                }
+            
+                .cta-button {
+                  display: inline-block;
+                  padding: 10px 20px;
+                  background-color: #1CB78D;
+                  color: #ffffff;
+                  text-decoration: none;
+                  border-radius: 5px;
+                }
+            
+                footer {
+                  margin-top: 20px;
+                  text-align: center;
+                  color: #888888;
+                }
+              </style>
+            </head>
+            
+            <body>
+            
+              <div class="container">
+            
+                <!-- Header Section -->
+                <header>
+                  <h1>Goforumrah</h1>
+                </header>
+            
+                <!-- Text Section -->
+                <section>
+                  <h2>' . $subject . '</h2>
+                  <p>
                     Hello ' . $email_address . ',
                     ' . $email_body . '.
-                </p>
-            </section>
-            <footer>
-                &copy; ' . date("Y") . env("MAIL_FROM_NAME") . '. All rights reserved.
-            </footer>
-
-        </div>
-
-    </body>
-
-    </html>
-';
+                  </p>
+                </section>
+                <footer>
+                  &copy; ' . date("Y") . env("MAIL_FROM_NAME") . '. All rights reserved.
+                </footer>
+            
+              </div>
+            
+            </body>
+            
+            </html>';
 
             // Set HTML email content
             $mail->isHTML(true);
@@ -609,12 +610,200 @@ class AdminEmailController extends Controller
         if (!$id_admin) return ResultHelpers::errors('id_admin required', 400, false);
         if (!$id_email) return ResultHelpers::errors('id_email required', 400, false);
 
+
+        $customerEmail = Email::find($id_email);
+        if (!$customerEmail) return ResultHelpers::errors('email not found', 400, false);
+
+        $customerName = $customerEmail->firstname ? $customerEmail->firstname : $customerEmail->email_address;
+
         $emailReply = new EmailReply();
         $emailReply->id_email = $id_email;
         $emailReply->id_admin = $id_admin;
         $emailReply->email_body = $email_body;
         $emailReply->save();
 
+        require base_path("vendor/autoload.php");
+
+        $mail = new PHPMailer(true); // Passing `true` enables exceptions
+
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customerEmail->email_address);
+            $mail->addCC('solikinikilos1@gmail.com');
+            $mail->addBCC('solikinikilos1@gmail.com');
+
+            $html_body = '<!DOCTYPE html>
+            <html lang="en">
+            
+            <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>Email Template</title>
+              <style>
+                body {
+                  font-family: \'Arial\', sans-serif;
+                  margin: 0;
+                  padding: 0;
+                  background-color: #f4f4f4;
+                }
+            
+                .container {
+                  margin: 0 auto;
+                  padding: 20px;
+                  background-color: #ffffff;
+                  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+                }
+            
+                header {
+                  background-color: #1CB78D;
+                  padding: 15px;
+                  color: #ffffff;
+                  text-align: center;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  width: 100%;
+            
+                }
+            
+                h1 {
+                  color: #fff;
+                }
+            
+                img {
+                  max-width: 100%;
+                  height: auto;
+                }
+            
+                .cta-button {
+                  display: inline-block;
+                  padding: 10px 20px;
+                  background-color: #1CB78D;
+                  color: #ffffff;
+                  text-decoration: none;
+                  border-radius: 5px;
+                }
+            
+                footer {
+                  margin-top: 20px;
+                  text-align: center;
+                  color: #888888;
+                }
+              </style>
+            </head>
+            
+            <body>
+            
+              <div class="container">
+            
+                <!-- Header Section -->
+                <header>
+                  <h1>Goforumrah</h1>
+                </header>
+            
+                <!-- Text Section -->
+                <section>
+                  <h2>' . $customerEmail->subject . '</h2>
+                  <p>
+                    Hello ' . $customerName  . ',
+                    ' . $email_body . '.
+                  </p>
+                </section>
+                <footer>
+                  &copy; ' . date("Y") . env("MAIL_FROM_NAME") . '. All rights reserved.
+                </footer>
+            
+              </div>
+            
+            </body>
+            
+            </html>';
+
+            // Set HTML email content
+            $mail->isHTML(true);
+            $mail->Subject = "Thank You for Your Contact Form Submission : $customerEmail->subject";
+            $mail->Body = $html_body;
+
+            if (!$mail->send()) {
+                return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+            } else {
+                return ResultHelpers::success('Email has been sent.', 200, true);
+            }
+        } catch (Exception $e) {
+            return ResultHelpers::errors($e, 400, false);
+        }
+
         return ResultHelpers::success('email replied', 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-email/delete-email",
+     *      operationId="adminEmailDelete",
+     *      tags={"Admin Email"},
+     *      summary="admin email",
+     *      description="Returns status action",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - id_email is required <br>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_email", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function deleteEmail(Request $request)
+    {
+
+        $requestData = $request->only(['id_email']);
+
+        $id_email = $requestData['id_email'] ?? null;
+
+        if (!$id_email) return ResultHelpers::errors('id_email required', 400, false);
+
+        $email = Email::find($id_email);
+        if (!$email)  return ResultHelpers::errors('email not found', 400, false);
+
+        $emailPhoto = EmailPhotos::where('id_email', $email->id_email)->get();
+
+        foreach ($emailPhoto as $photo) {
+            $pathAfterStorage = parse_url($photo->photo, PHP_URL_PATH);
+            $pathAfterStorage = Str::after($pathAfterStorage, 'storage/');
+            Storage::disk('public')->delete($pathAfterStorage);
+            $photo->delete();
+        }
+        $emailReply = EmailReply::where('id_email', $email->id_email)->delete();
+        $email->delete();
+
+        return ResultHelpers::success('email has been deleted', 200, true);
     }
 }

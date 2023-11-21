@@ -22,6 +22,7 @@ use App\Http\Controllers\AdminCustomerController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmailController;
 use App\Http\Controllers\AdminHotelBookingController;
+use App\Http\Controllers\adminNotificationsController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessLinkedDevicesController;
@@ -55,6 +56,7 @@ use App\Http\Controllers\FeaturedCityController;
 use App\Http\Controllers\CitiesController;
 use App\Http\Controllers\JobCategoriesController;
 use App\Http\Controllers\JobController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -349,6 +351,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('admin-email/show', [AdminEmailController::class, 'show'])->name('admin-email--show');
     Route::post('admin-email/update-status', [AdminEmailController::class, 'updateStatus'])->name('admin-email--update-status');
     Route::post('admin-email/reply-email', [AdminEmailController::class, 'replyEmail'])->name('admin-email--reply-email');
+    Route::post('admin-email/delete-email', [AdminEmailController::class, 'deleteEmail'])->name('admin-email--delete-email');
+
+    Route::get('admin-notifications/show-all', [adminNotificationsController::class, 'showAll'])->name('admin-notifications--show-all');
+    Route::post('admin-notifications/mark-as-read', [adminNotificationsController::class, 'markAsRead'])->name('admin-notifications--mark-as-read');
 
     Route::get('/admin-customer/statistic', [AdminCustomerController::class, 'statistic'])->name('admin-customer--statistic');
     Route::post('/admin-customer/list', [AdminCustomerController::class, 'list'])->name('admin-customer--list');

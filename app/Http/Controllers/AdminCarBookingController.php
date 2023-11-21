@@ -7,6 +7,9 @@ use App\Models\CarBooking;
 use App\Models\CarBusiness;
 use Illuminate\Support\Facades\Storage;
 use App\Models\CustomerPersonal;
+use App\Models\Email;
+use App\Models\EmailPhotos;
+use App\Models\EmailReply;
 use Illuminate\Http\Request;
 
 class AdminCarBookingController extends Controller
@@ -76,7 +79,7 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -285,7 +288,7 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - id_car_booking is required <br>
-                 - Status ( 2 = Confirmed, 4 = Cancelled, 5 = suspend) <br>
+                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)<br>
                  - <b>note = </b> admin note for booking suspend status <br>
                  - soft_delete ( 1 = delete ) <br>
                  - remove <b>status</b> to delete booking <br>
@@ -357,6 +360,6 @@ class AdminCarBookingController extends Controller
         }
 
         $carBooking->save();
-        return ResultHelpers::errors($message, 400, false);
+        return ResultHelpers::success($message, 200, true);
     }
 }
