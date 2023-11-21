@@ -225,6 +225,7 @@ class AdminCarBookingController extends Controller
                 'car_booking.dropoff',
                 'car_booking.dropoff_date_time',
                 'car_booking.note',
+                'car_booking.admin_note',
                 'car_business_location.location_name',
                 'car_business_location.address_line',
                 'car_booking.total_price',
