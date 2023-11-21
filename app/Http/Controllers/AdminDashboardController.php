@@ -216,12 +216,12 @@ class AdminDashboardController extends Controller
         $data['total_booking'] = $booking->count();
         $data['active_user'] = $customer->count();
 
-        $type === 1 &&  $hotelBookingLast = HotelBooking::where('soft_delete', 0)
+        $hotelBookingLast = HotelBooking::where('soft_delete', 0)
             ->where('status', '<', 4)
             ->whereDate('checkin', ">=", $firstDate)
             ->whereDate('checkin', "<=", $endDate);
 
-        $type === 3 && $carBookingLast = CarBooking::where('soft_delete', 0)
+        $carBookingLast = CarBooking::where('soft_delete', 0)
             ->where('status', '<', 4)
             ->whereDate('pickup_date_time', $firstDate)
             ->whereDate('pickup_date_time', $endDate);
@@ -230,16 +230,12 @@ class AdminDashboardController extends Controller
             ->where('type_customer', 1)
             ->whereDate('created_at', $firstDate)
             ->whereDate('created_at', $endDate);
+        $totalEarnings = $hotelBookingLast->sum('price_amount');
 
-        if ($type === 1) {
-            $totalEarnings = $hotelBookingLast->sum('price_amount');
-            $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round((($data['earning_summary'] - $totalEarnings)  / $totalEarnings * 100),) : 0;
-        }
+        $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round((($data['earning_summary'] - $totalEarnings)  / $totalEarnings * 100),) : 0;
 
-        if ($type === 3) {
-            $totalBooking =  $carBookingLast->count();
-            $data['total_booking_percentage'] = $totalBooking !== 0 ? round((($data['total_booking'] - $totalBooking) / $totalBooking * 100), 2) : 0;
-        }
+        $totalBooking =  $carBookingLast->count();
+        $data['total_booking_percentage'] = $totalBooking !== 0 ? round((($data['total_booking'] - $totalBooking) / $totalBooking * 100), 2) : 0;
 
         $totalCustomer = $customerLast->count();
         $data['active_user_percentage'] =  $totalCustomer !== 0 ? round((($data['active_user'] - $totalCustomer) / $totalCustomer) * 100, 2) : 0;

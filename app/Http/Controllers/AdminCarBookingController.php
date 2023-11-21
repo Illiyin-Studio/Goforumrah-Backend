@@ -119,7 +119,8 @@ class AdminCarBookingController extends Controller
         $search = $requestData['search'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $data = CarBooking::where('soft_delete', 0);
+        $data = CarBooking::where('car_booking.soft_delete', 0)
+            ->leftJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
         if ($filter) {
             if ($filter === 1) {
                 $data->whereDate('car_booking.updated_at', now());
@@ -144,13 +145,16 @@ class AdminCarBookingController extends Controller
             });
         }
         $data = $data->select([
-            'id_car_booking',
-            'fullname',
-            'pickup',
-            'pickup_date_time',
-            'dropoff',
-            'dropoff_date_time',
-            'status'
+            'car_booking.id_car_booking',
+            'car_booking.fullname',
+            'car_business_fleet.car_brand',
+            'car_business_fleet.model',
+            'car_business_fleet.edition',
+            'car_booking.pickup',
+            'car_booking.pickup_date_time',
+            'car_booking.dropoff',
+            'car_booking.dropoff_date_time',
+            'car_booking.status'
         ])->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
@@ -223,7 +227,8 @@ class AdminCarBookingController extends Controller
                 'car_booking.note',
                 'car_business_location.location_name',
                 'car_business_location.address_line',
-                'car_booking.total_price'
+                'car_booking.total_price',
+                'car_booking.status'
             ])
             ->find($id_car_booking);
 
