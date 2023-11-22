@@ -541,7 +541,7 @@ class CarBusinessBookingController extends Controller
                 <br> - Remove all object to retrieve all cars booking
                 <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
                 <br> - Sort (1 = Newest, 2 = Oldest) default: 1
-                <br> - Completed (1: completed, 0: on-going)",
+                <br> - Completed (1: completed, 0: on-going) default: null",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -549,7 +549,7 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="id_car_business", type="int", example="1"),
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="sort", type="int", example="1"),
-     *              @OA\Property(property="completed", type="int", example="1"),
+     *              @OA\Property(property="completed", type="int", example="null"),
      *          )
      *      ),
      *      @OA\Response(
@@ -585,7 +585,7 @@ class CarBusinessBookingController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
-        $completed = $requestData['completed'];
+        $completed = $requestData['completed'] ?? null;
 
         if ($id_customer) {
             $customer = Customer::find($id_customer);

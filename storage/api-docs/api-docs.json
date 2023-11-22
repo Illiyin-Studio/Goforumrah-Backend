@@ -4087,7 +4087,7 @@
                                     },
                                     "completed": {
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": "null"
                                     }
                                 },
                                 "type": "object"
