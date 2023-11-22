@@ -605,14 +605,16 @@ class CarBusinessBookingController extends Controller
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
             })
-                ->leftjoin('car_business_fleet', function ($join) use ($id_car_business) {
+                ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
                     $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
                 })
-                ->leftjoin('car_business', function ($join) use ($id_car_business) {
+                ->rightjoin('car_business', function ($join) use ($id_car_business) {
                     $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
                     $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
                 })
                 ->where('car_booking.soft_delete', 0)
+                ->with(['CarReview'])
+                ->groupBy('car_booking.id_car_booking')
                 ->orderBy('car_booking.id_car_booking', $sort)
                 ->select([
                     'car_booking.id_car_booking',
@@ -663,15 +665,17 @@ class CarBusinessBookingController extends Controller
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
             })
-                ->leftjoin('car_business_fleet', function ($join) use ($id_car_business) {
+                ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
                     $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
                 })
-                ->leftjoin('car_business', function ($join) use ($id_car_business) {
+                ->rightjoin('car_business', function ($join) use ($id_car_business) {
                     $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
                     $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
                 })
                 ->where('car_booking.dropoff_date_time', '<=', $now->copy()->toDateTimeString())
                 ->where('car_booking.soft_delete', 0)
+                ->with(['CarReview'])
+                ->groupBy('car_booking.id_car_booking')
                 ->orderBy('car_booking.id_car_booking', $sort)
                 ->select([
                     'car_booking.id_car_booking',
