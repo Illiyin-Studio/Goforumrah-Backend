@@ -540,7 +540,8 @@ class CarBusinessBookingController extends Controller
                 <br> - Fill id_customer to retrieve based on id_customer account
                 <br> - Remove all object to retrieve all cars booking
                 <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
-                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
+                <br> - Sort (1 = Newest, 2 = Oldest) default: 1
+                <br> - Completed (1: completed, 0: on-going) default: null",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -548,6 +549,7 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="id_car_business", type="int", example="1"),
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="sort", type="int", example="1"),
+     *              @OA\Property(property="completed", type="int", example="null"),
      *          )
      *      ),
      *      @OA\Response(
@@ -575,6 +577,7 @@ class CarBusinessBookingController extends Controller
             'id_car_business',
             'id_customer',
             'sort',
+            'completed',
         ]);
 
         $id_car_booking = $requestData['id_car_booking'] ?? null;
@@ -582,6 +585,7 @@ class CarBusinessBookingController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
+        $completed = $requestData['completed'] ?? null;
 
         if ($id_customer) {
             $customer = Customer::find($id_customer);
@@ -596,61 +600,126 @@ class CarBusinessBookingController extends Controller
             if (!$car_business) return ResultHelpers::errors('Car business account not found.', 400, false);
         }
 
-        $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
-            $id_car_booking && $q->where('id_car_booking', $id_car_booking);
-            $id_customer && $q->where('id_customer', $id_customer);
-        })
-            ->leftjoin('car_business_fleet', function ($join) use ($id_car_business) {
-                $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
+        if(!$completed || $completed == 0){
+            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
+                $id_car_booking && $q->where('id_car_booking', $id_car_booking);
+                $id_customer && $q->where('id_customer', $id_customer);
             })
-            ->leftjoin('car_business', function ($join) use ($id_car_business) {
-                $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
-                $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
+                ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
+                    $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
+                })
+                ->rightjoin('car_business', function ($join) use ($id_car_business) {
+                    $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
+                    $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
+                })
+                ->where('car_booking.soft_delete', 0)
+                ->with(['CarReview'])
+                ->groupBy('car_booking.id_car_booking')
+                ->orderBy('car_booking.id_car_booking', $sort)
+                ->select([
+                    'car_booking.id_car_booking',
+                    'car_booking.id_customer',
+                    'car_booking.id_car_business_fleet',
+                    'car_booking.title',
+                    'car_booking.fullname',
+                    'car_booking.country',
+                    'car_booking.phone',
+                    'car_booking.email',
+                    'car_booking.passenger_title',
+                    'car_booking.passenger_firstname',
+                    'car_booking.passenger_lastname',
+                    'car_booking.passenger_nationality',
+                    'car_booking.passenger_datebirth',
+                    'car_booking.passenger_passport',
+                    'car_booking.passenger_issued_date',
+                    'car_booking.passenger_issueing_country',
+                    'car_booking.passenger_expiry_date',
+                    'car_booking.insurance',
+                    'car_booking.smoking',
+                    'car_booking.personal_request',
+                    'car_booking.pickup',
+                    'car_booking.dropoff',
+                    'car_booking.pickup_date_time',
+                    'car_booking.dropoff_date_time',
+                    'car_booking.total_day_for_rent',
+                    'car_booking.total_price',
+                    'car_booking.status',
+                    'car_booking.reservation_status',
+                    'car_booking.note',
+                    'car_business_fleet.fuel_type',
+                    'car_business_fleet.car_brand',
+                    'car_business_fleet.model',
+                    'car_business_fleet.edition',
+                    'car_business_fleet.transmission',
+                    'car_business_fleet.aircon',
+                    'car_business_fleet.quantity',
+                    'car_business_fleet.total_car',
+                    'car_business_fleet.price',
+                    'car_business_fleet.price_pay',
+                ])
+                ->get();
+        }else {
+            $now = Carbon::now();
+
+            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
+                $id_car_booking && $q->where('id_car_booking', $id_car_booking);
+                $id_customer && $q->where('id_customer', $id_customer);
             })
-            ->where('car_booking.soft_delete', 0)
-            ->orderBy('car_booking.id_car_booking', $sort)
-            ->select([
-                'car_booking.id_car_booking',
-                'car_booking.id_customer',
-                'car_booking.id_car_business_fleet',
-                'car_booking.title',
-                'car_booking.fullname',
-                'car_booking.country',
-                'car_booking.phone',
-                'car_booking.email',
-                'car_booking.passenger_title',
-                'car_booking.passenger_firstname',
-                'car_booking.passenger_lastname',
-                'car_booking.passenger_nationality',
-                'car_booking.passenger_datebirth',
-                'car_booking.passenger_passport',
-                'car_booking.passenger_issued_date',
-                'car_booking.passenger_issueing_country',
-                'car_booking.passenger_expiry_date',
-                'car_booking.insurance',
-                'car_booking.smoking',
-                'car_booking.personal_request',
-                'car_booking.pickup',
-                'car_booking.dropoff',
-                'car_booking.pickup_date_time',
-                'car_booking.dropoff_date_time',
-                'car_booking.total_day_for_rent',
-                'car_booking.total_price',
-                'car_booking.status',
-                'car_booking.reservation_status',
-                'car_booking.note',
-                'car_business_fleet.fuel_type',
-                'car_business_fleet.car_brand',
-                'car_business_fleet.model',
-                'car_business_fleet.edition',
-                'car_business_fleet.transmission',
-                'car_business_fleet.aircon',
-                'car_business_fleet.quantity',
-                'car_business_fleet.total_car',
-                'car_business_fleet.price',
-                'car_business_fleet.price_pay',
-            ])
-            ->get();
+                ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
+                    $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet');
+                })
+                ->rightjoin('car_business', function ($join) use ($id_car_business) {
+                    $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
+                    $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
+                })
+                ->where('car_booking.dropoff_date_time', '<=', $now->copy()->toDateTimeString())
+                ->where('car_booking.soft_delete', 0)
+                ->with(['CarReview'])
+                ->groupBy('car_booking.id_car_booking')
+                ->orderBy('car_booking.id_car_booking', $sort)
+                ->select([
+                    'car_booking.id_car_booking',
+                    'car_booking.id_customer',
+                    'car_booking.id_car_business_fleet',
+                    'car_booking.title',
+                    'car_booking.fullname',
+                    'car_booking.country',
+                    'car_booking.phone',
+                    'car_booking.email',
+                    'car_booking.passenger_title',
+                    'car_booking.passenger_firstname',
+                    'car_booking.passenger_lastname',
+                    'car_booking.passenger_nationality',
+                    'car_booking.passenger_datebirth',
+                    'car_booking.passenger_passport',
+                    'car_booking.passenger_issued_date',
+                    'car_booking.passenger_issueing_country',
+                    'car_booking.passenger_expiry_date',
+                    'car_booking.insurance',
+                    'car_booking.smoking',
+                    'car_booking.personal_request',
+                    'car_booking.pickup',
+                    'car_booking.dropoff',
+                    'car_booking.pickup_date_time',
+                    'car_booking.dropoff_date_time',
+                    'car_booking.total_day_for_rent',
+                    'car_booking.total_price',
+                    'car_booking.status',
+                    'car_booking.reservation_status',
+                    'car_booking.note',
+                    'car_business_fleet.fuel_type',
+                    'car_business_fleet.car_brand',
+                    'car_business_fleet.model',
+                    'car_business_fleet.edition',
+                    'car_business_fleet.transmission',
+                    'car_business_fleet.aircon',
+                    'car_business_fleet.quantity',
+                    'car_business_fleet.total_car',
+                    'car_business_fleet.price',
+                    'car_business_fleet.price_pay',
+                ])
+                ->get();
+        }
 
         return ResultHelpers::success($data, 200, true);
     }
