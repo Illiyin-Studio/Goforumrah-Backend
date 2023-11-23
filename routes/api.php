@@ -56,7 +56,7 @@ use App\Http\Controllers\FeaturedCityController;
 use App\Http\Controllers\CitiesController;
 use App\Http\Controllers\JobCategoriesController;
 use App\Http\Controllers\JobController;
-
+use App\Http\Controllers\tourPackageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -390,6 +390,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::get('/job-categories/show-all', [JobCategoriesController::class, 'showAll'])->name('job-categories--show-all');
     Route::post('/job-categories/store', [JobCategoriesController::class, 'store'])->name('job-categories--store');
+
+    Route::post('/tour-package/store', [tourPackageController::class, 'store'])->name('tour-package--store');
+    Route::post('/tour-package/plan-store', [tourPackageController::class, 'planStore'])->name('tour-package--plan-store');
+    Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');
+    Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
+    Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
+    Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN

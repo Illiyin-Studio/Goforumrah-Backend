@@ -79,7 +79,7 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)",
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -288,7 +288,7 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - id_car_booking is required <br>
-                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)<br>
+                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled )<br>
                  - <b>note = </b> admin note for booking suspend status <br>
                  - soft_delete ( 1 = delete ) <br>
                  - remove <b>status</b> to delete booking <br>
@@ -345,7 +345,7 @@ class AdminCarBookingController extends Controller
                 $message = 'The booking has been completed';
             } else if ($status ===  4) {
                 $message = 'The booking has been cancelled';
-            } else if ($status === 5) {
+            } else if ($status === 3) {
                 $carBooking->admin_note = $note;
                 $message = 'Booking has been suspended';
             }

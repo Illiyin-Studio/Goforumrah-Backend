@@ -161,7 +161,7 @@
                 "description": "Returns admin car booking data",
                 "operationId": "adminCarBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -255,7 +255,7 @@
                 "description": "Returns admin car booking Update status",
                 "operationId": "adminCarBookingUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - id_car_booking is required <br>\r\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = Suspend)<br>\r\n                 - <b>note = </b> admin note for booking suspend status <br>\r\n                 - soft_delete ( 1 = delete ) <br>\r\n                 - remove <b>status</b> to delete booking <br>\r\n                 - remove <b>soft_delete</b> to update status booking",
+                    "description": "<b>Note:</b><br>\r\n                 - id_car_booking is required <br>\r\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled )<br>\r\n                 - <b>note = </b> admin note for booking suspend status <br>\r\n                 - soft_delete ( 1 = delete ) <br>\r\n                 - remove <b>status</b> to delete booking <br>\r\n                 - remove <b>soft_delete</b> to update status booking",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -12306,7 +12306,7 @@
                     "Admin Notifications"
                 ],
                 "summary": "Show admin notifications data",
-                "description": "<b>Note:</b><br>\n                - status :  (1 = unread, 2 = readed )",
+                "description": "<b>Note:</b><br>\r\n                - status :  (1 = unread, 2 = readed )",
                 "operationId": "adminNotificationsShowAll",
                 "responses": {
                     "200": {
@@ -12333,13 +12333,443 @@
                 "description": "Returns status",
                 "operationId": "adminNotificationsMarkRead",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_admin_notifications",
+                    "description": "<b>Note:</b><br>\r\n                 - id_admin_notifications",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "id_admin_notifications": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/store": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Store",
+                "description": "<b>Note:</b><br> <br>\n                    - remove id_tour_package and id_tour_information to add new dataf",
+                "operationId": "tourPackageStore",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "package_name": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia Explore Riyadh, Al Ula and Jeddah"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "Riyadh, Saudi Arabia"
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "8 Days 7 Nights Riyadh, Edge of the world, Al Ula, Madain Saleh & Jeddah."
+                                    },
+                                    "more_information": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id_tour_information": {
+                                                    "type": "string"
+                                                },
+                                                "title": {
+                                                    "type": "string"
+                                                },
+                                                "description": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "id_tour_information": 1,
+                                                "title": "more information title 1",
+                                                "description": "more information description 1"
+                                            },
+                                            {
+                                                "id_tour_information": 2,
+                                                "title": "more information title 2",
+                                                "description": "more information description 2"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/plan-store": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Plan Store",
+                "description": "<b>Note:</b><br> <br>\n                    - remove id_tour_plan to add new data <br>\n                    - plan_location just add data, remove if you updating tour_plan data ",
+                "operationId": "tourPackagePlanStore",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_plan": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "type_plan": {
+                                        "type": "string",
+                                        "example": "A"
+                                    },
+                                    "plan_name": {
+                                        "type": "string",
+                                        "example": "Ultimate Luxury"
+                                    },
+                                    "price": {
+                                        "type": "string",
+                                        "example": "305.00"
+                                    },
+                                    "total_day": {
+                                        "type": "integer",
+                                        "example": "3"
+                                    },
+                                    "plan_location": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "city": {
+                                                    "type": "string"
+                                                },
+                                                "location": {
+                                                    "type": "string"
+                                                },
+                                                "location_activity": {
+                                                    "type": "string"
+                                                },
+                                                "order_day": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "city": "Riyadh",
+                                                "location": "Arrival to Riyadh",
+                                                "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                                "order_day": 1
+                                            },
+                                            {
+                                                "city": "Riyadh",
+                                                "location": "Arrival to Riyadh",
+                                                "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                                "order_day": 2
+                                            }
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/photos-store": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Photos Store",
+                "description": "<b>Note:</b><br> <br>\n                    - remove id_tour_photo to add new data <br>",
+                "operationId": "tourPackagePhotosStore",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id_tour_photo": {
+                                                    "type": "integer"
+                                                },
+                                                "photo": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "id_tour_photo": 1,
+                                                "photo": "base_64string"
+                                            },
+                                            {
+                                                "id_tour_photo": 2,
+                                                "photo": "base_64string"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/facilities-store": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Facilities Store",
+                "description": "<b>Note:</b><br> <br>\n                    - remove id_tour_facility to add new data <br>\n                    - include_status ( 1 = include, 2 not include )",
+                "operationId": "tourPackageFacilitiesStore",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "facilities": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id_tour_facility": {
+                                                    "type": "integer"
+                                                },
+                                                "facility_name": {
+                                                    "type": "string"
+                                                },
+                                                "include_status": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "id_tour_facility": 1,
+                                                "facility_name": "International Flights.",
+                                                "include_status": 1
+                                            },
+                                            {
+                                                "id_tour_facility": 2,
+                                                "facility_name": "Domestic flights",
+                                                "include_status": 2
+                                            }
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/booking": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package booking",
+                "description": "Returns booked tour booking",
+                "operationId": "tourPackageBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_tour_plan": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "fullname": {
+                                        "type": "string",
+                                        "example": "rifal ganteng"
+                                    },
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "rifal"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "ganteng"
+                                    },
+                                    "phone_number": {
+                                        "type": "integer",
+                                        "example": "12345678"
+                                    },
+                                    "email_address": {
+                                        "type": "string",
+                                        "example": "rifalganteng@gmail.com"
+                                    },
+                                    "region": {
+                                        "type": "string",
+                                        "example": "Arab"
+                                    },
+                                    "special_requirement": {
+                                        "type": "string",
+                                        "example": "don't stop on the road"
+                                    },
+                                    "start_date": {
+                                        "type": "string",
+                                        "example": "2023-03-01 09:00"
+                                    },
+                                    "number_of_tickets": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/tour-details": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Details",
+                "description": "Returns booked tour detials",
+                "operationId": "tourPackageDetails",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
                                         "type": "integer",
                                         "example": "1"
                                     }
