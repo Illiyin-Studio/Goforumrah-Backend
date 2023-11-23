@@ -259,6 +259,56 @@ class AdminCarBusinessController extends Controller
         if (!$last_active) $car['last_active'] = Carbon::parse($car->updated_at)->diffForHumans();
         else $car['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
 
+        $car_review_star_average = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.star');
+        $car_review_staff = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.staff');
+        $car_review_facilities = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.facilities');
+        $car_review_clean = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.clean');
+        $car_review_comfortable = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.comfortable');
+        $car_review_money = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.money');
+        $car_review_condition = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', 'DESC')
+            ->avg('car_review.condition');
+        $car['car_review_star_average'] = $car_review_star_average;
+        $car['car_review_staff'] = $car_review_staff;
+        $car['car_review_facilities'] = $car_review_facilities;
+        $car['car_review_clean'] = $car_review_clean;
+        $car['car_review_comfortable'] = $car_review_comfortable;
+        $car['car_review_money'] = $car_review_money;
+        $car['car_review_condition'] = $car_review_condition;
+
         $car_review = CarReview::where('car_review.soft_delete', 0)
             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')

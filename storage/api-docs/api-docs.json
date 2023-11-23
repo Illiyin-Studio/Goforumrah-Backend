@@ -4063,7 +4063,7 @@
                 "description": "Returns car business data",
                 "operationId": "showBookingCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking\n                <br> - Fill id_car_business to retrieve based on id_car_business account\n                <br> - Fill id_customer to retrieve based on id_customer account\n                <br> - Remove all object to retrieve all cars booking\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\n                <br> - Completed (1: completed, 0: on-going)",
+                    "description": "<b>Note:</b><br> - Fill id_car_booking to retrieve based on id_car_booking\n                <br> - Fill id_car_business to retrieve based on id_car_business account\n                <br> - Fill id_customer to retrieve based on id_customer account\n                <br> - Remove all object to retrieve all cars booking\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\n                <br> - Completed (1: completed, 0: on-going) default: null",
                     "required": true,
                     "content": {
                         "application/json": {
