@@ -1339,6 +1339,10 @@
                                         "type": "string",
                                         "example": "johndoe@mail.com"
                                     },
+                                    "email_from": {
+                                        "type": "string",
+                                        "example": "admin@admin.com"
+                                    },
                                     "subject": {
                                         "type": "string",
                                         "example": "Goforumrah Contact Us"
@@ -12378,7 +12382,7 @@
                 "description": "Returns show all tour package",
                 "operationId": "tourPackageShowAll",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \r\n                - delete the field if not needed <br>\r\n                - 1 is true <br>\r\n                - price = (1 = lowest price, 2 = hightest price)",
+                    "description": "<b>Note:</b><br> \r\n                - delete the field if not needed <br>\r\n                - remove all field to show all the tour package <br>\r\n                - 1 is true <br>\r\n                - price = (1 = lowest price, 2 = hightest price) <br>\r\n                - rating = (1 = lowest rate, 2 = hightest rate)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -12387,18 +12391,6 @@
                                     "search": {
                                         "type": "integer",
                                         "example": "riyadh"
-                                    },
-                                    "all": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "tour": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "activities": {
-                                        "type": "integer",
-                                        "example": "1"
                                     },
                                     "recomended": {
                                         "type": "integer",
@@ -12894,6 +12886,63 @@
                                     "description": {
                                         "type": "string",
                                         "example": "Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/payment": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package Customer payment",
+                "description": "Returns payment status",
+                "operationId": "tourPackagePayment",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_booking required ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "card_name": {
+                                        "type": "string",
+                                        "example": "example card name"
+                                    },
+                                    "card_number": {
+                                        "type": "integer",
+                                        "example": "12345"
+                                    },
+                                    "card_type": {
+                                        "type": "string",
+                                        "example": "credit card"
+                                    },
+                                    "ccv": {
+                                        "type": "integer",
+                                        "example": "666"
                                     }
                                 },
                                 "type": "object"

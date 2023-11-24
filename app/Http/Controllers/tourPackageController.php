@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResultHelpers;
 use App\Models\Customer;
 use App\Models\TourBooking;
+use App\Models\TourBookingPayment;
 use App\Models\TourPackage;
 use App\Models\TourPackageFacilities;
 use App\Models\TourPackageInformation;
@@ -15,6 +16,7 @@ use App\Models\TourReview;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class tourPackageController extends Controller
@@ -31,15 +33,14 @@ class tourPackageController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> 
                 - delete the field if not needed <br>
+                - remove all field to show all the tour package <br>
                 - 1 is true <br>
-                - price = (1 = lowest price, 2 = hightest price)",
+                - price = (1 = lowest price, 2 = hightest price) <br>
+                - rating = (1 = lowest rate, 2 = hightest rate)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="search", type="int", example="riyadh"),
-     *              @OA\Property(property="all", type="int", example="1"),
-     *              @OA\Property(property="tour", type="int", example="1"),
-     *              @OA\Property(property="activities", type="int", example="1"),
      *              @OA\Property(property="recomended", type="int", example="1"),
      *              @OA\Property(property="price", type="int", example="1"),
      *              @OA\Property(property="rating", type="int", example="1"),
@@ -79,15 +80,19 @@ class tourPackageController extends Controller
 
 
         $search = $requestData['search'] ?? null;
-        $all = $requestData['all'] ?? null;
-        $tour = $requestData['tour'] ?? null;
-        $activities = $requestData['activities'] ?? null;
         $recomended = $requestData['recomended'] ?? null;
         $price = $requestData['price'] ?? null;
         $rating = $requestData['rating'] ?? null;
 
         $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+            ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
             ->leftJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package');
+
+        if ($recomended) {
+            $tourPackages->rightJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
+        } else {
+            $tourPackages->leftJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
+        }
 
         if ($search) {
             $tourPackages->where(function ($query) use ($search) {
@@ -97,16 +102,27 @@ class tourPackageController extends Controller
             });
         }
 
-        $tourPackages->orderBy('tour_package_plan.price', 'asc');
+        if ($price) {
+            $price === 1 && $status = 'asc';
+            $price === 2 && $status = 'desc';
+            $tourPackages->orderBy('tour_package_plan.price', $status);
+        }
+
+        if ($rating) {
+            $rating === 1  && $ratingStatus = 'asc';
+            $rating === 2  && $ratingStatus = 'desc';
+            $tourPackages->orderBy('rating', $ratingStatus);
+        }
 
         $tourPackages = $tourPackages->select([
             'tour_package.id_tour_package',
             'tour_package.package_name',
             'tour_package.address',
             'tour_package.description',
-            'tour_package_plan.price',
+            DB::raw('MIN(tour_package_plan.price) as price'),
+            DB::raw('AVG(tour_review.star) as rating')
         ])
-            ->distinct('tour_package.id_tour_package')
+            ->groupBy('tour_package.id_tour_package')
             ->get();
 
         foreach ($tourPackages as $tour) {
@@ -824,5 +840,97 @@ class tourPackageController extends Controller
         $tourReview->save();
 
         return ResultHelpers::success($tourReview, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/payment",
+     *      operationId="tourPackagePayment",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package Customer payment",
+     *      description="Returns payment status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_booking required ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_booking", type="int", example="1"),
+     *              @OA\Property(property="card_name", type="string", example="example card name"),
+     *              @OA\Property(property="card_number", type="int", example="12345"),
+     *              @OA\Property(property="card_type", type="string", example="credit card"),
+     *              @OA\Property(property="ccv", type="int", example="666"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+
+    public function payment(Request $request)
+    {
+        $requestData  = $request->only([
+            'id_tour_booking',
+            'card_name',
+            'card_number',
+            'card_type',
+            'ccv',
+        ]);
+
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
+        $card_name = $requestData['card_name'] ?? null;
+        $card_number = $requestData['card_number'] ?? null;
+        $card_type = $requestData['card_type'] ?? null;
+        $ccv = $requestData['ccv'] ?? null;
+
+        if (!$id_tour_booking) return ResultHelpers::errors('id_tour_booking required', 400, false);
+        $tourBooking = TourBooking::find($id_tour_booking);
+        if (!$tourBooking) return ResultHelpers::errors('tour booking not found', 400, false);
+
+        $tourPayment = new TourBookingPayment();
+        $tourPayment->id_tour_booking = $id_tour_booking;
+        $card_name && $tourPayment->card_name = $card_name;
+        $card_number && $tourPayment->card_number = $card_number;
+        $card_type && $tourPayment->card_type = $card_type;
+        $ccv && $tourPayment->ccv = $ccv;
+        $tourPayment->save();
+
+        $tourBooking->status = 2;
+        $tourBooking->save();
+
+        $data  = TourPackage::with(['tourPhotos' => function ($query) {
+            $query->select(['id_tour_package', 'photo']);
+        }])
+            ->rightJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
+            ->rightJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package')
+            ->rightJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking')
+            ->select([
+                'tour_package.id_tour_package',
+                'tour_package.package_name',
+                'tour_package.address',
+                'tour_booking.fullname',
+                'tour_booking.start_date',
+                'tour_booking.number_of_tickets',
+                DB::raw('AVG(tour_review.star) as rating')
+            ])
+            ->find($tourBooking->id_tour_package);
+
+        return ResultHelpers::errors($data, 400, false);
     }
 }

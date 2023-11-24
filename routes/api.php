@@ -399,6 +399,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
     Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
+    Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN

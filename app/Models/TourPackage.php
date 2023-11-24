@@ -18,8 +18,15 @@ class TourPackage extends Model
         return $this->hasMany(TourPackagePhotos::class, 'id_tour_package');
     }
 
-    public function Price()
+    public function reviews()
     {
-        return $this->hasMany(TourPackagePlan::class, 'id_tour_package');
+        return $this->hasManyThrough(
+            TourReview::class,
+            TourBooking::class,
+            'id_tour_package',
+            'id_tour_booking',
+            'id_tour_package',
+            'id_tour_booking'
+        );
     }
 }

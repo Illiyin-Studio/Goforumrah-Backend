@@ -343,13 +343,16 @@ class AdminCarBookingController extends Controller
         if ($status) {
             if ($status ===  2) {
                 $message = 'The booking has been completed';
+                $carBooking->dropoff_date_time = now()->format('Y-m-d H:i:s');
             } else if ($status ===  4) {
                 $message = 'The booking has been cancelled';
             } else if ($status === 3) {
                 $carBooking->admin_note = $note;
                 $message = 'Booking has been suspended';
             }
-            $carBooking->status = $status;
+            if ($status !== 2) {
+                $carBooking->status = $status;
+            }
         }
 
         if ($soft_delete !== null) {
