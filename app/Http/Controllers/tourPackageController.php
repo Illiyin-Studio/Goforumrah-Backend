@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
+use App\Models\Customer;
 use App\Models\TourBooking;
 use App\Models\TourPackage;
 use App\Models\TourPackageFacilities;
@@ -10,6 +11,7 @@ use App\Models\TourPackageInformation;
 use App\Models\TourPackagePhotos;
 use App\Models\TourPackagePlan;
 use App\Models\TourPackagePlanLocation;
+use App\Models\TourReview;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -17,6 +19,112 @@ use Illuminate\Support\Facades\Storage;
 
 class tourPackageController extends Controller
 {
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/show-all",
+     *      operationId="tourPackageShowAll",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package Show All and filter",
+     *      description="Returns show all tour package",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> 
+                - delete the field if not needed <br>
+                - 1 is true <br>
+                - price = (1 = lowest price, 2 = hightest price)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="search", type="int", example="riyadh"),
+     *              @OA\Property(property="all", type="int", example="1"),
+     *              @OA\Property(property="tour", type="int", example="1"),
+     *              @OA\Property(property="activities", type="int", example="1"),
+     *              @OA\Property(property="recomended", type="int", example="1"),
+     *              @OA\Property(property="price", type="int", example="1"),
+     *              @OA\Property(property="rating", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showAll(Request $request)
+    {
+
+        $requestData = $request->only([
+            'search',
+            'all',
+            'tour',
+            'activities',
+            'recomended',
+            'price',
+            'rating',
+        ]);
+
+
+        $search = $requestData['search'] ?? null;
+        $all = $requestData['all'] ?? null;
+        $tour = $requestData['tour'] ?? null;
+        $activities = $requestData['activities'] ?? null;
+        $recomended = $requestData['recomended'] ?? null;
+        $price = $requestData['price'] ?? null;
+        $rating = $requestData['rating'] ?? null;
+
+        $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+            ->leftJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package');
+
+        if ($search) {
+            $tourPackages->where(function ($query) use ($search) {
+                $query->where('tour_package.package_name', 'like', "%$search%")
+                    ->orWhere('tour_package.address', 'like', "%$search%")
+                    ->orWhere('tour_package.description', 'like', "%$search%");
+            });
+        }
+
+        $tourPackages->orderBy('tour_package_plan.price', 'asc');
+
+        $tourPackages = $tourPackages->select([
+            'tour_package.id_tour_package',
+            'tour_package.package_name',
+            'tour_package.address',
+            'tour_package.description',
+            'tour_package_plan.price',
+        ])
+            ->distinct('tour_package.id_tour_package')
+            ->get();
+
+        foreach ($tourPackages as $tour) {
+            if ((!empty($tour->tourPhotos) && !$tour->tourPhotos->isEmpty())) {
+                $photos = $tour->tourPhotos->first()->photo;
+                $tour->tour_photos = $photos;
+            } else {
+                $tour->tour_photos = null;
+            }
+            unset($tour->tourPhotos);
+        }
+
+
+
+        return ResultHelpers::success($tourPackages, 200, true);
+    }
+
+
     /**
      * @OA\Post(
      *      path="/tour-package/store",
@@ -618,7 +726,103 @@ class tourPackageController extends Controller
 
         $data['tour_facilities'] = $tourFacilities;
 
+        $tourReview = TourReview::where('tour_review.soft_delete', 0)
+            ->rightJoin('tour_booking', 'tour_review.id_tour_booking', '=', 'tour_booking.id_tour_booking')
+            ->rightJoin('customer_personal', 'tour_review.id_customer', '=', 'customer_personal.id_customer')
+            ->where('tour_booking.id_tour_package', $id_tour_package)
+            ->select([
+                'customer_personal.fullname',
+                'customer_personal.email',
+                'customer_personal.address',
+                'customer_personal.profile_photo',
+                'tour_review.star',
+                'tour_review.description',
+            ])
+            ->get();
+
+        foreach ($tourReview as $review) {
+            if ($review->profile_photo) {
+                $url_photo = Storage::disk('public')->url($review->profile_photo);
+                $review->profile_photo = $url_photo;
+            }
+        }
+
+        $data['tour_review'] = $tourReview;
+
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/customer-review",
+     *      operationId="tourPackageCustomerReview",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package Customer Review",
+     *      description="Returns booked tour Review",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer required <br> - id_booking required ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_booking", type="int", example="1"),
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="star", type="string", example="5.0"),
+     *              @OA\Property(property="description", type="string", example="Lorem ipsum dolor sit amet, consectetur adipiscing elit"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function customerReview(Request $request)
+    {
+
+        $requestData = $request->only([
+            'id_customer',
+            'id_tour_booking',
+            'star',
+            'description'
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
+        $star = $requestData['star'] ?? null;
+        $description = $requestData['description'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('id_customer required', 400, false);
+        if (!$id_tour_booking) return ResultHelpers::errors('id_tour_booking required', 400, false);
+
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('customer not found', 400, false);
+
+        $tourBooking = TourBooking::find($id_tour_booking);
+        if (!$tourBooking) return ResultHelpers::errors('tour booking not found', 400, false);
+
+        $tourReview = new TourReview();
+        $tourReview->id_customer = $id_customer;
+        $tourReview->id_tour_booking = $id_tour_booking;
+        $star && $tourReview->star = $star;
+        $description && $tourReview->description = $description;
+        $tourReview->save();
+
+        return ResultHelpers::success($tourReview, 200, true);
     }
 }
