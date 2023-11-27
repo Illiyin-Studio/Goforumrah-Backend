@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
+use App\Models\CustomerPersonal;
 use App\Models\HotelBooking;
+use App\Models\HotelBusiness;
 use App\Models\HotelLayout;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -229,9 +231,46 @@ class AdminHotelBookingController extends Controller
 
         if (!$id_hotel_booking) return ResultHelpers::errors('id_hotel_booking is required', 400, false);
 
-        $bookings = HotelBooking::find($id_hotel_booking);
-        if (!$bookings) return ResultHelpers::errors('hotel booking not found', 400, false);
+        $booking = HotelBooking::leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->select([
+                'hotel_booking.id_hotel_booking',
+                'hotel_booking.id_customer',
+                'hotel.id_hotel_business',
+                'hotel.property_name as hotel_name',
+                'hotel.profile_icon',
+                'hotel_booking.checkin',
+                'hotel_booking.checkout',
+                'hotel.street_address',
+                'hotel_booking.note',
+                'hotel_booking.price_amount',
+                DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
+            ])->find($id_hotel_booking);
 
-        return ResultHelpers::success($bookings, 200, true);
+        if (!$booking) return ResultHelpers::errors('hotel booking not found', 400, false);
+
+        $data['booking_details'] = $booking;
+
+        $customer = CustomerPersonal::where('soft_delete', 0)
+            ->select([
+                'profile_photo',
+                'fullname',
+                'email',
+                'phone'
+            ])
+            ->where('id_customer', $booking->id_customer)
+            ->first();
+
+        $data['booking_customer'] = $customer;
+
+        $hotelBusiness = HotelBusiness::select([
+            'username',
+            'email',
+            'phone',
+        ])->find($booking->id_hotel_business);
+
+
+        $data['hotel_business'] = $hotelBusiness;
+
+        return ResultHelpers::success($data, 200, true);
     }
 }
