@@ -206,7 +206,7 @@ class AdminAgentController extends Controller
         $data['personal_info'] = $personal;
 
         $last_active = AuthenticationToken::where('user_auth', "customer-$id_agent")->latest()->first();
-        $data['personal_info']['last_active'] = $last_active ? $last_active->updated_at : "-";
+        $data['personal_info']['last_active'] = $last_active ? $last_active->updated_at : $personal->joined;
 
         $sales_overview = [
             'January' =>  '',

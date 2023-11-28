@@ -22,14 +22,14 @@ class HotelsImport implements ToModel, WithHeadingRow
             ->first();
         $hotel_category = HotelCategory::where('soft_delete', 0)
             ->first();
-        if($row['name'] != null){
+        if ($row['name'] != null) {
             $hotel = Hotel::where('property_name', $row['name'])
                 ->where('country', $row['country'])
                 ->where('city', $row['city'])
                 ->where('postcode', $row['postal_code'])
                 ->first();
 
-            if(!$hotel) {
+            if (!$hotel) {
                 $hotel = new Hotel();
                 $hotel->id_hotel_business = $hotel_business->id_hotel_business;
                 $hotel->id_hotel_category = $hotel_category->id_hotel_category;
@@ -50,12 +50,12 @@ class HotelsImport implements ToModel, WithHeadingRow
             try {
                 $hotel_facilities = HotelFacilities::where('id_hotel', $hotel->id_hotel)
                     ->first();
-    
-                if(!$hotel_facilities) {
+
+                if (!$hotel_facilities) {
                     $hotel_facilities = new HotelFacilities();
                     $hotel_facilities->id_hotel = $hotel->id_hotel;
                 }
-    
+
                 $hotel_facilities->parking = $row['parking'];
                 $hotel_facilities->breakfast = $row['breakfast'];
                 $hotel_facilities->breakfast_price = $row['breakfast_price'];
@@ -72,17 +72,17 @@ class HotelsImport implements ToModel, WithHeadingRow
                 $hotel_images = explode(';', $row['hotel_images']);
                 foreach ($hotel_images as $key => $value) {
                     $value = ltrim(preg_replace('/\s+/', ' ', $value));
-                    if($value != 'None' && $value != 'none' && $value != null){
+                    if ($value != 'None' && $value != 'none' && $value != null) {
                         $hotel_photo = HotelPhoto::where('id_hotel', $hotel->id_hotel)
                             ->where('photo', $value)
                             ->first();
-    
-                        if(!$hotel_photo) {
+
+                        if (!$hotel_photo) {
                             $hotel_photo = new HotelPhoto();
                             $hotel_photo->id_hotel = $hotel->id_hotel;
                             $hotel_photo->photo = $value;
                         }
-    
+
                         $hotel_photo->soft_delete = 0;
                         $hotel_photo->save();
                     }
@@ -95,11 +95,11 @@ class HotelsImport implements ToModel, WithHeadingRow
             try {
                 $hotel_policies = HotelPolicies::where('id_hotel', $hotel->id_hotel)
                     ->first();
-    
-                if(!$hotel_policies) {
+
+                if (!$hotel_policies) {
                     $get_checkin = explode('-', $row['policy_checkin']);
                     $get_checkout = explode('-', $row['policy_checkout']);
-    
+
                     $hotel_policies = new HotelPolicies();
                     $hotel_policies->id_hotel = $hotel->id_hotel;
                 }
@@ -117,13 +117,13 @@ class HotelsImport implements ToModel, WithHeadingRow
 
             // Save Hotel Layout
             try {
-                $room_name = strtolower(explode(' ',trim($row['room_type']))[0]) == 'Deluxe' ? 'Deluxe Room' : 'Standart Room';
+                $room_name = strtolower(explode(' ', trim($row['room_type']))[0]) == 'Deluxe' ? 'Deluxe Room' : 'Standart Room';
                 $hotel_layout = HotelLayout::where('id_hotel', $hotel->id_hotel)
                     ->where('room_name', $room_name)
                     ->where('room_type', $row['room_type'])
                     ->first();
 
-                if(!$hotel_layout) {
+                if (!$hotel_layout) {
                     $hotel_layout = new HotelLayout();
                     $hotel_layout->id_hotel = $hotel->id_hotel;
                     $hotel_layout->room_name = $room_name;
@@ -133,7 +133,7 @@ class HotelsImport implements ToModel, WithHeadingRow
                 $hotel_layout->number_of_room = $row['total_room'] ?? 1;
                 $hotel_layout->guest_count = $row['max_person'] ?? 1;
                 $hotel_layout->room_size = $row['room_size'];
-                $hotel_layout->price = (double)str_replace('$', '', $row['price']);
+                $hotel_layout->price = (float)str_replace('$', '', $row['price']);
                 $hotel_layout->soft_delete = 0;
                 $hotel_layout->save();
 
@@ -141,25 +141,24 @@ class HotelsImport implements ToModel, WithHeadingRow
                 $room_photos = explode(';', $row['room_images']);
                 foreach ($room_photos as $key => $value) {
                     $value = ltrim(preg_replace('/\s+/', ' ', $value));
-                    if($value != 'None' && $value != 'none' && $value != null){
+                    if ($value != 'None' && $value != 'none' && $value != null) {
                         $layout_photo = HotelLayoutPhoto::where('id_hotel_layout', $hotel_layout->id_hotel_layout)
                             ->where('photo', $value)
                             ->first();
-    
-                        if(!$layout_photo) {
+
+                        if (!$layout_photo) {
                             $layout_photo = new HotelLayoutPhoto();
                             $layout_photo->id_hotel_layout = $hotel_layout->id_hotel_layout;
                             $layout_photo->photo = $value;
                         }
-    
+
                         $layout_photo->soft_delete = 0;
                         $layout_photo->save();
-                    }              
+                    }
                 }
             } catch (\Throwable $th) {
                 throw $th;
             }
-
         }
     }
 }
