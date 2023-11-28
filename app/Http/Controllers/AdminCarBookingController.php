@@ -288,7 +288,7 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - id_car_booking is required <br>
-                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled )<br>
+                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>
                  - <b>note = </b> admin note for booking suspend status <br>
                  - soft_delete ( 1 = delete ) <br>
                  - remove <b>status</b> to delete booking <br>
@@ -341,18 +341,16 @@ class AdminCarBookingController extends Controller
         if (!$carBooking) return ResultHelpers::errors('Car Booking Not found', 400, false);
 
         if ($status) {
-            if ($status ===  2) {
+            if ($status ===  6) {
                 $message = 'The booking has been completed';
                 $carBooking->dropoff_date_time = now()->format('Y-m-d H:i:s');
             } else if ($status ===  4) {
                 $message = 'The booking has been cancelled';
-            } else if ($status === 3) {
+            } else if ($status === 5) {
                 $carBooking->admin_note = $note;
                 $message = 'Booking has been suspended';
             }
-            if ($status !== 2) {
-                $carBooking->status = $status;
-            }
+            $carBooking->status = $status;
         }
 
         if ($soft_delete !== null) {

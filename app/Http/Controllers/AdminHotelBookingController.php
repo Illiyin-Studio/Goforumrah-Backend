@@ -273,4 +273,91 @@ class AdminHotelBookingController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-hotel-booking/update-status",
+     *      operationId="adminHotelBookingUpdateStatus",
+     *      tags={"Admin Hotel Booking"},
+     *      summary="admin Hotel booking Update Status",
+     *      description="Returns admin Hotel booking Update status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - id_hotel_booking is required <br>
+                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>
+                 - <b>note = </b> admin note for booking suspend status <br>
+                 - soft_delete ( 1 = delete ) <br>
+                 - remove <b>status</b> to delete booking <br>
+                 - remove <b>soft_delete</b> to update status booking",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="2"),
+     *              @OA\Property(property="note", type="string", example="customers don't pay"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function updateStatus(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+            'status',
+            'note',
+            'soft_delete'
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $note = $requestData['note'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if (!$id_hotel_booking) return ResultHelpers::errors('id_hotel_booking required', 400, false);
+
+        $hotelBooking = HotelBooking::find($id_hotel_booking);
+        if (!$hotelBooking) return ResultHelpers::errors('Hotel Booking Not found', 400, false);
+
+        if ($status) {
+            if ($status ===  6) {
+                $message = 'The booking has been completed';
+                $hotelBooking->checkout = now()->format('Y-m-d H:i:s');
+            } else if ($status ===  4) {
+                $message = 'The booking has been cancelled';
+            } else if ($status === 5) {
+                $hotelBooking->admin_note = $note;
+                $message = 'Booking has been suspended';
+            }
+            $hotelBooking->status = $status;
+        }
+
+        if ($soft_delete !== null) {
+            $hotelBooking->soft_delete = $soft_delete;
+
+            $soft_delete === 1 && $message = 'The Booking Has Been Deleted';
+            $soft_delete === 0 && $message = 'The Booking Has Been Actived';
+        }
+
+        $hotelBooking->save();
+        return ResultHelpers::success($message, 200, true);
+    }
 }
