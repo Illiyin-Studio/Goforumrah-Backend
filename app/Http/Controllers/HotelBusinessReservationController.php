@@ -93,10 +93,14 @@ class HotelBusinessReservationController extends Controller
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
+                ->leftjoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
                 ->select([
                     'hotel_booking.id_hotel_booking',
+                    'hotel_booking.title',
+                    'hotel_booking.fullname',
                     'hotel_booking.guest_title',
                     'hotel_booking.guest_fullname',
+                    'customer_personal.profile_photo',
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
@@ -104,6 +108,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
                     'hotel_layout.room_type',
+                    'hotel_booking.reservation_status',
                     'hotel_policies.checkin_from as arrival_checkin',
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
@@ -127,10 +132,14 @@ class HotelBusinessReservationController extends Controller
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
+                ->leftjoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
                 ->select([
                     'hotel_booking.id_hotel_booking',
+                    'hotel_booking.title',
+                    'hotel_booking.fullname',
                     'hotel_booking.guest_title',
                     'hotel_booking.guest_fullname',
+                    'customer_personal.profile_photo',
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
@@ -138,6 +147,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
                     'hotel_layout.room_type',
+                    'hotel_booking.reservation_status',
                     'hotel_policies.checkin_from as arrival_checkin',
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
@@ -159,10 +169,14 @@ class HotelBusinessReservationController extends Controller
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
+                ->leftjoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
                 ->select([
                     'hotel_booking.id_hotel_booking',
+                    'hotel_booking.title',
+                    'hotel_booking.fullname',
                     'hotel_booking.guest_title',
                     'hotel_booking.guest_fullname',
+                    'customer_personal.profile_photo',
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
@@ -170,6 +184,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
                     'hotel_layout.room_type',
+                    'hotel_booking.reservation_status',
                     'hotel_policies.checkin_from as arrival_checkin',
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
@@ -190,10 +205,14 @@ class HotelBusinessReservationController extends Controller
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
+                ->leftjoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
                 ->select([
                     'hotel_booking.id_hotel_booking',
+                    'hotel_booking.title',
+                    'hotel_booking.fullname',
                     'hotel_booking.guest_title',
                     'hotel_booking.guest_fullname',
+                    'customer_personal.profile_photo',
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
@@ -201,6 +220,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
                     'hotel_layout.room_type',
+                    'hotel_booking.reservation_status',
                     'hotel_policies.checkin_from as arrival_checkin',
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])

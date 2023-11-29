@@ -48,17 +48,13 @@
                 "description": "Returns admin Agent data",
                 "operationId": "adminAgentData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "filter": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "status": {
                                         "type": "integer",
                                         "example": "1"
                                     },
@@ -104,6 +100,51 @@
                             "schema": {
                                 "properties": {
                                     "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-agent/suspend-agent": {
+            "post": {
+                "tags": [
+                    "Admin Agent"
+                ],
+                "summary": "admin Agent suspend",
+                "description": "Returns suspedn status",
+                "operationId": "adminAgentSuspend",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\r\n                 - id_agent is required <br>\r\n                 - soft_delete = ( 0 = active/unsuspend, 1 = deleted/suspend)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "soft_delete": {
                                         "type": "integer",
                                         "example": "1"
                                     }
@@ -9639,7 +9680,7 @@
                 "description": "Returns hotel business reservation data",
                 "operationId": "showHotelBusinessReservation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed)\r\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+                    "description": "<b>Note:</b><br> - id_hotel is required to retrieve data by Hotel ID\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Fill the reservation_type (1 = Departure, 2 = Arrival, 3 = Stay-over)\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
                     "required": true,
                     "content": {
                         "application/json": {

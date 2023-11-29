@@ -316,6 +316,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::get('/admin-agent/statistic', [AdminAgentController::class, 'statistic'])->name('admin-agent--statistic');
     Route::post('/admin-agent/data', [AdminAgentController::class, 'data'])->name('admin-agent--data');
     Route::post('/admin-agent/agent-details', [AdminAgentController::class, 'agentDetails'])->name('admin-agent--agent-details');
+    Route::post('/admin-agent/suspend-agent', [AdminAgentController::class, 'suspendAgent'])->name('admin-agent--suspend-agent');
 
     Route::get('/admin-hotel-business/hotel-partner-statistic', [AdminHotelBusinessController::class, 'hotelPartnerStatistic'])->name('admin-hotel-business--hotel-partner-statistic');
     Route::post('/admin-hotel-business/hotel-partner', [AdminHotelBusinessController::class, 'hotelPartner'])->name('admin-hotel-business--hotel-partner');

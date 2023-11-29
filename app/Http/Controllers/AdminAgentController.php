@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\HotelBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AdminAgentController extends Controller
 {
@@ -84,12 +85,11 @@ class AdminAgentController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                 - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="filter", type="int", example="1"),
-     *              @OA\Property(property="status", type="int", example="1"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -121,10 +121,11 @@ class AdminAgentController extends Controller
         ]);
 
         $filter = $requestData['filter'] ?? null;
-        $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $data = Customer::where('soft_delete', 0)->where('type_customer', 2);
+        $data = Customer::where('customer.soft_delete', 0)
+            ->where('customer.type_customer', 2)
+            ->leftJoin('customer_personal', 'customer.id_customer', '=', 'customer_personal.id_customer');
         if ($filter) {
             if ($filter === 1) {
                 $data->whereDate('customer.updated_at', now());
@@ -135,10 +136,24 @@ class AdminAgentController extends Controller
                     ->whereMonth('customer.updated_at', now()->month);
             }
         }
-        if ($status) {
-            $data->where('status', $status);
-        }
+
+        $data->select([
+            'customer.id_customer',
+            'customer_personal.fullname',
+            'customer_personal.email',
+            'customer_personal.phone',
+            DB::raw('(SELECT COUNT(*) FROM hotel_booking WHERE hotel_booking.id_customer = customer.id_customer) +
+            (SELECT COUNT(*) FROM car_booking WHERE car_booking.id_customer = customer.id_customer)  as total_booking'),
+            'customer.soft_delete'
+        ]);
+
+
         $data = $data->paginate($show_per_page);
+
+        foreach ($data as $customer) {
+            $last_active =  AuthenticationToken::where('user_auth', "customer-$customer->id_customer")->latest()->first();
+            $customer['last_active'] = $last_active ? $last_active->updated_at : $customer->updated_at;
+        }
 
         return ResultHelpers::success($data, 200, true);
     }
@@ -228,11 +243,13 @@ class AdminAgentController extends Controller
             $monthNumber = array_search($month, array_keys($sales_overview)) + 1;
 
             $total_booking_hotel = HotelBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
                 ->whereYear('created_at', now()->year)
                 ->whereMonth('created_at', $monthNumber)
                 ->count();
 
             $total_booking_car = CarBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
                 ->whereYear('created_at', now()->year)
                 ->whereMonth('created_at', $monthNumber)
                 ->count();
@@ -287,5 +304,70 @@ class AdminAgentController extends Controller
         $data['monthly_overview']['canceled_booking'] = $canceledBooking;
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-agent/suspend-agent",
+     *      operationId="adminAgentSuspend",
+     *      tags={"Admin Agent"},
+     *      summary="admin Agent suspend",
+     *      description="Returns suspedn status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                 - id_agent is required <br>
+                 - soft_delete = ( 0 = active/unsuspend, 1 = deleted/suspend)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1"),
+     *              @OA\Property(property="soft_delete", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function suspendAgent(Request $request)
+    {
+        $requestData = $request->only([
+            'id_agent',
+            'soft_delete',
+        ]);
+
+        $id_agent = $requestData['id_agent'] ?? null;
+        $soft_delete = $requestData['soft_delete'];
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+
+        $agent = Customer::find($id_agent);
+        if (!$agent)  return ResultHelpers::errors('agent not found', 400, false);
+
+        $agent->soft_delete =  $soft_delete;
+        $agent->save();
+
+        if ($soft_delete === 0) {
+            $message = 'agent successfully actived';
+        } else if ($soft_delete === 1) {
+            $message = 'agent successfully suspended';
+        }
+
+        return ResultHelpers::errors($message, 400, false);
     }
 }
