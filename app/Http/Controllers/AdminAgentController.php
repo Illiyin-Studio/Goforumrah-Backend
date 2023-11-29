@@ -144,7 +144,8 @@ class AdminAgentController extends Controller
             'customer_personal.phone',
             DB::raw('(SELECT COUNT(*) FROM hotel_booking WHERE hotel_booking.id_customer = customer.id_customer) +
             (SELECT COUNT(*) FROM car_booking WHERE car_booking.id_customer = customer.id_customer)  as total_booking'),
-            'customer.soft_delete'
+            'customer.soft_delete',
+            'customer.updated_at'
         ]);
 
 
@@ -152,7 +153,11 @@ class AdminAgentController extends Controller
 
         foreach ($data as $customer) {
             $last_active =  AuthenticationToken::where('user_auth', "customer-$customer->id_customer")->latest()->first();
-            $customer['last_active'] = $last_active ? $last_active->updated_at : $customer->updated_at;
+            if ($last_active) {
+                $customer['last_active'] = $last_active->updated_at;
+            } else if (!$last_active  || $last_active == null) {
+                $customer['last_active'] = $customer->updated_at;
+            }
         }
 
         return ResultHelpers::success($data, 200, true);
