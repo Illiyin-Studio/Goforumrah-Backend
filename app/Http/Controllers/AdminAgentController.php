@@ -174,7 +174,8 @@ class AdminAgentController extends Controller
      *      description="Returns admin Agent details data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
-                 - id_agent <b>is required</b>",
+                 - id_agent <b>is required</b> <br>
+                 - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -218,7 +219,7 @@ class AdminAgentController extends Controller
             'customer_personal.fullname',
             'customer_personal.email',
             'customer_personal.profile_photo',
-            'customer.status',
+            'customer.soft_delete',
             'customer.created_at as joined'
         ])->find($id_agent);
 
