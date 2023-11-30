@@ -93,7 +93,7 @@
                 "description": "Returns admin Agent details data",
                 "operationId": "adminAgentDetailsData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - id_agent <b>is required</b>",
+                    "description": "<b>Note:</b><br>\r\n                 - id_agent <b>is required</b> <br>\r\n                 - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {

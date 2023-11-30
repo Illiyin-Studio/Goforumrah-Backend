@@ -12,6 +12,7 @@ use App\Models\HotelLayout;
 use App\Models\HotelBed;
 use App\Models\HotelBookingPayment;
 use App\Models\HotelBookingSpecialRequest;
+use Illuminate\Support\Facades\Storage;
 
 class HotelBusinessReservationController extends Controller
 {
@@ -73,23 +74,23 @@ class HotelBusinessReservationController extends Controller
         $search = $requestData['search'] ?? null;
 
         $hotel = Hotel::find($id_hotel);
-        if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
+        if (!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
 
         $now = Carbon::now();
-        if($reservation_status == 1){
+        if ($reservation_status == 1) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
                 ->whereDate('hotel_booking.checkin', '>', $now->copy()->format('Y-m-d'))
                 ->where('hotel_booking.soft_delete', 0)
-                ->where(function($q) use($date_from, $date_to){
+                ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
                     $date_to && $q->whereDate('checkin', '<=', $date_to);
                 })
-                ->where(function($r) use($search){
-                    $search && $r->orwhere('title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('fullname', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_fullname', 'LIKE', '%'.$search.'%');
+                ->where(function ($r) use ($search) {
+                    $search && $r->orwhere('hotel_booking.title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.fullname', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_fullname', 'LIKE', '%' . $search . '%');
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
@@ -114,21 +115,20 @@ class HotelBusinessReservationController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
-
-        } else if($reservation_status == 2){
+        } else if ($reservation_status == 2) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
                 ->whereDate('hotel_booking.checkin', $now->copy()->format('Y-m-d'))
                 ->where('hotel_booking.soft_delete', 0)
-                ->where(function($q) use($date_from, $date_to){
+                ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
                     $date_to && $q->whereDate('checkin', '<=', $date_to);
                 })
-                ->where(function($r) use($search){
-                    $search && $r->orwhere('title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('fullname', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_fullname', 'LIKE', '%'.$search.'%');
+                ->where(function ($r) use ($search) {
+                    $search && $r->orwhere('hotel_booking.title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.fullname', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_fullname', 'LIKE', '%' . $search . '%');
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
@@ -153,19 +153,19 @@ class HotelBusinessReservationController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
-        }else if($reservation_status == 3){
+        } else if ($reservation_status == 3) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 1)
                 ->where('hotel_booking.soft_delete', 0)
-                ->where(function($q) use($date_from, $date_to){
+                ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
                     $date_to && $q->whereDate('checkin', '<=', $date_to);
                 })
-                ->where(function($r) use($search){
-                    $search && $r->orwhere('title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('fullname', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_fullname', 'LIKE', '%'.$search.'%');
+                ->where(function ($r) use ($search) {
+                    $search && $r->orwhere('hotel_booking.title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.fullname', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_fullname', 'LIKE', '%' . $search . '%');
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
@@ -190,18 +190,18 @@ class HotelBusinessReservationController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
-        }else{
+        } else {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.soft_delete', 0)
-                ->where(function($q) use($date_from, $date_to){
+                ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
                     $date_to && $q->whereDate('checkin', '<=', $date_to);
                 })
-                ->where(function($r) use($search){
-                    $search && $r->orwhere('title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('fullname', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_title', 'LIKE', '%'.$search.'%');
-                    $search && $r->orwhere('guest_fullname', 'LIKE', '%'.$search.'%');
+                ->where(function ($r) use ($search) {
+                    $search && $r->orwhere('hotel_booking.title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.fullname', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_title', 'LIKE', '%' . $search . '%');
+                    $search && $r->orwhere('hotel_booking.guest_fullname', 'LIKE', '%' . $search . '%');
                 })
                 ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
                 ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
@@ -226,6 +226,13 @@ class HotelBusinessReservationController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
+        }
+
+        foreach ($data as $key => $value) {
+            if ($value->profile_photo) {
+                $url_file = Storage::disk('public')->url($value->profile_photo);
+                $value['profile_photo'] = $url_file;
+            }
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -307,7 +314,7 @@ class HotelBusinessReservationController extends Controller
             ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
             ->first();
 
-        if($data){
+        if ($data) {
             $commision = (0.85 * $data->price_amount);
             $commision = number_format((float)$commision, 2, '.', '');
             $data['commisionable_amount'] = $data->price_amount;
@@ -343,7 +350,6 @@ class HotelBusinessReservationController extends Controller
                 ])
                 ->first();
             $data['hotel_booking_payment'] = $hotel_booking_payment;
-            
         }
         return ResultHelpers::success($data, 200, true);
     }
@@ -394,11 +400,11 @@ class HotelBusinessReservationController extends Controller
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $note = $requestData['note'] ?? null;
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $note && $data->note = $note;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking note was updated.', 200, true);
     }
 
@@ -446,12 +452,12 @@ class HotelBusinessReservationController extends Controller
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->note = "Customer checked in.";
         $data->reservation_status = 1;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking was marked as check in.', 200, true);
     }
 
@@ -499,12 +505,12 @@ class HotelBusinessReservationController extends Controller
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->note = "Customer checked out.";
         $data->reservation_status = 2;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking was marked as check out.', 200, true);
     }
 
@@ -552,13 +558,13 @@ class HotelBusinessReservationController extends Controller
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->status = 4;
         $data->note = "Customer no show.";
         $data->reservation_status = 3;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking was marked as no show.', 200, true);
     }
 
@@ -606,13 +612,13 @@ class HotelBusinessReservationController extends Controller
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->status = 3;
         $data->note = "Credit card not valid.";
         $data->reservation_status = 3;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking was marked as invalid credit card.', 200, true);
     }
 
@@ -664,13 +670,13 @@ class HotelBusinessReservationController extends Controller
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
         $note = $requestData['note'] ?? 'Guest misconduct.';
         $data = HotelBooking::find($id_hotel_booking);
-        if(!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->status = 4;
         $data->note = $note;
         $data->reservation_status = 3;
         $data->save();
-        
+
         return ResultHelpers::success('Hotel booking was marked as guest misconduct.', 200, true);
     }
 }
