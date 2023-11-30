@@ -43,6 +43,7 @@ class adminNotificationsController extends Controller
             ->select([
                 'admin_notifications.id_admin_notifications',
                 'admin_notifications.created_at',
+                'admin_notifications.status',
                 'email.id_email',
                 'email.email_address',
             ])->get();

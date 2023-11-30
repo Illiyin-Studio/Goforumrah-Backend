@@ -38,7 +38,6 @@ class CarBusinessController extends Controller
      *              @OA\Property(property="language", type="string", example="Arab"),
      *              @OA\Property(property="vat_number", type="string", example="SA0123456789"),
      *              @OA\Property(property="registration_number", type="string", example="CSA987654321"),
-     *              @OA\Property(property="profile_icon", type="string", example="base64_image"),
      *          )
      *      ),
      *      @OA\Response(
@@ -69,8 +68,7 @@ class CarBusinessController extends Controller
             'currency',
             'language',
             'vat_number',
-            'registration_number',
-            'profile_icon'
+            'registration_number'
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
@@ -81,7 +79,6 @@ class CarBusinessController extends Controller
         $language = $requestData['language'] ?? null;
         $vat_number = $requestData['vat_number'] ?? null;
         $registration_number = $requestData['registration_number'] ?? null;
-        $profile_icon = $requestData['profile_icon'] ?? null;
 
         if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
         $data = CarBusinessCompanyDetails::where('id_car_business', $id_car_business)
@@ -99,19 +96,6 @@ class CarBusinessController extends Controller
         $language && $data->language = $language;
         $vat_number && $data->vat_number = $vat_number;
         $registration_number && $data->registration_number = $registration_number;
-
-        if ($profile_icon) {
-
-            $image_64 = $profile_icon;
-            $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];
-            $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
-            $image = str_replace($replace, '', $image_64);
-            $image = str_replace(' ', '+', $image);
-            $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
-            $image_path = 'car_business_company_detials_icon/' . $image_name;
-            $data->profile_icon = $image_path;
-            Storage::disk('public')->put($image_path, base64_decode($image));
-        }
         $data->save();
 
         return ResultHelpers::success($data, 200, true);

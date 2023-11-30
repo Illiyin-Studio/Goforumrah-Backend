@@ -256,7 +256,7 @@ class AdminCarBookingController extends Controller
         $carBusiness = CarBusiness::where('car_business.soft_delete', 0)
             ->rightJoin('car_business_company_details', 'car_business.id_car_business', '=', 'car_business_company_details.id_car_business')
             ->select([
-                'car_business_company_details.profile_icon',
+                'car_business.profile_photo as profile_icon',
                 'car_business_company_details.company_name',
                 'car_business.firstname',
                 'car_business.lastname',

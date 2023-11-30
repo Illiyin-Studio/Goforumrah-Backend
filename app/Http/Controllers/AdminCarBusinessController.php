@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use App\Imports\CarsImport;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
 
 use App\Models\CarBusiness;
 use App\Models\CarBooking;
@@ -1025,5 +1027,67 @@ class AdminCarBusinessController extends Controller
         }
 
         return ResultHelpers::success('Car fleet photo deleted.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-car-business/import",
+     *      operationId="adminCarBusinessImport",
+     *      tags={"Admin Car Business"},
+     *      summary="Import data car businesss",
+     *      description="Returns car imported data",
+     *      @OA\RequestBody(
+     *         required=true,
+     *         @OA\MediaType(
+     *             mediaType="multipart/form-data",
+     *             @OA\Schema(
+     *                 allOf={
+     *                     @OA\Schema(
+     *                         @OA\Property(
+     *                             description="File car Import (.xlsx / .csv)",
+     *                             property="file",
+     *                             type="string", format="binary"
+     *                         )
+     *                     )
+     *                 }
+     *             )
+     *         )
+     *     ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function import(Request $request)
+    {
+        $requestData = $request->only([
+            'file',
+        ]);
+
+        $file = $requestData['file'] ?? null;
+
+        try {
+            $data = Excel::import(new CarsImport, $file);
+            return ResultHelpers::success('Success import car business data.', 200, true);
+        } catch (\Throwable $th) {
+            throw $th;
+            return ResultHelpers::errors('File is not valid.', 400, false);
+        }
     }
 }

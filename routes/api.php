@@ -334,6 +334,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-business/fleet-photo/show', [AdminCarBusinessController::class, 'showFleetPhoto'])->name('admin-car-business--fleet-photo-show');
     Route::post('/admin-car-business/fleet-photo/store', [AdminCarBusinessController::class, 'storeFleetPhoto'])->name('admin-car-business--fleet-photo-store');
     Route::post('/admin-car-business/fleet-photo/delete', [AdminCarBusinessController::class, 'deleteFleetPhoto'])->name('admin-car-business--fleet-photo-delete');
+    Route::post('/admin-car-business/import', [AdminCarBusinessController::class, 'import'])->name('admin-car-business--import');
 
     Route::get('/admin-dashboard/summary', [AdminDashboardController::class, 'summary'])->name('admin-dashboard--summary');
     Route::post('/admin-dashboard/booking-overview', [AdminDashboardController::class, 'bookingOverview'])->name('admin-dashboard--booking-overview');

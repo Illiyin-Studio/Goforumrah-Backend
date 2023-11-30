@@ -15,6 +15,7 @@ use App\Models\CarBooking;
 use App\Models\CarBookingPayment;
 use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarReview;
+use Illuminate\Support\Facades\Storage;
 
 class CarBusinessBookingController extends Controller
 {
@@ -256,7 +257,7 @@ class CarBusinessBookingController extends Controller
                     $join->whereIn('car_business_company_details.trading_as', $supplier);
                 }
             })
-
+            ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
             ->where(function ($q) use ($autocomplete) {
                 $autocomplete && $q->where('car_business_company_details.company_name', 'LIKE', '%' . $autocomplete . '%');
                 $autocomplete && $q->orwhere('car_business_company_details.trading_as', 'LIKE', '%' . $autocomplete . '%');
@@ -285,12 +286,20 @@ class CarBusinessBookingController extends Controller
                 'car_business_location.city',
                 'car_business_location.region',
                 'car_business_company_details.company_name',
-                'car_business_company_details.profile_icon',
+                'car_business.profile_photo as profile_icon',
             ]);
 
         if ($sort_by < 3) $data = $data->orderBy('car_business_fleet.price', $sort);
         else $data = $data->orderBy('car_business_fleet.rented_count', "DESC");
         $data = $data->paginate($show_per_page);
+
+        foreach ($data as $item) {
+            if ($item->profile_icon) {
+                $url_photo = Storage::disk('public')->url($item->profile_icon);
+                $item->profile_icon = $url_photo;
+            }
+        }
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -378,11 +387,13 @@ class CarBusinessBookingController extends Controller
         $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
             $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
                 ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
-        })->select(['car_business_company_details.company_name', 'car_business_company_details.profile_icon'])->get();
+        })
+            ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
+            ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])->get();
 
         $data['car_company'] = [
             'name' => $car_company[0]->company_name,
-            'profile_icon' => $car_company[0]->profile_icon,
+            'profile_icon' => $car_company[0]->profile_icon === null ? null : Storage::disk('public')->url($car_company[0]->profile_icon),
             'rating' => round($car_review, 2)
         ];
 
@@ -600,7 +611,7 @@ class CarBusinessBookingController extends Controller
             if (!$car_business) return ResultHelpers::errors('Car business account not found.', 400, false);
         }
 
-        if(!$completed || $completed == 0){
+        if (!$completed || $completed == 0) {
             $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
@@ -658,7 +669,7 @@ class CarBusinessBookingController extends Controller
                     'car_business_fleet.price_pay',
                 ])
                 ->get();
-        }else {
+        } else {
             $now = Carbon::now();
 
             $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
