@@ -9754,6 +9754,10 @@
                                     "search": {
                                         "type": "string",
                                         "example": "solikin"
+                                    },
+                                    "limit": {
+                                        "type": "integer",
+                                        "example": "5"
                                     }
                                 },
                                 "type": "object"

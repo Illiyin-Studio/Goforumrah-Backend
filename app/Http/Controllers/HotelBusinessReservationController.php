@@ -37,6 +37,7 @@ class HotelBusinessReservationController extends Controller
      *              @OA\Property(property="date_from", type="string", example="2023-03-01"),
      *              @OA\Property(property="date_to", type="string", example="2023-03-31"),
      *              @OA\Property(property="search", type="string", example="solikin"),
+     *              @OA\Property(property="limit", type="int", example="5"),
      *          )
      *      ),
      *      @OA\Response(
@@ -65,6 +66,7 @@ class HotelBusinessReservationController extends Controller
             'date_from',
             'date_to',
             'search',
+            'limit'
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
@@ -72,6 +74,7 @@ class HotelBusinessReservationController extends Controller
         $date_from = $requestData['date_from'] ?? null;
         $date_to = $requestData['date_to'] ?? null;
         $search = $requestData['search'] ?? null;
+        $limit = $requestData['limit'] ?? null;
 
         $hotel = Hotel::find($id_hotel);
         if (!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
@@ -114,6 +117,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
+                ->limit($limit)
                 ->get();
         } else if ($reservation_status == 2) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
@@ -152,6 +156,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
+                ->limit($limit)
                 ->get();
         } else if ($reservation_status == 3) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
@@ -189,6 +194,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
+                ->limit($limit)
                 ->get();
         } else {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
@@ -225,6 +231,7 @@ class HotelBusinessReservationController extends Controller
                     'hotel_policies.checkout_from as arrival_checkout',
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
+                ->limit($limit)
                 ->get();
         }
 

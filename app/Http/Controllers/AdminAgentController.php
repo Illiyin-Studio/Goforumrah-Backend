@@ -220,6 +220,7 @@ class AdminAgentController extends Controller
             'customer_personal.email',
             'customer_personal.profile_photo',
             'customer.soft_delete',
+            'customer.status',
             'customer.created_at as joined'
         ])->find($id_agent);
 
