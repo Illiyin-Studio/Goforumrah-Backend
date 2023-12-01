@@ -125,16 +125,16 @@
                 }
             }
         },
-        "/admin-agent/suspend-agent": {
+        "/admin-agent/update-status": {
             "post": {
                 "tags": [
                     "Admin Agent"
                 ],
-                "summary": "admin Agent suspend",
+                "summary": "admin Agent Update Status",
                 "description": "Returns suspedn status",
-                "operationId": "adminAgentSuspend",
+                "operationId": "adminAgentUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - id_agent is required <br>\r\n                 - soft_delete = ( 0 = active/unsuspend, 1 = deleted/suspend)",
+                    "description": "<b>Note:</b><br>\r\n                 - id_agent is required <br>\r\n                 - soft_delete = ( 0 = active, 1 = deleted) <br>\r\n                 - status : ( 1 = unsuspend, 2 = suspend ) <br>\r\n                 - remove soft_delete to suspend/unsuspend agent <br>\r\n                 - remove status to delete the agent",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -147,6 +147,14 @@
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    },
+                                    "note": {
+                                        "type": "string",
+                                        "example": "agent are die"
                                     }
                                 },
                                 "type": "object"

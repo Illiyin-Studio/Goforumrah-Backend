@@ -315,20 +315,25 @@ class AdminAgentController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/admin-agent/suspend-agent",
-     *      operationId="adminAgentSuspend",
+     *      path="/admin-agent/update-status",
+     *      operationId="adminAgentUpdateStatus",
      *      tags={"Admin Agent"},
-     *      summary="admin Agent suspend",
+     *      summary="admin Agent Update Status",
      *      description="Returns suspedn status",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - id_agent is required <br>
-                 - soft_delete = ( 0 = active/unsuspend, 1 = deleted/suspend)",
+                 - soft_delete = ( 0 = active, 1 = deleted) <br>
+                 - status : ( 1 = unsuspend, 2 = suspend ) <br>
+                 - remove soft_delete to suspend/unsuspend agent <br>
+                 - remove status to delete the agent",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_agent", type="int", example="1"),
-     *              @OA\Property(property="soft_delete", type="int", example="1")
+     *              @OA\Property(property="soft_delete", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="2"),
+     *              @OA\Property(property="note", type="string", example="agent are die")
      *          )
      *      ),
      *      @OA\Response(
@@ -350,29 +355,38 @@ class AdminAgentController extends Controller
      * )
      */
 
-    public function suspendAgent(Request $request)
+    public function updateStatus(Request $request)
     {
         $requestData = $request->only([
             'id_agent',
             'soft_delete',
+            'status',
+            'note'
         ]);
 
         $id_agent = $requestData['id_agent'] ?? null;
-        $soft_delete = $requestData['soft_delete'];
+        $soft_delete = $requestData['soft_delete'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $note = $requestData['note'] ?? null;
 
         if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        if ($soft_delete && $status) return ResultHelpers::errors('read the description first', 400, false);
 
-        $agent = Customer::find($id_agent);
+        $agent = Customer::where('type_customer', 2)->find($id_agent);
         if (!$agent)  return ResultHelpers::errors('agent not found', 400, false);
 
-        $agent->soft_delete =  $soft_delete;
-        $agent->save();
+        $message = '';
 
-        if ($soft_delete === 0) {
-            $message = 'agent successfully actived';
-        } else if ($soft_delete === 1) {
-            $message = 'agent successfully suspended';
+        if ($soft_delete) {
+            $agent->soft_delete =  $soft_delete;
+            $soft_delete == 1 && $message = 'agent successfully deleted';
+        } else if ($status) {
+            $agent->status =  $status;
+            $agent->note = $note;
+            $status == 2 && $message = 'agent successfully suspended';
+            $status == 1 && $message = 'agent successfully actived';
         }
+        $agent->save();
 
         return ResultHelpers::errors($message, 400, false);
     }
