@@ -5,7 +5,9 @@ namespace App\Imports;
 use App\Models\CarBusiness;
 use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
+use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarBusinessFleetPhoto;
+use App\Models\CarFacilities;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Illuminate\Support\Collection;
@@ -80,6 +82,63 @@ class CarsImport implements ToModel, WithHeadingRow
                             $carFleetPhotos->photo = $value;
                             $carFleetPhotos->save();
                         }
+                    }
+                }
+            } catch (\Throwable $th) {
+            }
+
+            try {
+                $rowFacilities = [
+                    [
+                        'field' => 'Seat',
+                        'row' => $row['seat_facility']
+                    ],
+                    [
+                        'field' => 'Doors',
+                        'row' => $row['door_facility'],
+                    ],
+                    [
+                        'field' => 'Transmission',
+                        'row' => $row['transmission_facility'],
+                    ],
+                    [
+                        'field' => 'Air Condition',
+                        'row' => $row['air_condition_facility'],
+                    ],
+                    [
+                        'field' => 'Baggage',
+                        'row' => $row['baggage_facility'],
+                    ],
+                    [
+                        'field' => 'Baby Seat',
+                        'row' => $row['baby_seat_facility'],
+                    ],
+                    [
+                        'field' => 'Wifi',
+                        'row' => $row['wifi_facility'],
+                    ],
+                    [
+                        'field' => 'Child Seat',
+                        'row' => $row['child_seat_facility'],
+                    ],
+                    [
+                        'field' => 'GPS',
+                        'row' => $row['gps_facility'],
+                    ]
+                ];
+
+                foreach ($rowFacilities as $key => $facility) {
+
+                    $carFacility = CarFacilities::where('name_facility', $facility['field'])->first();
+                    $FleetFacilities = CarBusinessFleetFacilities::where('id_car_business_fleet', $carFleet->id_car_business_fleet)
+                        ->where('name_facility', $facility['field'])
+                        ->first();
+                    if (!$FleetFacilities) {
+                        $FleetFacilities = new CarBusinessFleetFacilities();
+                        $FleetFacilities->id_car_facilities = $carFacility->id_car_facilities;
+                        $FleetFacilities->id_car_business_fleet = $carFleet->id_car_business_fleet;
+                        $FleetFacilities->amount = $facility['row'];
+                        $FleetFacilities->save();
                     }
                 }
             } catch (\Throwable $th) {

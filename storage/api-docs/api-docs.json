@@ -800,6 +800,51 @@
                 }
             }
         },
+        "/admin-car-business/import": {
+            "post": {
+                "tags": [
+                    "Admin Car Business"
+                ],
+                "summary": "Import data car businesss",
+                "description": "Returns car imported data",
+                "operationId": "adminCarBusinessImport",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "properties": {
+                                            "file": {
+                                                "description": "File car Import (.xlsx / .csv)",
+                                                "type": "string",
+                                                "format": "binary"
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin/store": {
             "post": {
                 "tags": [

@@ -119,6 +119,7 @@ class tourPackageController extends Controller
             'tour_package.package_name',
             'tour_package.address',
             'tour_package.description',
+            'tour_package_plan.total_day',
             DB::raw('MIN(tour_package_plan.price) as price'),
             DB::raw('AVG(tour_review.star) as rating')
         ])
