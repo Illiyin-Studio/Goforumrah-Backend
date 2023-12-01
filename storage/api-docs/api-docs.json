@@ -9758,6 +9758,10 @@
                                     "limit": {
                                         "type": "integer",
                                         "example": "5"
+                                    },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "desc"
                                     }
                                 },
                                 "type": "object"
