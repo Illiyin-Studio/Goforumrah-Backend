@@ -83,6 +83,7 @@ class HotelBusinessReservationController extends Controller
         if ($reservation_status == 1) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
+                ->whereNotIn('hotel_booking.status', [6, 5])
                 ->whereDate('hotel_booking.checkin', '>', $now->copy()->format('Y-m-d'))
                 ->where('hotel_booking.soft_delete', 0)
                 ->where(function ($q) use ($date_from, $date_to) {
@@ -122,6 +123,7 @@ class HotelBusinessReservationController extends Controller
         } else if ($reservation_status == 2) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
+                ->whereNotIn('hotel_booking.status', [6, 5])
                 ->whereDate('hotel_booking.checkin', $now->copy()->format('Y-m-d'))
                 ->where('hotel_booking.soft_delete', 0)
                 ->where(function ($q) use ($date_from, $date_to) {
@@ -161,6 +163,7 @@ class HotelBusinessReservationController extends Controller
         } else if ($reservation_status == 3) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 1)
+                ->whereNotIn('hotel_booking.status', [6, 5])
                 ->where('hotel_booking.soft_delete', 0)
                 ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
@@ -199,6 +202,7 @@ class HotelBusinessReservationController extends Controller
         } else {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.soft_delete', 0)
+                ->whereNotIn('hotel_booking.status', [6, 5])
                 ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
                     $date_to && $q->whereDate('checkin', '<=', $date_to);
