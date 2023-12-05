@@ -7,6 +7,7 @@ use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarBusinessFleetPhoto;
+use App\Models\CarBusinessWorkingTime;
 use App\Models\CarFacilities;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -27,8 +28,9 @@ class CarsImport implements ToModel, WithHeadingRow
                 $carBusiness = new CarBusiness();
                 $carBusiness->firstname = $row['firstname'];
                 $carBusiness->lastname = $row['lastname'];
+                $carBusiness->email = $row['email'];
                 $carBusiness->phone = $row['phone'];
-                $carBusiness->pasword = Hash::make($row['pasword']);
+                $carBusiness->password = Hash::make($row['password']);
                 $carBusiness->profile_photo = $row['profile_photo'];
                 $carBusiness->status = 1;
                 $carBusiness->save();
@@ -50,6 +52,7 @@ class CarsImport implements ToModel, WithHeadingRow
                     $companyDetials->save();
                 }
             } catch (\Throwable $th) {
+                throw $th;
             }
 
             try {
@@ -64,10 +67,11 @@ class CarsImport implements ToModel, WithHeadingRow
                 $carFleet->quantity = $row['quantity'];
                 $carFleet->total_car = $row['total_car'];
                 $carFleet->price = $row['price'];
-                $carFleet->price_day = $row['price_day'];
-                $carFleet->ranted_count = $row['ranted_count'];
+                $carFleet->price_pay = $row['price_pay'];
+                $carFleet->rented_count = $row['rented_count'];
                 $carFleet->save();
             } catch (\Throwable $th) {
+                throw $th;
             }
 
             try {
@@ -75,7 +79,7 @@ class CarsImport implements ToModel, WithHeadingRow
                 foreach ($carPhotos as $value) {
                     $value = ltrim(preg_replace('/\s+/', ' ', $value));
                     if ($value != 'None' && $value != 'none' && $value != null) {
-                        $carFleetPhotos = CarBusinessFleetPhoto::where('id_car_business', $carBusiness->id_car_business)->first();
+                        $carFleetPhotos = CarBusinessFleetPhoto::where('id_car_business_fleet', $carFleet->id_car_business_fleet)->first();
                         if (!$carFleetPhotos) {
                             $carFleetPhotos = new CarBusinessFleetPhoto();
                             $carFleetPhotos->id_car_business_fleet = $carFleet->id_car_business_fleet;
@@ -85,6 +89,7 @@ class CarsImport implements ToModel, WithHeadingRow
                     }
                 }
             } catch (\Throwable $th) {
+                throw $th;
             }
 
             try {
@@ -131,7 +136,7 @@ class CarsImport implements ToModel, WithHeadingRow
 
                     $carFacility = CarFacilities::where('name_facility', $facility['field'])->first();
                     $FleetFacilities = CarBusinessFleetFacilities::where('id_car_business_fleet', $carFleet->id_car_business_fleet)
-                        ->where('name_facility', $facility['field'])
+                        ->where('id_car_facilities', $carFacility->id_car_facilities)
                         ->first();
                     if (!$FleetFacilities) {
                         $FleetFacilities = new CarBusinessFleetFacilities();
@@ -142,6 +147,40 @@ class CarsImport implements ToModel, WithHeadingRow
                     }
                 }
             } catch (\Throwable $th) {
+                throw $th;
+            }
+
+            try {
+                $days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                foreach ($days as $day) {
+                    $workingTimes  = CarBusinessWorkingTime::where('id_car_business', $carBusiness->id_car_business)
+                        ->where('day_name', $day)
+                        ->first();
+
+                    if (!$workingTimes) {
+                        $workingTimes = new CarBusinessWorkingTime();
+                        $workingTimes->id_car_business = $carBusiness->id_car_business;
+                    }
+
+                    $timeValue = $row[(string)$day];
+
+                    if ($timeValue == 'closed') {
+                        $from = null;
+                        $to = null;
+                        $workingTimes->status = 1;
+                    } else {
+                        $time = explode('-', $timeValue);
+                        $from = trim($time[0]);
+                        $to = trim($time[1]);
+                        $workingTimes->status = 1;
+                    }
+                    $workingTimes->from = $from;
+                    $workingTimes->to = $to;
+                    $workingTimes->day_name = ucwords($day);
+                    $workingTimes->save();
+                }
+            } catch (\Throwable $th) {
+                throw $th;
             }
         }
     }
