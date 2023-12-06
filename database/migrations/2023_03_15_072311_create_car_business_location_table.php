@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::create('car_business_location', function (Blueprint $table) {
-            $table->increments('id_car_business_company_details');
+            $table->increments('id_car_business_location');
             $table->unsignedInteger('id_car_business');
             $table->foreign('id_car_business')->references('id_car_business')->on('car_business');
             $table->string('address_line1');
