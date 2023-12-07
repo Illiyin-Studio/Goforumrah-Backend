@@ -12524,6 +12524,95 @@
                 }
             }
         },
+        "/mailchimp/ping": {
+            "get": {
+                "tags": [
+                    "Mailchimp"
+                ],
+                "summary": "mailchimpi ping to server",
+                "description": "return the status server",
+                "operationId": "mailchimpPing",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/mailchimp/create-audience": {
+            "post": {
+                "tags": [
+                    "Mailchimp"
+                ],
+                "summary": "Mailchimp create audience",
+                "description": "return status",
+                "operationId": "mailchimpCreateAudience",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> \n                - delete the field if not needed <br>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "search": {
+                                        "type": "integer",
+                                        "example": "riyadh"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/perfect-trip": {
+            "get": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package perfect trip",
+                "description": "Returns city are recomended",
+                "operationId": "tourPackagePerfectTrip",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/tour-package/show-all": {
             "post": {
                 "tags": [
@@ -12602,6 +12691,10 @@
                                     "address": {
                                         "type": "string",
                                         "example": "Riyadh, Saudi Arabia"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Riyadh"
                                     },
                                     "description": {
                                         "type": "string",

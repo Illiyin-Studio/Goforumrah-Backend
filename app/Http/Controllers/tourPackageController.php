@@ -21,6 +21,55 @@ use Illuminate\Support\Facades\Storage;
 
 class tourPackageController extends Controller
 {
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/tour-package/perfect-trip",
+     *      operationId="tourPackagePerfectTrip",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package perfect trip",
+     *      description="Returns city are recomended",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function perfectTrip()
+    {
+        $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+            ->rightJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
+            ->rightJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking')
+            ->leftJoin('tour_package_photos', 'tour_package.id_tour_package', '=', 'tour_package_photos.id_tour_package')
+            ->select([
+                'tour_package.city',
+                'tour_package_photos.photo',
+                DB::raw('COUNT(DISTINCT tour_package.id_tour_package) as tour_package_count')
+            ])
+            ->groupBy(['tour_package.city'])
+            ->get();
+
+        foreach ($tourPackages as $tourPackage) {
+            if ($tourPackage->photo) {
+                $tourPackage->photo = Storage::disk('public')->url($tourPackage->photo);
+            }
+        }
+
+        return ResultHelpers::success($tourPackages, 200, true);
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -157,6 +206,7 @@ class tourPackageController extends Controller
      *              @OA\Property(property="id_tour_package", type="int", example="1"),
      *              @OA\Property(property="package_name", type="string", example="Saudi Arabia Explore Riyadh, Al Ula and Jeddah"),
      *              @OA\Property(property="address", type="string", example="Riyadh, Saudi Arabia"),
+     *              @OA\Property(property="city", type="string", example="Riyadh"),
      *              @OA\Property(property="description", type="string", example="8 Days 7 Nights Riyadh, Edge of the world, Al Ula, Madain Saleh & Jeddah."),
      *              @OA\Property(
      *                  property="more_information",
@@ -200,12 +250,14 @@ class tourPackageController extends Controller
             'id_tour_package',
             'package_name',
             'address',
+            'city',
             'description',
             'more_information'
         ]);
 
         $package_name = $requestData['package_name'] ?? null;
         $address =  $requestData['address'] ?? null;
+        $city =  $requestData['city'] ?? null;
         $description =  $requestData['description'] ?? null;
         $more_information =  $requestData['more_information'] ?? null;
         $id_tour_package =  $requestData['id_tour_package'] ?? null;
@@ -221,6 +273,7 @@ class tourPackageController extends Controller
 
         $tourPackage->package_name = $package_name;
         $tourPackage->address = $address;
+        $tourPackage->city = $city;
         $tourPackage->description = $description;
         $tourPackage->save();
 

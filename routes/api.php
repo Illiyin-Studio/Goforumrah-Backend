@@ -57,6 +57,7 @@ use App\Http\Controllers\CitiesController;
 use App\Http\Controllers\JobCategoriesController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\tourPackageController;
+use App\Http\Controllers\mailchimpController;
 
 /*
 |--------------------------------------------------------------------------
@@ -148,6 +149,8 @@ Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->
 
 Route::post('/tour-package/show-all', [tourPackageController::class, 'showAll'])->name('tour-package--show-all');
 
+Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailchimp--ping');
+Route::post('/mailchimp/create-audience', [mailchimpController::class, 'createAudience'])->name('mailchimp--create-audience');
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
@@ -396,6 +399,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::get('/job-categories/show-all', [JobCategoriesController::class, 'showAll'])->name('job-categories--show-all');
     Route::post('/job-categories/store', [JobCategoriesController::class, 'store'])->name('job-categories--store');
 
+    Route::get('/tour-package/perfect-trip', [tourPackageController::class, 'perfectTrip'])->name('tour-package--perfect-trip');
     Route::post('/tour-package/store', [tourPackageController::class, 'store'])->name('tour-package--store');
     Route::post('/tour-package/plan-store', [tourPackageController::class, 'planStore'])->name('tour-package--plan-store');
     Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');

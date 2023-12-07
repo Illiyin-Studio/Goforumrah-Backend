@@ -16,6 +16,7 @@
         "laravel/sanctum": "^3.0",
         "laravel/tinker": "^2.7",
         "maatwebsite/excel": "^3.1",
+        "mailchimp/marketing": "^3.0",
         "phpmailer/phpmailer": "^6.7",
         "twilio/sdk": "^6.44"
     },

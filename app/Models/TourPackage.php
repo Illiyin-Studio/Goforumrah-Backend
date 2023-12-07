@@ -11,7 +11,7 @@ class TourPackage extends Model
 
     protected $table = 'tour_package';
     protected $primaryKey = 'id_tour_package';
-    protected $fillable = ['id_tour_package', 'package_name', 'address', 'description', 'soft_delete'];
+    protected $fillable = ['id_tour_package', 'package_name', 'address', 'city', 'description', 'soft_delete'];
 
     public function tourPhotos()
     {
