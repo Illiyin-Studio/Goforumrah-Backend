@@ -12557,7 +12557,7 @@
                 "description": "return status",
                 "operationId": "mailchimpCreateAudience",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \n                - delete the field if not needed <br>",
+                    "description": "<b>Note:</b><br> \r\n                - delete the field if not needed <br>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -12631,6 +12631,10 @@
                                     "search": {
                                         "type": "integer",
                                         "example": "riyadh"
+                                    },
+                                    "destination": {
+                                        "type": "string",
+                                        "example": "Riyadh"
                                     },
                                     "recomended": {
                                         "type": "integer",

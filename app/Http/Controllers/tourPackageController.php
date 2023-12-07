@@ -90,6 +90,7 @@ class tourPackageController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="search", type="int", example="riyadh"),
+     *              @OA\Property(property="destination", type="string", example="Riyadh"),
      *              @OA\Property(property="recomended", type="int", example="1"),
      *              @OA\Property(property="price", type="int", example="1"),
      *              @OA\Property(property="rating", type="int", example="1"),
@@ -118,6 +119,7 @@ class tourPackageController extends Controller
     {
 
         $requestData = $request->only([
+            'destination',
             'search',
             'all',
             'tour',
@@ -128,12 +130,14 @@ class tourPackageController extends Controller
         ]);
 
 
+        $destination = $requestData['destination'] ?? null;
         $search = $requestData['search'] ?? null;
         $recomended = $requestData['recomended'] ?? null;
         $price = $requestData['price'] ?? null;
         $rating = $requestData['rating'] ?? null;
 
         $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+            ->where('tour_package.city', $destination)
             ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
             ->leftJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package');
 
