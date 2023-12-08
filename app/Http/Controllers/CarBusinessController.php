@@ -452,6 +452,7 @@ class CarBusinessController extends Controller
      *              @OA\Property(property="transmission", type="string", example="Automatic"),
      *              @OA\Property(property="aircon", type="string", example="1"),
      *              @OA\Property(property="quantity", type="string", example="4"),
+     *              @OA\Property(property="total_car", type="string", example="4"),
      *          )
      *      ),
      *      @OA\Response(
@@ -484,6 +485,7 @@ class CarBusinessController extends Controller
             'transmission',
             'aircon',
             'quantity',
+            'total_car'
         ]);
 
         $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
@@ -495,6 +497,7 @@ class CarBusinessController extends Controller
         $transmission = $requestData['transmission'] ?? null;
         $aircon = $requestData['aircon'] ?? null;
         $quantity = $requestData['quantity'] ?? null;
+        $total_car = $requestData['total_car'] ?? null;
 
         if ($id_car_business_fleet != null) {
             $data = CarBusinessFleet::find($id_car_business_fleet);
@@ -518,6 +521,8 @@ class CarBusinessController extends Controller
         $transmission && $data->transmission = $transmission;
         $aircon && $data->aircon = $aircon;
         $quantity && $data->quantity = $quantity;
+        $total_car && $data->total_car = $total_car;
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);

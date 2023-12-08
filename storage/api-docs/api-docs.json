@@ -632,6 +632,10 @@
                                         "type": "string",
                                         "example": "Manual"
                                     },
+                                    "air_condition": {
+                                        "type": "string",
+                                        "example": "1"
+                                    },
                                     "baggage": {
                                         "type": "string",
                                         "example": "1"
@@ -5046,6 +5050,10 @@
                                         "example": "1"
                                     },
                                     "quantity": {
+                                        "type": "string",
+                                        "example": "4"
+                                    },
+                                    "total_car": {
                                         "type": "string",
                                         "example": "4"
                                     }

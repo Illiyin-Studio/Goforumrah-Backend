@@ -19,6 +19,7 @@ use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarBusinessFleetPhoto;
 use App\Models\AuthenticationToken;
+use App\Models\CarFacilities;
 
 class AdminCarBusinessController extends Controller
 {
@@ -631,7 +632,7 @@ class AdminCarBusinessController extends Controller
             ->get();
 
         foreach ($data as $key => $value) {
-            $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $value->id_car_business_fleet)
+            $car_fleet_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $value->id_car_business_fleet)
                 ->leftJoin('car_facilities', 'car_business_fleet_facilities.id_car_facilities', '=', 'car_facilities.id_car_facilities')
                 ->where('car_business_fleet_facilities.soft_delete', 0)
                 ->orderBy('car_business_fleet_facilities.id_fleet_facilities', 'ASC')
@@ -642,7 +643,7 @@ class AdminCarBusinessController extends Controller
                 ])
                 ->get();
 
-            $value['car_fleet_facilities'] = $car_facilities;
+            $value['car_fleet_facilities'] = $car_fleet_facilities;
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -667,6 +668,7 @@ class AdminCarBusinessController extends Controller
      *              @OA\Property(property="seat", type="string", example="4"),
      *              @OA\Property(property="doors", type="string", example="4"),
      *              @OA\Property(property="transmission", type="string", example="Manual"),
+     *              @OA\Property(property="air_condition", type="string", example="1"),
      *              @OA\Property(property="baggage", type="string", example="1"),
      *              @OA\Property(property="baby_seat", type="string", example="1"),
      *              @OA\Property(property="wifi", type="string", example="1"),
@@ -699,6 +701,7 @@ class AdminCarBusinessController extends Controller
             'seat',
             'doors',
             'transmission',
+            'air_condition',
             'baggage',
             'baby_seat',
             'wifi',
@@ -710,6 +713,7 @@ class AdminCarBusinessController extends Controller
         $seat = $requestData['seat'] ?? null;
         $doors = $requestData['doors'] ?? null;
         $transmission = $requestData['transmission'] ?? null;
+        $air_condition = $requestData['air_condition'] ?? null;
         $baggage = $requestData['baggage'] ?? null;
         $baby_seat = $requestData['baby_seat'] ?? null;
         $wifi = $requestData['wifi'] ?? null;
@@ -755,57 +759,68 @@ class AdminCarBusinessController extends Controller
         $data->soft_delete = 0;
         $data->save();
 
-        // Baggae
+        // Air Condition
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 4)
             ->first();
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 4;
-        $baggage && $data->status = $baggage;
+        $data->status = $air_condition;
         $data->soft_delete = 0;
         $data->save();
 
-        // Baby Seat
+        // Baggae
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 5)
             ->first();
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 5;
-        $baby_seat && $data->status = $baby_seat;
+        $baggage && $data->status = $baggage;
         $data->soft_delete = 0;
         $data->save();
 
-        // Wifi
+        // Baby Seat
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 6)
             ->first();
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 6;
-        $wifi && $data->status = $wifi;
+        $baby_seat && $data->status = $baby_seat;
         $data->soft_delete = 0;
         $data->save();
 
-        // Child Seat
+        // Wifi
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 7)
             ->first();
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 7;
-        $child_seat && $data->status = $child_seat;
+        $wifi && $data->status = $wifi;
         $data->soft_delete = 0;
         $data->save();
 
-        // GPS
+        // Child Seat
         $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
             ->where('id_car_facilities', 8)
             ->first();
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 8;
+        $child_seat && $data->status = $child_seat;
+        $data->soft_delete = 0;
+        $data->save();
+
+        // GPS
+        $data = CarBusinessFleetFacilities::where('id_car_business_fleet', $id_car_business_fleet)
+            ->where('id_car_facilities', 9)
+            ->first();
+        if (!$data) $data = new CarBusinessFleetFacilities();
+        $data->id_car_business_fleet = $id_car_business_fleet;
+        $data->id_car_facilities = 9;
         $gps && $data->status = $gps;
         $data->soft_delete = 0;
         $data->save();
