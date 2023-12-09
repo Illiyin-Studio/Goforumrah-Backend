@@ -12556,24 +12556,32 @@
                 }
             }
         },
-        "/mailchimp/create-audience": {
+        "/mailchimp/create-contact": {
             "post": {
                 "tags": [
                     "Mailchimp"
                 ],
-                "summary": "Mailchimp create audience",
+                "summary": "Mailchimp create Contact",
                 "description": "return status",
-                "operationId": "mailchimpCreateAudience",
+                "operationId": "mailchimpCreateContact",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \r\n                - delete the field if not needed <br>",
+                    "description": "<b>Note:</b><br> \r\n                - please use the correct email address<br>\r\n                - all field are required",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "search": {
-                                        "type": "integer",
-                                        "example": "riyadh"
+                                    "email": {
+                                        "type": "string",
+                                        "example": "mrifaldi.test@gmail.com"
+                                    },
+                                    "firstname": {
+                                        "type": "string",
+                                        "example": "rifal"
+                                    },
+                                    "lastname": {
+                                        "type": "string",
+                                        "example": "ganteng"
                                     }
                                 },
                                 "type": "object"

@@ -49,18 +49,21 @@ class mailchimpController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/mailchimp/create-audience",
-     *      operationId="mailchimpCreateAudience",
+     *      path="/mailchimp/create-contact",
+     *      operationId="mailchimpCreateContact",
      *      tags={"Mailchimp"},
-     *      summary="Mailchimp create audience",
+     *      summary="Mailchimp create Contact",
      *      description="return status",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> 
-                - delete the field if not needed <br>",
+                - please use the correct email address<br>
+                - all field are required",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="search", type="int", example="riyadh"),
+     *              @OA\Property(property="email", type="string", example="mrifaldi.test@gmail.com"),
+     *              @OA\Property(property="firstname", type="string", example="rifal"),
+     *              @OA\Property(property="lastname", type="string", example="ganteng"),
      *          )
      *      ),
      *      @OA\Response(
@@ -82,39 +85,53 @@ class mailchimpController extends Controller
      * )
      */
 
-    public function createAudience(Request $request)
+    public function createContact(Request $request)
     {
+        $requestData = $request->only([
+            'email',
+            'firstname',
+            'lastname',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $firstname = $requestData['firstname'] ?? null;
+        $lastname = $requestData['lastname'] ?? null;
+        if (!$email) return ResultHelpers::errors('email field required', 400, false);
+        if (!$firstname) return ResultHelpers::errors('firs$firstname field required', 400, false);
+        if (!$lastname) return ResultHelpers::errors('firs$lastname field required', 400, false);
 
         $mailchimp = new \MailchimpMarketing\ApiClient();
 
         $mailchimp->setConfig([
-            'apiKey' => 'c725edfaf7ddb6eff9f991be115f3c89-us21',
+            'apiKey' => '628d29b17089d716ef6e3b16288a70d3-us21',
             'server' => 'us21'
         ]);
 
+        $list_id = "93f3644cfa";
+
+        $subscriber_hash = md5(strtolower($email));
+
         try {
-            $response = $mailchimp->lists->createList([
-                "name" => "PHP Developers Meetup",
-                "permission_reminder" => "permission_reminder",
-                "email_type_option" => false,
-                "contact" => [
-                    "company" => "Mailchimp",
-                    "address1" => "675 Ponce de Leon Ave NE",
-                    "city" => "Atlanta",
-                    "state" => "GA",
-                    "zip" => "30308",
-                    "country" => "US",
-                ],
-                "campaign_defaults" => [
-                    "from_name" => "Gettin' Together",
-                    "from_email" => "gettingtogether@example.com",
-                    "subject" => "PHP Developer's Meetup",
-                    "language" => "EN_US",
-                ],
+            $response = $mailchimp->lists->getListMember($list_id, $subscriber_hash);
+            return ResultHelpers::errors('email already subscribed', 400, false);
+        } catch (\MailchimpMarketing\ApiException $e) {
+            return $e->getResponseHeaders();
+        }
+
+        try {
+            $response = $mailchimp->lists->addListMember($list_id, [
+                "email_address" => $email,
+                "status" => "subscribed",
+                "merge_fields" => [
+                    "FNAME" => $firstname,
+                    "LNAME" => $lastname
+                ]
             ]);
+
             return ResultHelpers::success($response, 200, true);
         } catch (\MailchimpMarketing\ApiException $e) {
-            return $e->getMessage();
+            return 'ooo';
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
 }

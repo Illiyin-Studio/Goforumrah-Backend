@@ -150,7 +150,7 @@ Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->
 Route::post('/tour-package/show-all', [tourPackageController::class, 'showAll'])->name('tour-package--show-all');
 
 Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailchimp--ping');
-Route::post('/mailchimp/create-audience', [mailchimpController::class, 'createAudience'])->name('mailchimp--create-audience');
+Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createContact'])->name('mailchimp--create-contact');
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
