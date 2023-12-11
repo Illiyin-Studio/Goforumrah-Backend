@@ -148,6 +148,8 @@ Route::get('/homepage/featured-hotels', [HomepageController::class, 'featuredHot
 Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->name('cities--autocomplete');
 
 Route::post('/tour-package/show-all', [tourPackageController::class, 'showAll'])->name('tour-package--show-all');
+Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
+
 
 Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailchimp--ping');
 Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createContact'])->name('mailchimp--create-contact');
@@ -405,7 +407,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');
     Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
-    Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
 });

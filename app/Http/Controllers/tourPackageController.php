@@ -755,6 +755,25 @@ class tourPackageController extends Controller
         $data = TourPackage::select(['id_tour_package', 'package_name', 'address', 'description'])->find($id_tour_package);
         if (!$data) return ResultHelpers::errors('tour package not found', 400, false);
 
+        $tourRating = TourReview::rightJoin('tour_booking', 'tour_review.id_tour_booking', '=', 'tour_booking.id_tour_booking')
+            ->where('tour_booking.id_tour_package', $id_tour_package)
+            ->avg('star');
+
+        if ($tourRating <= 2) {
+            $rateStatus = 'very_poor';
+        } else if ($tourRating <= 3) {
+            $rateStatus = 'poor';
+        } else if ($tourRating <= 4) {
+            $rateStatus = 'good';
+        } else if ($tourRating <= 4.9) {
+            $rateStatus = 'very_good';
+        } else if ($tourRating = 5) {
+            $rateStatus = 'excellent';
+        }
+
+        $data['rating'] = round($tourRating, 2);
+        $data['rating_status'] = $rateStatus;
+
         $tourPackagePhotos = TourPackagePhotos::where('soft_delete', 0)
             ->where('id_tour_package', $id_tour_package)
             ->select([
@@ -807,7 +826,8 @@ class tourPackageController extends Controller
             ->select([
                 'customer_personal.fullname',
                 'customer_personal.email',
-                'customer_personal.address',
+                'customer_personal.country',
+                'customer_personal.city',
                 'customer_personal.profile_photo',
                 'tour_review.star',
                 'tour_review.description',
@@ -819,10 +839,11 @@ class tourPackageController extends Controller
                 $url_photo = Storage::disk('public')->url($review->profile_photo);
                 $review->profile_photo = $url_photo;
             }
+            $review->address = $review->country . ', ' . $review->city;
+            unset($review->country, $review->city);
         }
 
         $data['tour_review'] = $tourReview;
-
 
         return ResultHelpers::success($data, 200, true);
     }
