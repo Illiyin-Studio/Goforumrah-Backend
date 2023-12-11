@@ -142,7 +142,7 @@ class CarBusinessAccountController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>' . env("APP_URL") . '/verif-account?type="business-car"&email="' . $email . '"&code="' . $email_code . '"</p>
+                    <p>' . env("CUSTOMER_URL") . '/verif-account?type=business-car&email=' . $email . '&code=' . $email_code . '</p>
                     </body>
                 ';
 
@@ -308,7 +308,7 @@ class CarBusinessAccountController extends Controller
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>' . env("APP_URL") . '/verif-account?type="business-car"&email="' . $email . '"&code="' . $email_code . '"</p>
+                    <p>' . env("CUSTOMER_URL") . '/verif-account?type=business-car&email=' . $email . '&code=' . $email_code . '</p>
                     </body>
                 ';
 
@@ -493,7 +493,7 @@ class CarBusinessAccountController extends Controller
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>' . env("APP_URL") . '/verif-account?type="business-car"&email="' . $data->email . '"&code="' . $email_code . '"</p>
+                        <p>' . env("CUSTOMER_URL") . '/verif-account?type=business-car&email=' . $data->email . '&code=' . $email_code . '</p>
                         </body>
                     ';
 
@@ -657,7 +657,7 @@ class CarBusinessAccountController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>' . env("APP_URL") . '/reset-password?type="business-car"&email="' . $data->email . '"&code="' . $forgot_code . '"</p>
+                    <p>' . env("CUSTOMER_URL") . '/reset-password?type=business-car&email=' . $data->email . '&code=' . $forgot_code . '</p>
                     </body>
                 ';
 
