@@ -357,7 +357,7 @@ class HotelController extends Controller
 
 
         $data = Hotel::where(function ($q) use ($city, $property_type) {
-            $city && $q->where('hotel.city', $city);
+            $city && $q->where('hotel.city', 'LIKE', '%' . $city . '%');
 
             if ($property_type) {
                 foreach ($property_type as $key => $value) {
