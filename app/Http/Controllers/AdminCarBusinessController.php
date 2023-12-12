@@ -766,7 +766,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 4;
-        $data->status = $air_condition;
+        $air_condition !== null &&  $data->status = $air_condition;
         $data->soft_delete = 0;
         $data->save();
 
@@ -777,7 +777,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 5;
-        $baggage && $data->status = $baggage;
+        $baggage !== null  && $data->status = $baggage;
         $data->soft_delete = 0;
         $data->save();
 
@@ -788,7 +788,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 6;
-        $baby_seat && $data->status = $baby_seat;
+        $baby_seat !== null  && $data->status = $baby_seat;
         $data->soft_delete = 0;
         $data->save();
 
@@ -799,7 +799,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 7;
-        $wifi && $data->status = $wifi;
+        $wifi !== null  && $data->status = $wifi;
         $data->soft_delete = 0;
         $data->save();
 
@@ -810,7 +810,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 8;
-        $child_seat && $data->status = $child_seat;
+        $child_seat !== null && $data->status = $child_seat;
         $data->soft_delete = 0;
         $data->save();
 
@@ -821,7 +821,7 @@ class AdminCarBusinessController extends Controller
         if (!$data) $data = new CarBusinessFleetFacilities();
         $data->id_car_business_fleet = $id_car_business_fleet;
         $data->id_car_facilities = 9;
-        $gps && $data->status = $gps;
+        $gps !== null  && $data->status = $gps;
         $data->soft_delete = 0;
         $data->save();
 
