@@ -7,6 +7,7 @@ use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\CarBusinessFleetFacilities;
 use App\Models\CarBusinessFleetPhoto;
+use App\Models\CarBusinessLocation;
 use App\Models\CarBusinessWorkingTime;
 use App\Models\CarFacilities;
 use Maatwebsite\Excel\Concerns\ToModel;
@@ -51,6 +52,24 @@ class CarsImport implements ToModel, WithHeadingRow
                     $companyDetials->registration_number = $row['registration_number'];
                     $companyDetials->save();
                 }
+            } catch (\Throwable $th) {
+                throw $th;
+            }
+
+            try {
+                $CarBusinessLocation = CarBusinessLocation::where('id_car_business', $carBusiness->id_car_business)->first();
+                if (!$CarBusinessLocation) {
+                    $CarBusinessLocation = new CarBusinessLocation();
+                }
+                $CarBusinessLocation->id_car_business = $carBusiness->id_car_business;
+                $CarBusinessLocation->location_name = $row['location_name'];
+                $CarBusinessLocation->address_line = $row['address_line'];
+                $CarBusinessLocation->city = $row['city'];
+                $CarBusinessLocation->region = $row['country'];
+                $CarBusinessLocation->postcode = $row['postcode'];
+                $CarBusinessLocation->lat = $row['lat'];
+                $CarBusinessLocation->long = $row['long'];
+                $CarBusinessLocation->save();
             } catch (\Throwable $th) {
                 throw $th;
             }
