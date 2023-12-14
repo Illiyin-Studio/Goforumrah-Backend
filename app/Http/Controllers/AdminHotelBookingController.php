@@ -45,9 +45,9 @@ class AdminHotelBookingController extends Controller
     {
 
         $hotelBooking = HotelBooking::where('hotel_booking.soft_delete', 0)
-            ->rightJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
-            ->rightJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
-            ->rightJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
+            ->leftJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
+            ->leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->leftJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
             ->select([
                 'hotel_booking.id_hotel_booking',
                 'hotel.id_hotel',
