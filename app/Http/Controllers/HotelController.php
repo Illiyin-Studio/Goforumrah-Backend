@@ -1350,4 +1350,52 @@ class HotelController extends Controller
             return ResultHelpers::errors('File is not valid.', 400, false);
         }
     }
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/search-by-name",
+     *      operationId="hotelSearchByName",
+     *      tags={"Hotel"},
+     *      summary="search Hotel By Name",
+     *      description="Returns hotel data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - search required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="search", type="string", example="hilton")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function searchByName(Request $request)
+    {
+        $requestData = $request->only([
+            'search'
+        ]);
+
+        $search = $requestData['search'] ?? null;
+
+        if (!$search) return ResultHelpers::errors('search required', 400, false);
+        $hotel  = Hotel::where('property_name', 'LIKE', '%' . $search . '%')->get();
+
+        return ResultHelpers::success($hotel, 200, false);
+    }
 }

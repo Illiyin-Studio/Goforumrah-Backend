@@ -10849,6 +10849,47 @@
                 }
             }
         },
+        "/hotel/search-by-name": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "search Hotel By Name",
+                "description": "Returns hotel data",
+                "operationId": "hotelSearchByName",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - search required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "search": {
+                                        "type": "string",
+                                        "example": "hilton"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-facilities/store": {
             "post": {
                 "tags": [
