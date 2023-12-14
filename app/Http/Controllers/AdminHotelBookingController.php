@@ -58,7 +58,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.checkin',
                 'hotel_booking.status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
-            ])
+            ])->groupBy('id_hotel_booking')
             ->get();
 
         return ResultHelpers::success($hotelBooking, 200, true);
@@ -168,7 +168,7 @@ class AdminHotelBookingController extends Controller
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $data = HotelBooking::where('soft_delete', 0);
+        $data = HotelBooking::where('hotel_booking.soft_delete', 0);
         if ($filter) {
             if ($filter === 1) {
                 $data->whereDate('hotel_booking.updated_at', now());
@@ -180,9 +180,23 @@ class AdminHotelBookingController extends Controller
             }
         }
         if ($status) {
-            $data->where('status', $status);
+            $data->where('hotel_booking.status', $status);
         }
-        $data = $data->with(['Hotel', 'HotelLayout']);
+        $data = $data->leftJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
+            ->leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->leftJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
+            ->select([
+                'hotel_booking.id_hotel_booking',
+                'hotel.id_hotel',
+                'customer.agency_name as customer_name',
+                'hotel.property_name as hotel_name',
+                'hotel_layout.room_type',
+                'hotel.street_address',
+                'hotel_booking.checkin',
+                'hotel_booking.status',
+                DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
+            ])
+            ->groupBy('id_hotel_booking');
         $data = $data->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
