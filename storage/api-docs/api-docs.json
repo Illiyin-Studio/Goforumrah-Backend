@@ -210,7 +210,7 @@
                 "description": "Returns admin car booking data",
                 "operationId": "adminCarBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                 - complete : ( status = 1 and booking is checked out)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1930,12 +1930,16 @@
                 "description": "Returns hotel partner data",
                 "operationId": "hotelPartnerAdminHotelBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.\r\n                    <br> - <b>filter</b> ( 1 = today, 2 = this week, 3 = this Month, 4 = this year )\r\n                    <br> - <b>search</b> ( search for Business Name and Location)\r\n                    <br> - remove <b>Filter</b>",
+                    "description": "<b>Note:</b><br> - status (0 = Need review, 1 = Getting Access, 2 = Getting Online (Approved), 3 = Rejected).\r\n                    <br> - limit is for set limit retrive data.\r\n                    <br> - <b>filter</b> ( 1 = today, 2 = this week, 3 = this Month, 4 = this year )\r\n                    <br> - <b>search</b> ( search for Business Name and Location)\r\n                    <br> - status (0 = need verification, 1 = verified ) \r\n                    <br> - soft_delete (0 = active, 1 = not active/deleted ) \r\n                    <br> - remove <b>Filter</b>",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": null
+                                    },
                                     "status": {
                                         "type": "integer",
                                         "example": null

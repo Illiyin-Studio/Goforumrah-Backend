@@ -19,7 +19,7 @@ class HotelsImport implements ToModel, WithHeadingRow
     public function model(array $row)
     {
         $hotel_business = HotelBusiness::find($row['id_hotel_business']);
-        if ($hotel_business) {
+        if (!$hotel_business) {
             $hotel_business = HotelBusiness::where('soft_delete', 0)
                 ->first();
         }
@@ -43,6 +43,7 @@ class HotelsImport implements ToModel, WithHeadingRow
                 $hotel->postcode = $row['postal_code'];
             }
 
+            $hotel->id_hotel_business = $hotel_business->id_hotel_business;
             $hotel->description = $row['description'];
             $hotel->star_rating = substr_count($row['rating'], '*');
             $hotel->street_address = $row['address'];
