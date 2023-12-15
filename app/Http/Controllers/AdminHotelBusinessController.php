@@ -135,11 +135,11 @@ class AdminHotelBusinessController extends Controller
         $filter  = $requestData['filter'] ?? 1;
         $search = $requestData['search'] ?? null;
 
-        $data = Hotel::where(function ($q) use ($status) {
+        $data = Hotel::where(function ($q) use ($status, $soft_delete) {
             $status != null && $q->where('hotel.status', $status);
-            // if ($soft_delete !== null) {
-            //     $q->where('hotel_.soft_delete', $soft_delete);
-            // }
+            if ($soft_delete !== null) {
+                $q->where('hotel.soft_delete', $soft_delete);
+            }
         });
 
         if ($filter) {
