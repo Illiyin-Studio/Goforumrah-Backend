@@ -88,10 +88,13 @@ class AdminHotelBusinessController extends Controller
                     <br> - limit is for set limit retrive data.
                     <br> - <b>filter</b> ( 1 = today, 2 = this week, 3 = this Month, 4 = this year )
                     <br> - <b>search</b> ( search for Business Name and Location)
+                    <br> - status (0 = need verification, 1 = verified ) 
+                    <br> - soft_delete (0 = active, 1 = not active/deleted ) 
                     <br> - remove <b>Filter</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="soft_delete", type="int", example=null),
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *              @OA\Property(property="filter", type="int", example="1"),
@@ -119,12 +122,14 @@ class AdminHotelBusinessController extends Controller
     public function hotelPartner(Request $request)
     {
         $requestData = $request->only([
+            'soft_delete',
             'status',
             'show_per_page',
             'filter',
             'search'
         ]);
 
+        $soft_delete = $requestData['soft_delete'] ?? null;
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
         $filter  = $requestData['filter'] ?? 1;
@@ -132,6 +137,9 @@ class AdminHotelBusinessController extends Controller
 
         $data = Hotel::where(function ($q) use ($status) {
             $status != null && $q->where('hotel.status', $status);
+            // if ($soft_delete !== null) {
+            //     $q->where('hotel_.soft_delete', $soft_delete);
+            // }
         });
 
         if ($filter) {
@@ -381,7 +389,7 @@ class AdminHotelBusinessController extends Controller
         $hotel['hotel_review_comfortable'] = $hotel_review_comfortable;
         $hotel['hotel_review_money'] = $hotel_review_money;
         $hotel['hotel_review_location'] = $hotel_review_location;
-        
+
 
         $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
             ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
