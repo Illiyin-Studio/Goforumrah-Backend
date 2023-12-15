@@ -129,7 +129,8 @@ class AdminHotelBookingController extends Controller
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>
                  - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>
-                 - remove <b>status<b> and <b>filter<b> to show all hotel booking data",
+                 - complete : status =(status 6) or ( reservation_status = 2) <br>
+                 - remove <b>status</b> and <b>filter</b> to show all hotel booking data",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -209,6 +210,7 @@ class AdminHotelBookingController extends Controller
                 'hotel.street_address',
                 'hotel_booking.checkin',
                 'hotel_booking.status',
+                'hotel_booking.reservation_status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])
             ->groupBy('id_hotel_booking');
@@ -279,7 +281,8 @@ class AdminHotelBookingController extends Controller
 
         if ($booking->profile_icon) {
             $url_photo = Storage::disk('public')->url($booking->profile_icon);
-            $booking->profile_icon = $url_photo;
+            unset($booking->profile_icon);
+            $booking->hotel_photo = $url_photo;
         }
 
         $data['booking_details'] = $booking;

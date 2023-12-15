@@ -516,17 +516,18 @@ class AdminDashboardController extends Controller
 
     public function latestBooking()
     {
-        $hotelBooking = HotelBooking::where('soft_delete', 0)
-            ->where('status', '<', 4)
-            ->orderBy('checkin', 'desc')
+        $hotelBooking = HotelBooking::where('hotel_booking.soft_delete', 0)
+            ->rightJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->where('hotel_booking.status', '<', 4)
+            ->orderBy('hotel_booking.checkin', 'desc')
             ->take(2)
             ->select([
-                'id_hotel_booking as order_id',
-                'checkin as date',
-                'fullname',
-                'country as address',
-                'status',
-                'price_amount as total_price'
+                'hotel_booking.id_hotel_booking as order_id',
+                'hotel_booking.checkin as date',
+                'hotel_booking.fullname',
+                'hotel.street_address as address',
+                'hotel_booking.status',
+                'hotel_booking.price_amount as total_price'
             ])->selectRaw("'hotel' as booking_type")->get();
 
         $carBooking = CarBooking::where('soft_delete', 0)

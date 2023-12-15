@@ -18,8 +18,11 @@ class HotelsImport implements ToModel, WithHeadingRow
 {
     public function model(array $row)
     {
-        $hotel_business = HotelBusiness::where('soft_delete', 0)
-            ->first();
+        $hotel_business = HotelBusiness::find($row['id_hotel_business']);
+        if ($hotel_business) {
+            $hotel_business = HotelBusiness::where('soft_delete', 0)
+                ->first();
+        }
         $hotel_category = HotelCategory::where('soft_delete', 0)
             ->first();
         if ($row['name'] != null) {

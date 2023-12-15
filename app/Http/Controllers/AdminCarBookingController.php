@@ -79,7 +79,8 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                 - complete : ( status = 1 and booking is checked out)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
