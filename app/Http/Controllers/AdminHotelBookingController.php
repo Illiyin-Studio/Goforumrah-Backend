@@ -10,6 +10,7 @@ use App\Models\HotelLayout;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class AdminHotelBookingController extends Controller
 {
@@ -132,6 +133,7 @@ class AdminHotelBookingController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="search", type="string", example="hotel"),
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example="1"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
@@ -159,11 +161,13 @@ class AdminHotelBookingController extends Controller
     public function data(Request $request)
     {
         $requestData = $request->only([
+            'search',
             'status',
             'filter',
             'show_per_page'
         ]);
 
+        $search = $requestData['search'] ?? null;
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
@@ -182,6 +186,17 @@ class AdminHotelBookingController extends Controller
         if ($status) {
             $data->where('hotel_booking.status', $status);
         }
+
+        if ($search) {
+            $data->where(function ($query) use ($search) {
+                $query->where('hotel.property_name', 'LIKE', "%$search%")
+                    ->orWhere('customer.agency_name',  'LIKE', "%$search%")
+                    ->orWhere('hotel_layout.room_type', 'LIKE', "%$search%")
+                    ->orWhere('hotel.street_address', 'LIKE', "%$search%")
+                    ->orWhere('hotel_booking.checkin', 'LIKE', "%$search%");
+            });
+        }
+
         $data = $data->leftJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
             ->leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
             ->leftJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
@@ -261,6 +276,11 @@ class AdminHotelBookingController extends Controller
             ])->find($id_hotel_booking);
 
         if (!$booking) return ResultHelpers::errors('hotel booking not found', 400, false);
+
+        if ($booking->profile_icon) {
+            $url_photo = Storage::disk('public')->url($booking->profile_icon);
+            $booking->profile_icon = $url_photo;
+        }
 
         $data['booking_details'] = $booking;
 

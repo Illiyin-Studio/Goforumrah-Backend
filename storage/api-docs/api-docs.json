@@ -1765,6 +1765,10 @@
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "search": {
+                                        "type": "string",
+                                        "example": "hotel"
+                                    },
                                     "filter": {
                                         "type": "integer",
                                         "example": "1"
