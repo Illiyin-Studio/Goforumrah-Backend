@@ -307,6 +307,8 @@ class HotelBusinessReservationController extends Controller
             ->select([
                 'hotel_booking.id_hotel_booking',
                 'hotel_booking.id_hotel_layout',
+                'hotel_booking.title',
+                'hotel_booking.fullname',
                 'hotel_booking.guest_title',
                 'hotel_booking.guest_fullname',
                 'hotel_booking.country',

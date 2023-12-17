@@ -263,12 +263,15 @@ class AdminHotelBookingController extends Controller
         if (!$id_hotel_booking) return ResultHelpers::errors('id_hotel_booking is required', 400, false);
 
         $booking = HotelBooking::leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+            ->with(['HotelPhoto' => function ($query) {
+                $query->select('id_hotel', 'photo')->first();
+            }])
             ->select([
                 'hotel_booking.id_hotel_booking',
                 'hotel_booking.id_customer',
                 'hotel.id_hotel_business',
+                'hotel.id_hotel',
                 'hotel.property_name as hotel_name',
-                'hotel.profile_icon',
                 'hotel_booking.checkin',
                 'hotel_booking.checkout',
                 'hotel.street_address',
@@ -278,12 +281,6 @@ class AdminHotelBookingController extends Controller
             ])->find($id_hotel_booking);
 
         if (!$booking) return ResultHelpers::errors('hotel booking not found', 400, false);
-
-        if ($booking->profile_icon) {
-            $url_photo = Storage::disk('public')->url($booking->profile_icon);
-            unset($booking->profile_icon);
-            $booking->hotel_photo = $url_photo;
-        }
 
         $data['booking_details'] = $booking;
 
