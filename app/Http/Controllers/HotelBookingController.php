@@ -327,6 +327,7 @@ class HotelBookingController extends Controller
                 <br> - Remove id_customer to retrieve all booking hotels
                 <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
                 <br> - Sort (1 = Newest, 2 = Oldest) default: 1
+                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)
                 <br> - checkout ( 1 = already checkout ) or deleted if not needed",
      *          required=true,
      *          @OA\JsonContent(
@@ -403,6 +404,7 @@ class HotelBookingController extends Controller
                 'guest_fullname',
                 'price_amount',
                 'status',
+                'reservation_status',
                 'note',
             ])
             ->get();
