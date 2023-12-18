@@ -213,6 +213,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.reservation_status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])
+            ->latest('hotel_booking.updated_at')
             ->groupBy('id_hotel_booking');
         $data = $data->paginate($show_per_page);
 
