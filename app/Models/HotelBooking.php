@@ -11,7 +11,7 @@ class HotelBooking extends Model
     protected $primaryKey = 'id_hotel_booking';
     protected $fillable = [
         'id_hotel_booking', 'id_customer', 'id_hotel', 'id_hotel_layout', 'checkin', 'checkout', 'title', 'fullname',
-        'country', 'phone', 'email', 'guest_title', 'guest_fullname', 'room_number', 'status', 'reservation_status', 'note', 'soft_delete'
+        'country', 'phone', 'email', 'guest_title', 'guest_fullname','adult_count' ,'children_count' , 'room_number', 'status', 'reservation_status', 'note', 'soft_delete'
     ];
 
     public function Customer()

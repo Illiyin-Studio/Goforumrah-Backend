@@ -48,6 +48,8 @@ class HotelBookingController extends Controller
      *              @OA\Property(property="email", type="string", example="solikin@mail.co"),
      *              @OA\Property(property="guest_title", type="string", example="Solikin Title"),
      *              @OA\Property(property="guest_fullname", type="string", example="Solikin Al Nasr"),
+     *              @OA\Property(property="adult_count", type="int", example="2"),
+     *              @OA\Property(property="children_count", type="int", example="1"),
      *              @OA\Property(property="special_request", type="object", 
      *                  type="array", example={"Non-Smoking","'I'd like a large bed","I'd like a room on high floor"},
      *                  @OA\Items(
@@ -91,6 +93,8 @@ class HotelBookingController extends Controller
             'email',
             'guest_title',
             'guest_fullname',
+            'adult_count',
+            'children_count',
             'special_request',
             'note',
         ]);
@@ -108,6 +112,8 @@ class HotelBookingController extends Controller
         $email = $requestData['email'] ?? null;
         $guest_title = $requestData['guest_title'] ?? null;
         $guest_fullname = $requestData['guest_fullname'] ?? null;
+        $adult_count = $requestData['adult_count'] ?? null;
+        $children_count = $requestData['children_count'] ?? null;
         $special_request = $requestData['special_request'] ?? null;
         $note = $requestData['note'] ?? null;
 
@@ -153,6 +159,8 @@ class HotelBookingController extends Controller
         $phone && $data->phone = $phone;
         $email && $data->email = $email;
         $guest_title && $data->guest_title = $guest_title;
+        $adult_count && $data->adult_count = $adult_count;
+        $children_count && $data->children_count = $children_count;
         $guest_fullname && $data->guest_fullname = $guest_fullname;
         $note && $data->note = $note;
 

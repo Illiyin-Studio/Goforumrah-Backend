@@ -620,6 +620,8 @@ class HotelController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="adult_count", type="int", example="2"),
+     *              @OA\Property(property="children_count", type="int", example="3"),
      *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
      *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
      *          )
@@ -646,15 +648,23 @@ class HotelController extends Controller
     {
         $requestData = $request->only([
             'id_hotel',
+            'adult_count',
+            'children_count',
             'check_in',
             'check_out',
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $adult_count = $requestData['adult_count'] ?? 0;
+        $children_count = $requestData['children_count'] ?? 0;
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
 
+        $guest_count = $adult_count + $children_count;
+
         $payload['id_hotel'] = $id_hotel;
+        $payload['adult_count'] = $adult_count;
+        $payload['children_count'] = $children_count;
         $payload['check_in'] = $check_in;
         $payload['check_out'] = $check_out;
 
@@ -693,6 +703,7 @@ class HotelController extends Controller
         $hotel_layout = HotelLayout::where('id_hotel', $id_hotel)
             ->with(['HotelLayoutPhoto'])
             ->where('soft_delete', 0)
+            ->where('guest_count', '>=', $guest_count)
             ->get([
                 'id_hotel_layout',
                 'room_name',

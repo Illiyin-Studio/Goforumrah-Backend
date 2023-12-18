@@ -23,6 +23,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminEmailController;
 use App\Http\Controllers\AdminHotelBookingController;
 use App\Http\Controllers\adminNotificationsController;
+use App\Http\Controllers\AdminTourPackageController;
 use App\Http\Controllers\CarBusinessAccountController;
 use App\Http\Controllers\CarBusinessController;
 use App\Http\Controllers\CarBusinessLinkedDevicesController;
@@ -402,12 +403,15 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::get('/job-categories/show-all', [JobCategoriesController::class, 'showAll'])->name('job-categories--show-all');
     Route::post('/job-categories/store', [JobCategoriesController::class, 'store'])->name('job-categories--store');
 
+    Route::post('/admin-tour-package/show-all', [AdminTourPackageController::class, 'showAll'])->name('admin-tour-package--show-all');
+
     Route::get('/tour-package/perfect-trip', [tourPackageController::class, 'perfectTrip'])->name('tour-package--perfect-trip');
     Route::post('/tour-package/store', [tourPackageController::class, 'store'])->name('tour-package--store');
     Route::post('/tour-package/plan-store', [tourPackageController::class, 'planStore'])->name('tour-package--plan-store');
     Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');
     Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
+    Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
 });
