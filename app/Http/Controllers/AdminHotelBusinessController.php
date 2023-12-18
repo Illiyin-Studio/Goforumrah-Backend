@@ -130,13 +130,13 @@ class AdminHotelBusinessController extends Controller
         ]);
 
         $soft_delete = $requestData['soft_delete'] ?? null;
-        $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
         $filter  = $requestData['filter'] ?? 1;
         $search = $requestData['search'] ?? null;
+        $status = $requestData['status'];
 
         $data = Hotel::where(function ($q) use ($status, $soft_delete) {
-            $status != null && $q->where('hotel.status', $status);
+            $status !== null && $q->where('hotel.status', $status);
             if ($soft_delete !== null) {
                 $q->where('hotel.soft_delete', $soft_delete);
             }
