@@ -151,9 +151,11 @@ Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->
 Route::post('/tour-package/show-all', [tourPackageController::class, 'showAll'])->name('tour-package--show-all');
 Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
 
-
 Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailchimp--ping');
 Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createContact'])->name('mailchimp--create-contact');
+
+Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
+
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
@@ -201,7 +203,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/linked-devices/status-online', [CarBusinessLinkedDevicesController::class, 'statusOnline'])->name('car-business-linked-devices--status-online');
     Route::post('/car-business/linked-devices/status-offline', [CarBusinessLinkedDevicesController::class, 'statusOffline'])->name('car-business-linked-devices--status-offline');
 
-    Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
     Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-business-booking--show-booking');
     Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-business-booking--add-booking');

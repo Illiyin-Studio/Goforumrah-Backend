@@ -183,6 +183,7 @@ class HotelAccountMenuController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -207,9 +208,11 @@ class HotelAccountMenuController extends Controller
     {
         $requestData = $request->only([
             'id_hotel',
+            'id_hotel_business'
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
 
         $data = Hotel::select(
             'id_hotel',
@@ -217,7 +220,11 @@ class HotelAccountMenuController extends Controller
             'star_rating',
             'description',
             'profile_icon',
-        )->find($id_hotel);
+        )->where(function ($query) use ($id_hotel, $id_hotel_business) {
+            $id_hotel && $query->where('id_hotel', $id_hotel);
+            $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
+        })->first();
+        
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
