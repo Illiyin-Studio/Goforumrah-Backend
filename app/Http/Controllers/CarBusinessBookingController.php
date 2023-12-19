@@ -379,27 +379,40 @@ class CarBusinessBookingController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
+        // $car_review = CarReview::leftJoin('car_booking', function ($join) use ($id_car_business_fleet) {
+        //     $join->on('car_booking.id_car_booking', '=',  'car_review.id_car_booking')
+        //         ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
+        // })->avg('car_review.star');
+
+        // $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
+        //     $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
+        //         ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
+        // })
+        //     ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
+        //     ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])->get();
+
+        // $data['car_company'] = [
+        //     'name' => $car_company[0]->company_name,
+        //     'profile_icon' => $car_company[0]->profile_icon === null ? null : Storage::disk('public')->url($car_company[0]->profile_icon),
+        //     'rating' => round($car_review, 2)
+        // ];
+
         $car_review = CarReview::leftJoin('car_booking', function ($join) use ($id_car_business_fleet) {
-            $join->on('car_booking.id_car_booking', '=',  'car_review.id_car_booking')
+            $join->on('car_booking.id_car_booking', '=', 'car_review.id_car_booking')
                 ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
         })->avg('car_review.star');
 
-        $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
-            $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
-                ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
-        })
-            ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
-            ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])->get();
+        $car_company = CarBusinessFleet::leftJoin('car_business_company_details', 'car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
+            ->leftJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
+            ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])
+            ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet)
+            ->first();
 
-        if (isset($car_review)) {
-            $data['car_company'] = [
-                'name' => $car_company[0]->company_name,
-                'profile_icon' => $car_company[0]->profile_icon === null ? null : Storage::disk('public')->url($car_company[0]->profile_icon),
-                'rating' => round($car_review, 2)
-            ];
-        } else {
-            return 'daata not found';
-        }
+        $data['car_company'] = [
+            'name' => optional($car_company)->company_name,
+            'profile_icon' => optional($car_company)->profile_icon ? Storage::disk('public')->url($car_company->profile_icon) : null,
+            'rating' => round($car_review, 2),
+        ];
 
 
         $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $id_car_business_fleet)
