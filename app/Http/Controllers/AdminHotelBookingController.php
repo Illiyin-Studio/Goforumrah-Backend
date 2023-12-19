@@ -59,7 +59,9 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.checkin',
                 'hotel_booking.status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
-            ])->groupBy('id_hotel_booking')
+            ])
+            ->latest('hotel_booking.updated_at')
+            ->groupBy('id_hotel_booking')
             ->get();
 
         return ResultHelpers::success($hotelBooking, 200, true);
@@ -213,6 +215,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.reservation_status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])
+            ->latest('hotel_booking.updated_at')
             ->groupBy('id_hotel_booking');
         $data = $data->paginate($show_per_page);
 
@@ -275,6 +278,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.checkin',
                 'hotel_booking.checkout',
                 'hotel.street_address',
+                'hotel_booking.status',
                 'hotel_booking.note',
                 'hotel_booking.price_amount',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')

@@ -2277,6 +2277,58 @@
                 }
             }
         },
+        "/admin-tour-package/show-all": {
+            "post": {
+                "tags": [
+                    "Admin Tour Package"
+                ],
+                "summary": "Tour Package show all tour package booking with filter",
+                "description": "<b>Note:</b><br>\r\n                 - filter :  (1 = today, 2 = current week, 3 = current month, 4 = current year) <br>\r\n                 - booking_status : (1 = on going, 2 = completed, 3 = canceled)",
+                "operationId": "adminTourPackageShowAll",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "booking_status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "Package"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/agent/store": {
             "post": {
                 "tags": [
@@ -8809,6 +8861,14 @@
                                         "type": "string",
                                         "example": "Solikin Al Nasr"
                                     },
+                                    "adult_count": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    },
+                                    "children_count": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
                                     "special_request": {
                                         "type": "array",
                                         "items": {
@@ -10564,6 +10624,14 @@
                                     "id_hotel": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "adult_count": {
+                                        "type": "integer",
+                                        "example": "2"
+                                    },
+                                    "children_count": {
+                                        "type": "integer",
+                                        "example": "3"
                                     },
                                     "check_in": {
                                         "type": "string",
@@ -13056,7 +13124,7 @@
                 "description": "Returns booked tour booking",
                 "operationId": "tourPackageBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = completed)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -13231,7 +13299,7 @@
                 "description": "Returns payment status",
                 "operationId": "tourPackagePayment",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_booking required ",
+                    "description": "<b>Note:</b><br> - id_tour_booking required ",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -13256,6 +13324,47 @@
                                     "ccv": {
                                         "type": "integer",
                                         "example": "666"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/mark-as-completed": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package mark as completed",
+                "description": "Returns booking data",
+                "operationId": "tourPackageMarkAsCompleted",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_tour_booking required ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_booking": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"

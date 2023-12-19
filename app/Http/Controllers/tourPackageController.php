@@ -269,10 +269,8 @@ class tourPackageController extends Controller
         if ($id_tour_package) {
             $tourPackage = TourPackage::find($id_tour_package);
             if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
-            $message = 'tour package successfully update';
         } else {
             $tourPackage = new TourPackage();
-            $message = 'tour package successfully added';
         }
 
         $tourPackage->package_name = $package_name;
@@ -296,7 +294,7 @@ class tourPackageController extends Controller
             }
         }
 
-        return ResultHelpers::success($message, 200, true);
+        return ResultHelpers::success($tourPackage, 200, true);
     }
 
     /**
@@ -615,7 +613,7 @@ class tourPackageController extends Controller
      *      summary="Tour Package booking",
      *      description="Returns booked tour booking",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          description="<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = completed)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -931,7 +929,7 @@ class tourPackageController extends Controller
      *      summary="Tour Package Customer payment",
      *      description="Returns payment status",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - id_booking required ",
+     *          description="<b>Note:</b><br> - id_tour_booking required ",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -1011,5 +1009,59 @@ class tourPackageController extends Controller
             ->find($tourBooking->id_tour_package);
 
         return ResultHelpers::errors($data, 400, false);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/mark-as-completed",
+     *      operationId="tourPackageMarkAsCompleted",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package mark as completed",
+     *      description="Returns booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_tour_booking required ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+
+    public function markAsCompleted(Request $request)
+    {
+        $requestData = $request->only(['id_tour_booking']);
+
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
+
+        if (!$id_tour_booking) return ResultHelpers::errors('id_tour_booking is required', 400, false);
+
+        $tourBooking = TourBooking::find($id_tour_booking);
+
+        if (!$tourBooking) return ResultHelpers::errors('tour booking not found', 400, false);
+
+        $tourBooking->status = 5;
+        $tourBooking->save();
+
+        return ResultHelpers::errors($tourBooking, 200, true);
     }
 }
