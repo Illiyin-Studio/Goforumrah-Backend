@@ -253,6 +253,7 @@ class HotelBookingController extends Controller
      *              @OA\Property(property="card_type", type="string", example="Visa"),
      *              @OA\Property(property="expired_date", type="string", example="10/25"),
      *              @OA\Property(property="cvv", type="string", example="122"),
+     *              @OA\Property(property="payment_intent", type="string", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -273,6 +274,7 @@ class HotelBookingController extends Controller
      *      )
      * )
      */
+
     public function payment(Request $request)
     {
         $requestData = $request->only([
@@ -282,6 +284,7 @@ class HotelBookingController extends Controller
             'card_type',
             'expired_date',
             'cvv',
+            'payment_intent'
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
@@ -290,6 +293,7 @@ class HotelBookingController extends Controller
         $card_type = $requestData['card_type'] ?? null;
         $expired_date = $requestData['expired_date'] ?? null;
         $cvv = $requestData['cvv'] ?? null;
+        $payment_intent = $requestData['payment_intent'] ?? null;
 
         if ($id_hotel_booking != null) {
             $hotel_booking = HotelBooking::find($id_hotel_booking);
@@ -309,14 +313,17 @@ class HotelBookingController extends Controller
         $card_type && $data->card_type = $card_type;
         $expired_date && $data->expired_date = $expired_date;
         $cvv && $data->cvv = $cvv;
-
         $data->save();
 
-        if ($hotel_booking->status < 1) {
-            $hotel_booking->status = 1;
+        if ($hotel_booking) {
+            $hotel_booking->payment_intent = $payment_intent;
+
+            if ($hotel_booking->status < 1) {
+                $hotel_booking->status = 1;
+            }
+
             $hotel_booking->save();
         }
-
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -430,12 +437,14 @@ class HotelBookingController extends Controller
      *      summary="Show hotel booking",
      *      description="Returns hotel booking data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>
-                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+     *          description="<b>Note:</b><br> 
+                - id_hotel_booking is get from Hotel Booking <br>
+                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *              @OA\Property(property="payment_intent", type="string", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -460,11 +469,17 @@ class HotelBookingController extends Controller
     {
         $requestData = $request->only([
             'id_hotel_booking',
+            'payment_intent'
         ]);
 
         $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $payment_intent = $requestData['payment_intent'] ?? null;
+
         $data = HotelBooking::with('Hotel.HotelPhoto', 'HotelLayout')
-            ->find($id_hotel_booking);
+            ->where(function ($q) use ($id_hotel_booking, $payment_intent) {
+                $id_hotel_booking && $q->where('id_hotel_booking', $id_hotel_booking);
+                $payment_intent && $q->where('payment_intent', $payment_intent);
+            })->first();
 
         if (!$data) return ResultHelpers::errors('Hotel Booking data not found.', 400, false);
 

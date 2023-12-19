@@ -60,11 +60,11 @@ class HotelBusinessDashboardController extends Controller
         $reservation_status = $requestData['reservation_status'] ?? null;
 
         $hotel = Hotel::find($id_hotel);
-        if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
-        if(!$reservation_status) return ResultHelpers::errors('Reservation status is required.', 400, false);
+        if (!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
+        if (!$reservation_status) return ResultHelpers::errors('Reservation status is required.', 400, false);
 
         $now = Carbon::now();
-        if($reservation_status == 1){
+        if ($reservation_status == 1) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
                 ->whereDate('hotel_booking.checkin', '>', $now->copy()->format('Y-m-d'))
@@ -78,6 +78,8 @@ class HotelBusinessDashboardController extends Controller
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
+                    'hotel_booking.adult_count',
+                    'hotel_booking.children_count',
                     'hotel_booking.reservation_status',
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
@@ -87,8 +89,7 @@ class HotelBusinessDashboardController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
-
-        } else if($reservation_status == 2){
+        } else if ($reservation_status == 2) {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 0)
                 ->whereDate('hotel_booking.checkin', $now->copy()->format('Y-m-d'))
@@ -102,6 +103,8 @@ class HotelBusinessDashboardController extends Controller
                     'hotel_booking.checkin',
                     'hotel_booking.checkout',
                     'hotel_booking.status',
+                    'hotel_booking.adult_count',
+                    'hotel_booking.children_count',
                     'hotel_booking.reservation_status',
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
@@ -111,7 +114,7 @@ class HotelBusinessDashboardController extends Controller
                 ])
                 ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
                 ->get();
-        }else{
+        } else {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.reservation_status', 1)
                 ->where('hotel_booking.soft_delete', 0)
@@ -125,6 +128,8 @@ class HotelBusinessDashboardController extends Controller
                     'hotel_booking.checkout',
                     'hotel_booking.room_number',
                     'hotel_booking.status',
+                    'hotel_booking.adult_count',
+                    'hotel_booking.children_count',
                     'hotel_booking.reservation_status',
                     'hotel_booking.price_amount',
                     'hotel_booking.created_at as reservation_book_date',
@@ -191,7 +196,7 @@ class HotelBusinessDashboardController extends Controller
         $id_hotel = $requestData['id_hotel'] ?? null;
 
         $hotel = Hotel::find($id_hotel);
-        if(!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
+        if (!$hotel) return ResultHelpers::errors('Hotel not found.', 400, false);
 
         $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
             ->where('hotel_booking.soft_delete', 0)
@@ -204,6 +209,8 @@ class HotelBusinessDashboardController extends Controller
                 'hotel_booking.checkin',
                 'hotel_booking.checkout',
                 'hotel_booking.status',
+                'hotel_booking.adult_count',
+                'hotel_booking.children_count',
                 'hotel_booking.reservation_status',
                 'hotel_booking.price_amount',
                 'hotel_booking.created_at as reservation_book_date',
@@ -214,7 +221,7 @@ class HotelBusinessDashboardController extends Controller
             ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
             ->limit(5)
             ->get();
-            
+
 
         foreach ($data as $key => $value) {
             $night = Carbon::parse($value->checkin)->diff(Carbon::parse($value->checkout))->days;

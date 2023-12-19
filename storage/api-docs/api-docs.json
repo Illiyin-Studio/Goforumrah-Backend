@@ -8196,13 +8196,17 @@
                 "description": "Returns hotel business setting property data",
                 "operationId": "updateBusinessSettingPropertyHotelAccountMenu",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel is <b>required</b>.\r\n                    <br> - profile_icon is <b>base64 string datatype</b>.",
+                    "description": "<b>Note:</b><br> - id_hotel or id_hotel_business <b>required</b>.\r\n                    <br> - profile_icon is <b>base64 string datatype</b>.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel_business": {
                                         "type": "integer",
                                         "example": "1"
                                     },
@@ -8949,6 +8953,10 @@
                                     "cvv": {
                                         "type": "string",
                                         "example": "122"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -9030,7 +9038,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "detailHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_hotel_booking is get from Hotel Booking <b>(required)</b>\r\n                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br> \r\n                - id_hotel_booking is get from Hotel Booking <br>\r\n                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -9038,6 +9046,10 @@
                                 "properties": {
                                     "id_hotel_booking": {
                                         "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
                                         "example": "1"
                                     }
                                 },

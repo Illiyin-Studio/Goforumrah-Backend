@@ -26,7 +26,7 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('tour_package', function (Blueprint $table) {
+        Schema::table('hotel_booking', function (Blueprint $table) {
             $table->dropColumn('adult_count');
             $table->dropColumn('children_count');
         });

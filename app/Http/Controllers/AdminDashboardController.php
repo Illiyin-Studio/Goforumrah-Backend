@@ -526,6 +526,8 @@ class AdminDashboardController extends Controller
                 'hotel_booking.checkin as date',
                 'hotel_booking.fullname',
                 'hotel.street_address as address',
+                'hotel_booking.adult_count',
+                'hotel_booking.children_count',
                 'hotel_booking.status',
                 'hotel_booking.price_amount as total_price'
             ])->selectRaw("'hotel' as booking_type")->get();
@@ -550,6 +552,8 @@ class AdminDashboardController extends Controller
                 'fullname' => $item['fullname'],
                 'address' => $item['address'] ?? null,
                 'status' => $item['status'],
+                'adult_count' => $item['adult_count'],
+                'children_count' => $item['children_count'],
                 'total_price' => $item['total_price'],
                 'booking_type' => $item['booking_type'],
             ];

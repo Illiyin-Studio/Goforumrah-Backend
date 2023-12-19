@@ -139,28 +139,28 @@ class HotelAccountMenuController extends Controller
         $firstname && $data->firstname = $firstname;
         $lastname && $data->lastname = $lastname;
 
-        if($username) {
+        if ($username) {
             $usedUsername = HotelBusiness::where('username', $username)
                 ->where('id_hotel_business', '!=', $id_hotel_business)
                 ->first();
-            
-            if($usedUsername) return ResultHelpers::errors('Username is already used.', 400, false);
+
+            if ($usedUsername) return ResultHelpers::errors('Username is already used.', 400, false);
             $data->username = $username;
         }
-        if($email) {
+        if ($email) {
             $usedEmail = HotelBusiness::where('email', $email)
                 ->where('id_hotel_business', '!=', $id_hotel_business)
                 ->first();
-            
-            if($usedEmail) return ResultHelpers::errors('Email is already used.', 400, false);
+
+            if ($usedEmail) return ResultHelpers::errors('Email is already used.', 400, false);
             $data->email = $email;
         }
-        if($phone) {
+        if ($phone) {
             $usedPhone = HotelBusiness::where('phone', $phone)
                 ->where('id_hotel_business', '!=', $id_hotel_business)
                 ->first();
-            
-            if($usedPhone) return ResultHelpers::errors('Phone is already used.', 400, false);
+
+            if ($usedPhone) return ResultHelpers::errors('Phone is already used.', 400, false);
             $data->phone = $phone;
         }
         $data->save();
@@ -233,12 +233,13 @@ class HotelAccountMenuController extends Controller
      *      summary="Update hotel business setting property",
      *      description="Returns hotel business setting property data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - id_hotel is <b>required</b>.
+     *          description="<b>Note:</b><br> - id_hotel or id_hotel_business <b>required</b>.
                     <br> - profile_icon is <b>base64 string datatype</b>.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
      *              @OA\Property(property="property_name", type="string", example="Sheraton Makkah Jabal Al Kaaba Hotel"),
      *              @OA\Property(property="star_rating", type="number", example="5"),
      *              @OA\Property(property="description", type="string", example="Ideally located in the prime touristic area of Ajyad, ZamZam Pullman Makkah Hotel promises a relaxing and wonderful visit. Featuring a complete list of amenities, guests will find their stay at the property a comfortable one."),
@@ -267,6 +268,7 @@ class HotelAccountMenuController extends Controller
     {
         $requestData = $request->only([
             'id_hotel',
+            'id_hotel_business',
             'property_name',
             'star_rating',
             'description',
@@ -274,6 +276,7 @@ class HotelAccountMenuController extends Controller
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
         $property_name = $requestData['property_name'] ?? null;
         $star_rating = $requestData['star_rating'] ?? null;
         $description = $requestData['description'] ?? null;
@@ -285,42 +288,45 @@ class HotelAccountMenuController extends Controller
             'star_rating',
             'description',
             'profile_icon',
-        )->find($id_hotel);
+        )->where(function ($query) use ($id_hotel, $id_hotel_business) {
+            $id_hotel && $query->where('id_hotel', $id_hotel);
+            $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
+        })->first();
+
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         $property_name && $data->property_name = $property_name;
         $star_rating && $data->star_rating = $star_rating;
         $description && $data->description = $description;
 
-        if($profile_icon){
-            try {                
+        if ($profile_icon) {
+            try {
                 $image_64 = $profile_icon; //your base64 encoded data
-    
+
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
-    
-                $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-    
+
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
                 // find substring fro replace here eg: data:image/png;base64,
-    
-                $image = str_replace($replace, '', $image_64); 
-    
-                $image = str_replace(' ', '+', $image); 
-                $image = str_replace('svg+xml', 'svg', $image); 
-    
-                $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                $image_path = 'hotel_profile_icon/'.$image_name;
-                $image_path = str_replace('svg+xml', 'svg', $image_path); 
-    
+
+                $image = str_replace($replace, '', $image_64);
+
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
+
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'hotel_profile_icon/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
+
                 Storage::disk('public')->put($image_path, base64_decode($image));
-                if($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
+                if ($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
                 $data->profile_icon = $image_path;
                 $data->save();
-    
             } catch (\Throwable $th) {
                 // throw $th;
             }
         }
-        
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
