@@ -249,7 +249,7 @@ class CarBusinessBookingController extends Controller
             })
             ->rightjoin('car_business_location', function ($join) use ($drop_off) {
                 $join->on('car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business');
-                $drop_off && $join->where('car_business_location.region', $drop_off);
+                $drop_off && $join->where('car_business_location.city', $drop_off);
             })
             ->rightJoin('car_business_company_details', function ($join) use ($supplier) {
                 $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business');
