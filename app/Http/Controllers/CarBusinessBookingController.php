@@ -384,11 +384,11 @@ class CarBusinessBookingController extends Controller
                 ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
         })->avg('car_review.star');
 
-        $car_company = CarBusinessFleet::rightJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
+        $car_company = CarBusinessFleet::leftJoin('car_business_company_details', function ($join) use ($id_car_business_fleet) {
             $join->on('car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
                 ->where('car_business_fleet.id_car_business_fleet', $id_car_business_fleet);
         })
-            ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
+            ->leftJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
             ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])->get();
 
         $data['car_company'] = [
