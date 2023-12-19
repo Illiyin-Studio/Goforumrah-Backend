@@ -391,11 +391,16 @@ class CarBusinessBookingController extends Controller
             ->rightJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
             ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])->get();
 
-        $data['car_company'] = [
-            'name' => $car_company[0]->company_name,
-            'profile_icon' => $car_company[0]->profile_icon === null ? null : Storage::disk('public')->url($car_company[0]->profile_icon),
-            'rating' => round($car_review, 2)
-        ];
+        if (isset($car_review)) {
+            $data['car_company'] = [
+                'name' => $car_company[0]->company_name,
+                'profile_icon' => $car_company[0]->profile_icon === null ? null : Storage::disk('public')->url($car_company[0]->profile_icon),
+                'rating' => round($car_review, 2)
+            ];
+        } else {
+            return 'daata not found';
+        }
+
 
         $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $id_car_business_fleet)
             ->leftJoin('car_facilities', 'car_business_fleet_facilities.id_car_facilities', '=', 'car_facilities.id_car_facilities')
