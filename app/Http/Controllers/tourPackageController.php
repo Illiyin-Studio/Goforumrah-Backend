@@ -304,42 +304,74 @@ class tourPackageController extends Controller
      *      tags={"Tour Package"},
      *      summary="Tour Package Plan Store",
      *      description="<b>Note:</b><br> <br>
-                    - remove id_tour_plan to add new data <br>
-                    - plan_location just add data, remove if you updating tour_plan data ",
+                - remove id_tour_plan to add new data <br>
+                - plan_location just add data, remove if you updating tour_plan data ",
      *      @OA\RequestBody(
      *          required=true,
      *          @OA\JsonContent(
-     *              type="object",
-     *              @OA\Property(property="id_tour_plan", type="int", example="1"),
-     *              @OA\Property(property="id_tour_package", type="int", example="1"),
-     *              @OA\Property(property="type_plan", type="string", example="A"),
-     *              @OA\Property(property="plan_name", type="string", example="Ultimate Luxury"),
-     *              @OA\Property(property="price", type="string", example="305.00"),
-     *              @OA\Property(property="total_day", type="int", example="3"),
-     *              @OA\Property(
-     *                  property="plan_location",
-     *                  type="array",
-     *                  @OA\Items(
-     *                      type="object",
-     *                      @OA\Property(property="city", type="string"),
-     *                      @OA\Property(property="location", type="string"),
-     *                      @OA\Property(property="location_activity", type="string"),
-     *                      @OA\Property(property="order_day", type="int"),
+     *              type="array",
+     *              @OA\Items(
+     *                  type="object",
+     *                  @OA\Property(property="id_tour_plan", type="int" ),
+     *                  @OA\Property(property="id_tour_package", type="int" ),
+     *                  @OA\Property(property="type_plan", type="string"),
+     *                  @OA\Property(property="plan_name", type="string"),
+     *                  @OA\Property(property="price", type="string"),
+     *                  @OA\Property(property="total_day", type="int"),
+     *                  @OA\Property(
+     *                      property="plan_location",
+     *                      type="array",
+     *                      @OA\Items(
+     *                          type="object",
+     *                          @OA\Property(property="city", type="string"),
+     *                          @OA\Property(property="location", type="string"),
+     *                          @OA\Property(property="location_activity", type="string"),
+     *                          @OA\Property(property="order_day", type="int"),
+     *                      ),
      *                  ),
-     *                  example={
-     *                      {"city" : "Riyadh" ,
-     *                       "location": "Arrival to Riyadh",
-     *                       "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
-     *                       "order_day": 1
-     *                      },
-     *                      {"city" : "Riyadh" ,
-     *                       "location": "Arrival to Riyadh",
-     *                       "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
-     *                       "order_day": 2
-     *                      },
-     *                  }
-     * 
      *              ),
+     *              example = {
+     *                  {
+     *                      "id_tour_plan" : 1,
+     *                      "id_tour_package" : 2,
+     *                      "type_plan" : "A",
+     *                      "plan_name" : "Ultimate Luxury",
+     *                      "price" : "305.00",
+     *                      "total_day" : 3,
+     *                      "plan_location" : {
+     *                          {"city" : "Riyadh" ,
+     *                           "location": "Arrival to Riyadh",
+     *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+     *                           "order_day": 1
+     *                          },
+     *                          {"city" : "Riyadh" ,
+     *                           "location": "Arrival to Riyadh",
+     *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+     *                           "order_day": 2
+     *                          },
+     *                        }
+     *                   },
+     *                  {
+     *                      "id_tour_plan" : 2,
+     *                      "id_tour_package" : 3,
+     *                      "type_plan" : "A",
+     *                      "plan_name" : "Ultimate Luxury",
+     *                      "price" : "305.00",
+     *                      "total_day" : 3,
+     *                      "plan_location" : {
+     *                          {"city" : "Riyadh" ,
+     *                           "location": "Arrival to Riyadh",
+     *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+     *                           "order_day": 1
+     *                          },
+     *                          {"city" : "Riyadh" ,
+     *                           "location": "Arrival to Riyadh",
+     *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+     *                           "order_day": 2
+     *                          },
+     *                        }
+     *                   },
+     *                 }
      *          )
      *      ),
      *       @OA\Response(
@@ -361,58 +393,52 @@ class tourPackageController extends Controller
      * )
      */
 
+
     public function planStore(Request $request)
     {
+        $requestData = $request->json()->all();
 
-        $requestData = $request->only([
-            'id_tour_package',
-            'type_plan',
-            'plan_name',
-            'price',
-            'total_day',
-            'plan_location',
-            'id_tour_plan'
-        ]);
+        foreach ($requestData as $row) {
 
-        $id_tour_plan =  $requestData['id_tour_plan'] ?? null;
-        $id_tour_package = $requestData['id_tour_package'] ?? null;
-        $type_plan = $requestData['type_plan'] ?? null;
-        $plan_name = $requestData['plan_name'] ?? null;
-        $price = $requestData['price'] ?? null;
-        $total_day = $requestData['total_day'] ?? null;
-        $plan_location = $requestData['plan_location'] ?? null;
+            $id_tour_plan =  $row['id_tour_plan'] ?? null;
+            $id_tour_package = $row['id_tour_package'] ?? null;
+            $type_plan = $row['type_plan'] ?? null;
+            $plan_name = $row['plan_name'] ?? null;
+            $price = $row['price'] ?? null;
+            $total_day = $row['total_day'] ?? null;
+            $plan_location = $row['plan_location'] ?? null;
 
-        $tourPackage = TourPackage::find($id_tour_package);
-        if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
+            $tourPackage = TourPackage::find($id_tour_package);
+            if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
 
-        if ($id_tour_plan) {
-            $tourPlan = TourPackagePlan::find($id_tour_plan);
-            if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
-            $message = 'tour plan successfully updated';
-        } else {
-            $tourPlan = new TourPackagePlan();
-            $message = 'tour plan successfully addedd';
-        }
+            if ($id_tour_plan) {
+                $tourPlan = TourPackagePlan::find($id_tour_plan);
+                if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
+                $message = 'tour plan successfully updated';
+            } else {
+                $tourPlan = new TourPackagePlan();
+                $message = 'tour plan successfully addedd';
+            }
 
-        $tourPlan->id_tour_package = $id_tour_package;
-        $tourPlan->type_plan = $type_plan;
-        $tourPlan->plan_name = $plan_name;
-        $tourPlan->price = $price;
-        $tourPlan->total_day = $total_day;
-        $tourPlan->save();
+            $tourPlan->id_tour_package = $id_tour_package;
+            $tourPlan->type_plan = $type_plan;
+            $tourPlan->plan_name = $plan_name;
+            $tourPlan->price = $price;
+            $tourPlan->total_day = $total_day;
+            $tourPlan->save();
 
-        if ($plan_location) {
-            foreach ($plan_location as $location) {
-                $newPlanLocation = new TourPackagePlanLocation();
-                $newPlanLocation->id_tour_plan = $tourPlan->id_tour_plan;
-                $newPlanLocation->city = $location['city'];
-                $newPlanLocation->location = $location['location'];
-                $newPlanLocation->location_activity = $location['location_activity'];
-                $newPlanLocation->order_day = $location['order_day'];
-                $newPlanLocation->save();
+            if ($plan_location) {
+                foreach ($plan_location as $location) {
+                    $newPlanLocation = new TourPackagePlanLocation();
+                    $newPlanLocation->id_tour_plan = $tourPlan->id_tour_plan;
+                    $newPlanLocation->city = $location['city'];
+                    $newPlanLocation->location = $location['location'];
+                    $newPlanLocation->location_activity = $location['location_activity'];
+                    $newPlanLocation->order_day = $location['order_day'];
+                    $newPlanLocation->save();
+                }
             }
         }
-
         return ResultHelpers::success($message, 200, true);
     }
 

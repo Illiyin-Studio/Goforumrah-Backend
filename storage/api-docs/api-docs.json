@@ -12910,75 +12910,104 @@
                     "Tour Package"
                 ],
                 "summary": "Tour Package Plan Store",
-                "description": "<b>Note:</b><br> <br>\r\n                    - remove id_tour_plan to add new data <br>\r\n                    - plan_location just add data, remove if you updating tour_plan data ",
+                "description": "<b>Note:</b><br> <br>\r\n                - remove id_tour_plan to add new data <br>\r\n                - plan_location just add data, remove if you updating tour_plan data ",
                 "operationId": "tourPackagePlanStore",
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "properties": {
-                                    "id_tour_plan": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "id_tour_package": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "type_plan": {
-                                        "type": "string",
-                                        "example": "A"
-                                    },
-                                    "plan_name": {
-                                        "type": "string",
-                                        "example": "Ultimate Luxury"
-                                    },
-                                    "price": {
-                                        "type": "string",
-                                        "example": "305.00"
-                                    },
-                                    "total_day": {
-                                        "type": "integer",
-                                        "example": "3"
-                                    },
-                                    "plan_location": {
-                                        "type": "array",
-                                        "items": {
-                                            "properties": {
-                                                "city": {
-                                                    "type": "string"
-                                                },
-                                                "location": {
-                                                    "type": "string"
-                                                },
-                                                "location_activity": {
-                                                    "type": "string"
-                                                },
-                                                "order_day": {
-                                                    "type": "integer"
-                                                }
-                                            },
-                                            "type": "object"
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "id_tour_plan": {
+                                            "type": "integer"
                                         },
-                                        "example": [
-                                            {
-                                                "city": "Riyadh",
-                                                "location": "Arrival to Riyadh",
-                                                "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
-                                                "order_day": 1
-                                            },
-                                            {
-                                                "city": "Riyadh",
-                                                "location": "Arrival to Riyadh",
-                                                "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
-                                                "order_day": 2
+                                        "id_tour_package": {
+                                            "type": "integer"
+                                        },
+                                        "type_plan": {
+                                            "type": "string"
+                                        },
+                                        "plan_name": {
+                                            "type": "string"
+                                        },
+                                        "price": {
+                                            "type": "string"
+                                        },
+                                        "total_day": {
+                                            "type": "integer"
+                                        },
+                                        "plan_location": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "city": {
+                                                        "type": "string"
+                                                    },
+                                                    "location": {
+                                                        "type": "string"
+                                                    },
+                                                    "location_activity": {
+                                                        "type": "string"
+                                                    },
+                                                    "order_day": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "type": "object"
                                             }
-                                        ]
-                                    }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "example": [
+                                {
+                                    "id_tour_plan": 1,
+                                    "id_tour_package": 2,
+                                    "type_plan": "A",
+                                    "plan_name": "Ultimate Luxury",
+                                    "price": "305.00",
+                                    "total_day": 3,
+                                    "plan_location": [
+                                        {
+                                            "city": "Riyadh",
+                                            "location": "Arrival to Riyadh",
+                                            "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                            "order_day": 1
+                                        },
+                                        {
+                                            "city": "Riyadh",
+                                            "location": "Arrival to Riyadh",
+                                            "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                            "order_day": 2
+                                        }
+                                    ]
                                 },
-                                "type": "object"
-                            }
+                                {
+                                    "id_tour_plan": 2,
+                                    "id_tour_package": 3,
+                                    "type_plan": "A",
+                                    "plan_name": "Ultimate Luxury",
+                                    "price": "305.00",
+                                    "total_day": 3,
+                                    "plan_location": [
+                                        {
+                                            "city": "Riyadh",
+                                            "location": "Arrival to Riyadh",
+                                            "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                            "order_day": 1
+                                        },
+                                        {
+                                            "city": "Riyadh",
+                                            "location": "Arrival to Riyadh",
+                                            "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
+                                            "order_day": 2
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     }
                 },

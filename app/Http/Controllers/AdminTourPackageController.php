@@ -106,6 +106,7 @@ class AdminTourPackageController extends Controller
             'tour_package_plan.type_plan',
             'tour_package_plan.total_day',
             'tour_booking.start_date',
+            'tour_booking.status',
         ])->paginate($show_per_page);
 
         return ResultHelpers::success($tourPackageBooking, 200, true);
