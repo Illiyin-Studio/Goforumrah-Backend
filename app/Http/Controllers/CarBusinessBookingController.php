@@ -394,7 +394,7 @@ class CarBusinessBookingController extends Controller
             'name' => optional($car_company)->company_name,
             'profile_icon' => optional($car_company)->profile_icon && strpos($car_company->profile_icon, 'http') === 0
                 ? $car_company->profile_icon
-                : Storage::disk('public')->url($car_company->profile_icon),
+                : ($car_company->profile_icon !== null ? Storage::disk('public')->url($car_company->profile_icon) : null),
             'rating' => round($car_review, 2),
         ];
 
