@@ -673,6 +673,41 @@ class CarBusinessBookingController extends Controller
                     'car_business_fleet_photo.photo'
                 ])
                 ->get();
+
+            foreach ($data as $booking) {
+                $id_car_business_fleet = $booking->id_car_business_fleet;
+                $car_review = CarReview::leftJoin('car_booking', function ($join) use ($id_car_business_fleet) {
+                    $join->on('car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+                        ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
+                })->avg('car_review.star');
+
+                $car_company = CarBusinessFleet::leftJoin('car_business_company_details', 'car_business_company_details.id_car_business', '=', 'car_business_fleet.id_car_business')
+                    ->leftJoin('car_business', 'car_business_fleet.id_car_business', '=', 'car_business.id_car_business')
+                    ->select(['car_business_company_details.company_name', 'car_business.profile_photo as profile_icon'])
+                    ->where('car_business_fleet.id_car_business_fleet', $booking->id_car_business_fleet)
+                    ->first();
+
+                $data['car_company'] = [
+                    'name' => optional($car_company)->company_name,
+                    'profile_icon' => optional($car_company)->profile_icon && strpos($car_company->profile_icon, 'http') === 0
+                        ? $car_company->profile_icon
+                        : ($car_company->profile_icon !== null ? Storage::disk('public')->url($car_company->profile_icon) : null),
+                    'rating' => round($car_review, 2),
+                ];
+
+                $car_facilities = CarBusinessFleetFacilities::where('car_business_fleet_facilities.id_car_business_fleet', $id_car_business_fleet)
+                    ->leftJoin('car_facilities', 'car_business_fleet_facilities.id_car_facilities', '=', 'car_facilities.id_car_facilities')
+                    ->where('car_business_fleet_facilities.soft_delete', 0)
+                    ->orderBy('car_business_fleet_facilities.id_fleet_facilities', 'ASC')
+                    ->select([
+                        'car_business_fleet_facilities.status',
+                        'car_business_fleet_facilities.amount',
+                        'car_facilities.name_facility',
+                    ])
+                    ->get();
+
+                $data['car_facilities'] = $car_facilities;
+            }
         } else {
             $now = Carbon::now();
 

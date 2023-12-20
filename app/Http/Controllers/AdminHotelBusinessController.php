@@ -318,7 +318,7 @@ class AdminHotelBusinessController extends Controller
         $id_hotel = $requestData['id_hotel'] ?? null;
 
         $hotel = Hotel::where('hotel.soft_delete', 0)
-            ->with(['HotelPhoto', 'HotelLayout.HotelBed', 'HotelFacilities', 'HotelAmenities', 'HotelBusiness'])
+            ->with(['HotelPhoto', 'HotelLayout.HotelBed', 'HotelLayout.HotelLayoutPhoto', 'HotelFacilities', 'HotelAmenities', 'HotelBusiness'])
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
