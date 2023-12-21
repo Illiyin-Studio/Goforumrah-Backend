@@ -790,7 +790,7 @@ class tourPackageController extends Controller
         $tourBooking->save();
 
         return ResultHelpers::success('booking status successfully updated', 200, true);
-    }
+        }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
