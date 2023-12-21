@@ -412,6 +412,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');
     Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
+    Route::post('/tour-package/update-status-booking', [tourPackageController::class, 'updateStatusBooking'])->name('tour-package--update-status-booking');
     Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');

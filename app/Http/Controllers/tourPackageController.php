@@ -137,7 +137,9 @@ class tourPackageController extends Controller
         $rating = $requestData['rating'] ?? null;
 
         $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
-            ->where('tour_package.city', $destination)
+            ->where(function ($query) use ($destination) {
+                $destination && $query->where('tour_package.city', $destination);
+            })
             ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
             ->leftJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package');
 
@@ -729,6 +731,65 @@ class tourPackageController extends Controller
         $tourBooking->save();
 
         return ResultHelpers::success($tourBooking, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/update-status-booking",
+     *      operationId="tourPackageUpdateStatusBooking",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package update status booking",
+     *      description="Returns booked tour booking",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = completed)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_booking", type="int", example="1"),
+     *              @OA\Property(property="status", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function updateStatusBooking(Request $request)
+    {
+
+        $requestData = $request->only([
+            'id_tour_booking',
+            'status'
+        ]);
+
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
+        $status = $requestData['status'] ?? null;
+
+        if (!$id_tour_booking) return ResultHelpers::errors('id_tour_booking', 400, false);
+
+        $tourBooking = TourBooking::find($id_tour_booking);
+
+        if (!$tourBooking) return ResultHelpers::errors('tour booking not found', 400, false);
+
+        $tourBooking->status = $status;
+        $tourBooking->save();
+
+        return ResultHelpers::success('booking status successfully updated', 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
