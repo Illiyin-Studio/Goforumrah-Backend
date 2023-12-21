@@ -757,6 +757,7 @@ class CarBusinessBookingController extends Controller
                     'car_booking.status',
                     'car_booking.reservation_status',
                     'car_booking.note',
+                    'car_booking.updated_at',
                     'car_business_fleet.fuel_type',
                     'car_business_fleet.car_brand',
                     'car_business_fleet.model',
