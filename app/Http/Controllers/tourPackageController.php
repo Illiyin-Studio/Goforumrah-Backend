@@ -399,7 +399,6 @@ class tourPackageController extends Controller
     public function planStore(Request $request)
     {
         $requestData = $request->json()->all();
-
         foreach ($requestData as $row) {
 
             $id_tour_plan =  $row['id_tour_plan'] ?? null;
@@ -441,6 +440,7 @@ class tourPackageController extends Controller
                 }
             }
         }
+
         return ResultHelpers::success($message, 200, true);
     }
 
@@ -790,7 +790,7 @@ class tourPackageController extends Controller
         $tourBooking->save();
 
         return ResultHelpers::success('booking status successfully updated', 200, true);
-        }
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

@@ -879,10 +879,10 @@ class CarBusinessBookingController extends Controller
         $passenger_lastname = $requestData['passenger_lastname'];
         $passenger_nationality = $requestData['passenger_nationality'];
         $passenger_datebirth = $requestData['passenger_datebirth'];
-        $passenger_passport = $requestData['passenger_passport'];
-        $passenger_issued_date = $requestData['passenger_issued_date'];
-        $passenger_issueing_country = $requestData['passenger_issueing_country'];
-        $passenger_expiry_date = $requestData['passenger_expiry_date'];
+        $passenger_passport = $requestData['passenger_passport'] ?? null;
+        $passenger_issued_date = $requestData['passenger_issued_date'] ?? null;
+        $passenger_issueing_country = $requestData['passenger_issueing_country'] ?? null;
+        $passenger_expiry_date = $requestData['passenger_expiry_date'] ?? null;
         $insurance = $requestData['insurance'];
         $smoking = $requestData['smoking'];
         $personal_request = $requestData['personal_request'];

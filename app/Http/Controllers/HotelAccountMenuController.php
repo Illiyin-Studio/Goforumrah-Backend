@@ -224,7 +224,7 @@ class HotelAccountMenuController extends Controller
             $id_hotel && $query->where('id_hotel', $id_hotel);
             $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
         })->first();
-        
+
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
@@ -410,6 +410,7 @@ class HotelAccountMenuController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
      *              @OA\Property(property="contact_name", type="string", example="Tiffany Watt Smith"),
      *              @OA\Property(property="phone", type="string", example="+123456789"),
      *              @OA\Property(property="alternative_phone", type="string", example="+123456789"),
@@ -438,6 +439,7 @@ class HotelAccountMenuController extends Controller
     {
         $requestData = $request->only([
             'id_hotel',
+            'id_hotel_business',
             'contact_name',
             'phone',
             'alternative_phone',
@@ -445,6 +447,7 @@ class HotelAccountMenuController extends Controller
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
         $contact_name = $requestData['contact_name'] ?? null;
         $phone = $requestData['phone'] ?? null;
         $alternative_phone = $requestData['alternative_phone'] ?? null;
@@ -456,7 +459,11 @@ class HotelAccountMenuController extends Controller
             'phone',
             'alternative_phone',
             'multiple_hotel',
-        )->find($id_hotel);
+        )->where(function ($query) use ($id_hotel, $id_hotel_business) {
+            $id_hotel && $query->where('id_hotel', $id_hotel);
+            $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
+        })->first();
+
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         $contact_name && $data->contact_name = $contact_name;
@@ -539,6 +546,7 @@ class HotelAccountMenuController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="id_hotel_business", type="int", example="1"),
      *              @OA\Property(property="street_address", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
      *              @OA\Property(property="street_address2", type="string", example="Abraj Al Bait Complex, King Abdel Aziz Endowment, Mecca, Saudi Arabia"),
      *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
@@ -568,6 +576,7 @@ class HotelAccountMenuController extends Controller
     {
         $requestData = $request->only([
             'id_hotel',
+            'id_hotel_business',
             'street_address',
             'street_address2',
             'country',
@@ -576,6 +585,7 @@ class HotelAccountMenuController extends Controller
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
+        $id_hotel_business = $requestData['id_hotel_business'] ?? null;
         $street_address = $requestData['street_address'] ?? null;
         $street_address2 = $requestData['street_address2'] ?? null;
         $country = $requestData['country'] ?? null;
@@ -589,7 +599,11 @@ class HotelAccountMenuController extends Controller
             'country',
             'city',
             'postcode',
-        )->find($id_hotel);
+        )->where(function ($query) use ($id_hotel, $id_hotel_business) {
+            $id_hotel && $query->where('id_hotel', $id_hotel);
+            $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
+        })->first();
+        
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         $street_address && $data->street_address = $street_address;
