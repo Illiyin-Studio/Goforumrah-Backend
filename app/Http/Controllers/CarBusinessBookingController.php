@@ -674,7 +674,7 @@ class CarBusinessBookingController extends Controller
                 ])
                 ->get();
 
-            foreach ($data as $booking) {
+            foreach ($data as $key => $booking) {
                 $id_car_business_fleet = $booking->id_car_business_fleet;
                 $car_review = CarReview::leftJoin('car_booking', function ($join) use ($id_car_business_fleet) {
                     $join->on('car_booking.id_car_booking', '=', 'car_review.id_car_booking')
@@ -687,7 +687,7 @@ class CarBusinessBookingController extends Controller
                     ->where('car_business_fleet.id_car_business_fleet', $booking->id_car_business_fleet)
                     ->first();
 
-                $data['car_company'] = [
+                $data[$key]['car_company'] = [
                     'name' => optional($car_company)->company_name,
                     'profile_icon' => optional($car_company)->profile_icon && strpos($car_company->profile_icon, 'http') === 0
                         ? $car_company->profile_icon
@@ -706,7 +706,7 @@ class CarBusinessBookingController extends Controller
                     ])
                     ->get();
 
-                $data['car_facilities'] = $car_facilities;
+                $data[$key]['car_facilities'] = $car_facilities;
             }
         } else {
             $now = Carbon::now();

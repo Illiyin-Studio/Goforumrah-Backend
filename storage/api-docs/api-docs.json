@@ -8270,6 +8270,10 @@
                                     "id_hotel": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "id_hotel_business": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -8370,6 +8374,10 @@
                             "schema": {
                                 "properties": {
                                     "id_hotel": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_hotel_business": {
                                         "type": "integer",
                                         "example": "1"
                                     }
