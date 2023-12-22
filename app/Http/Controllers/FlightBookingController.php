@@ -60,20 +60,18 @@ class FlightBookingController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
         $mfref = $requestData['mfref'] ?? null;
 
-        if($id_flight_booking != null){
+        if ($id_flight_booking != null) {
             $data = FlightBooking::find($id_flight_booking);
             if (!$data) return ResultHelpers::errors('Data flight booking not found.', 400, false);
-
-        }else{
+        } else {
             $data = new FlightBooking();
             if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
             if (!$mfref) return ResultHelpers::errors('MFRef is required.', 400, false);
-
         }
 
-        if($id_customer){
+        if ($id_customer) {
             $customer = Customer::find($id_customer);
-            if(!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
+            if (!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
         }
 
         $id_customer && $data->id_customer = $id_customer;
@@ -83,7 +81,7 @@ class FlightBookingController extends Controller
         return ResultHelpers::success($data, 200, true);
     }
 
-    
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -132,14 +130,14 @@ class FlightBookingController extends Controller
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
 
-        if($id_customer) {
+        if ($id_customer) {
             $customer = Customer::find($id_customer);
-            if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
-        }        
+            if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        }
 
-        $data = FlightBooking::where(function ($q) use($id_customer) {
-                $id_customer && $q->where('flight_booking.id_customer', $id_customer);
-            })
+        $data = FlightBooking::where(function ($q) use ($id_customer) {
+            $id_customer && $q->where('flight_booking.id_customer', $id_customer);
+        })
             ->rightJoin('customer_personal', 'customer_personal.id_customer', '=', 'flight_booking.id_customer')
             ->where('flight_booking.soft_delete', 0)
             ->orderBy('flight_booking.id_flight_booking', $sort)
@@ -150,6 +148,7 @@ class FlightBookingController extends Controller
                 'customer_personal.fullname',
                 'customer_personal.email',
                 'customer_personal.phone',
+                'flight_booking.created_at',
             ])
             ->get();
 

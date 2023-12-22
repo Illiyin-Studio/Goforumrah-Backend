@@ -421,6 +421,7 @@ class HotelBookingController extends Controller
                 'status',
                 'reservation_status',
                 'note',
+                'created_at'
             ])
             ->get();
 
