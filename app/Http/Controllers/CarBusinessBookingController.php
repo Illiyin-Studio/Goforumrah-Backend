@@ -354,7 +354,7 @@ class CarBusinessBookingController extends Controller
         $pickup_date_time = $requestData['pickup_date_time'];
         $dropoff_date_time = $requestData['dropoff_date_time'];
 
-        $data = CarBusinessFleet::with(['Photo' => function ($query) {
+        $data = CarBusinessFleet::with(['Photos' => function ($query) {
             $query->select('id_car_business_fleet', 'photo');
         }])
             ->leftjoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
