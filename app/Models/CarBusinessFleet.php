@@ -16,12 +16,12 @@ class CarBusinessFleet extends Model
 
     public function Photo()
     {
-        return $this->hasOne(CarBusinessFleetPhoto::class, 'id_car_business_fleet');
+        return $this->hasOne(CarBusinessFleetPhoto::class, 'id_car_business_fleet')->where('soft_delete' , 0);
     }
 
     public function Photos()
     {
-        return $this->hasMany(CarBusinessFleetPhoto::class, 'id_car_business_fleet');
+        return $this->hasMany(CarBusinessFleetPhoto::class, 'id_car_business_fleet')->where('soft_delete' , 0);
     }
 
     public function CarCompany()

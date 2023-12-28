@@ -5512,7 +5512,7 @@
                 "description": "Returns car business Photo data",
                 "operationId": "carBusinessPhotoStore",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_fleet_photo is <b>required for new data</b>\r\n                    <br> - remove <b>id_fleet_photo</b> to add new data\r\n                    <br> - <b>id_car_business_fleet</b> is required for new data\r\n                    <br> - <b>photo is base64 string datatype (required)</b>",
+                    "description": "<b>Note:</b><br> - id_fleet_photo is\r\n                    <br> - remove <b>id_fleet_photo</b> to add new data\r\n                    <br> - <b>id_car_business_fleet</b> is required for new data\r\n                    <br> - <b>photo is base64 string datatype (required)</b>",
                     "required": true,
                     "content": {
                         "application/json": {

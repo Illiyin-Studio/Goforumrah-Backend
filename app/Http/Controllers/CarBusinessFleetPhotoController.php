@@ -22,7 +22,7 @@ class CarBusinessFleetPhotoController extends Controller
      *      summary="Store new or update car business photo",
      *      description="Returns car business Photo data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - id_fleet_photo is <b>required for new data</b>
+     *          description="<b>Note:</b><br> - id_fleet_photo is
                     <br> - remove <b>id_fleet_photo</b> to add new data
                     <br> - <b>id_car_business_fleet</b> is required for new data
                     <br> - <b>photo is base64 string datatype (required)</b>",
@@ -73,11 +73,11 @@ class CarBusinessFleetPhotoController extends Controller
 
         $carBusinessFleet = CarBusinessFleet::find($id_car_business_fleet);
         if (!$carBusinessFleet) return ResultHelpers::errors('car business fleet not found', 400, false);
-        else return ResultHelpers::errors('Car Photo with car business flett already exist', 400, false);
+        // else return ResultHelpers::errors('Car Photo with car business flett already exist', 400, false);
 
         if ($id_fleet_photo !== null) {
             $data = CarBusinessFleetPhoto::find($id_fleet_photo);
-            if (!$data) return ResultHelpers::errors('Car Business Not Found', 400, false);
+            if (!$data) return ResultHelpers::errors('Car fleet photo Not Found', 400, false);
         } else {
             $data = new CarBusinessFleetPhoto();
             $data->soft_delete = 0;
