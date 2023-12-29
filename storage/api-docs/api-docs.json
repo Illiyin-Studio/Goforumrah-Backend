@@ -1032,12 +1032,16 @@
                 "description": "Returns customer data",
                 "operationId": "listAdminCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).\r\n                    <br> - soft_delete (0 = Active, 1 = Blocked).\r\n                    <br> - limit is for set limit retrive data.",
+                    "description": "<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).\r\n                    <br> - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)\r\n                    <br> - soft_delete (0 = Active, 1 = Blocked).\r\n                    <br> - limit is for set limit retrive data.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
                                     "status": {
                                         "type": "integer",
                                         "example": null

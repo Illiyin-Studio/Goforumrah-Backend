@@ -82,11 +82,13 @@ class AdminCustomerController extends Controller
      *      description="Returns customer data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).
+                    <br> - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)
                     <br> - soft_delete (0 = Active, 1 = Blocked).
                     <br> - limit is for set limit retrive data.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="filter", type="int", example=1),
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
@@ -112,16 +114,18 @@ class AdminCustomerController extends Controller
     public function list(Request $request)
     {
         $requestData = $request->only([
+            'filter',
             'status',
             'show_per_page',
         ]);
 
+        $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
-        $data = Customer::where(function($q) use($status){
-                $status && $q->where('customer.status', $status);
-            })
+        $data = Customer::where(function ($q) use ($status) {
+            $status && $q->where('customer.status', $status);
+        })
             ->with(['CustomerPersonal'])
             ->select([
                 'id_customer',
@@ -129,16 +133,28 @@ class AdminCustomerController extends Controller
                 'agency_name',
                 'status',
                 'soft_delete',
-            ])
-            ->paginate($show_per_page);
+            ]);
+
+        if ($filter) {
+            if ($filter === 1) {
+                $data->whereDate('updated_at', now());
+            } else if ($filter === 2) {
+                $data->whereBetween('updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 3) {
+                $data->whereYear('updated_at', now()->year)
+                    ->whereMonth('updated_at', now()->month);
+            }
+        }
+
+        $data = $data->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
             $last_active = AuthenticationToken::where('soft_delete', 0)
-                ->where('user_auth', 'customer-'.$value->id_customer)
+                ->where('user_auth', 'customer-' . $value->id_customer)
                 ->orderBy('id_authentication_token', 'DESC')
                 ->first();
 
-            if(!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
+            if (!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
             else $value['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
         }
 
@@ -201,11 +217,11 @@ class AdminCustomerController extends Controller
         if (!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
 
         $last_active = AuthenticationToken::where('soft_delete', 0)
-            ->where('user_auth', 'customer-'.$customer->customer)
+            ->where('user_auth', 'customer-' . $customer->customer)
             ->orderBy('id_authentication_token', 'DESC')
             ->first();
 
-        if(!$last_active) $customer['last_active'] = Carbon::parse($customer->updated_at)->diffForHumans();
+        if (!$last_active) $customer['last_active'] = Carbon::parse($customer->updated_at)->diffForHumans();
         else $customer['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
 
         $now = Carbon::now();
@@ -214,7 +230,7 @@ class AdminCustomerController extends Controller
 
         $recent_booking = HotelBooking::where('id_customer', $customer->id_customer)
             ->where('soft_delete', 0)
-            ->with(['Hotel','HotelLayout'])
+            ->with(['Hotel', 'HotelLayout'])
             ->orderBy('id_hotel_booking', 'DESC')
             ->get();
 
@@ -332,7 +348,7 @@ class AdminCustomerController extends Controller
         $data->soft_delete = 0;
         $data->note = null;
         $data->save();
-        
+
         return ResultHelpers::success('Customer unblock successfully.', 200, true);
     }
 }
