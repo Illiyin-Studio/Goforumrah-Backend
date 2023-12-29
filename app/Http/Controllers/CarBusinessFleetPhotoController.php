@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 class CarBusinessFleetPhotoController extends Controller
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    
     /**
      * @OA\Post(
      *      path="/car-business/car-photo/store",
