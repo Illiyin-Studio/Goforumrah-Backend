@@ -772,6 +772,7 @@ class CarBusinessBookingController extends Controller
                     'car_business_fleet.total_car',
                     'car_business_fleet.price',
                     'car_business_fleet.price_pay',
+                    'car_business_fleet_photo.photo'
                 ])
                 ->get();
 
