@@ -286,6 +286,7 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.adult_count',
                 'hotel_booking.children_count',
                 'hotel_booking.note',
+                'hotel_booking.room_number',
                 'hotel_booking.price_amount',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])->find($id_hotel_booking);

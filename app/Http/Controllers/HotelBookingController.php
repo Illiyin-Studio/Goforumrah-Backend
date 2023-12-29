@@ -39,8 +39,8 @@ class HotelBookingController extends Controller
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="id_hotel", type="int", example="1"),
      *              @OA\Property(property="id_hotel_layout", type="int", example="1"),
-     *              @OA\Property(property="checkin", type="string", example="2023-03-10"),
-     *              @OA\Property(property="checkout", type="string", example="2023-03-12"),
+     *              @OA\Property(property="checkin", type="string", example="2023-11-01 20:09:53"),
+     *              @OA\Property(property="checkout", type="string", example="2023-11-03 20:09:53"),
      *              @OA\Property(property="title", type="string", example="Solikin Title"),
      *              @OA\Property(property="fullname", type="string", example="Solikin Al Nasr"),
      *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
@@ -118,7 +118,7 @@ class HotelBookingController extends Controller
         $note = $requestData['note'] ?? null;
 
         if ($id_hotel_booking != null) {
-            $data = HotelBooking::find($id_hotel);
+            $data = HotelBooking::find($id_hotel_booking);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
             $new_booking = false;
         } else {

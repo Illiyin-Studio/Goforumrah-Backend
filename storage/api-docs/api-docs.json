@@ -8855,11 +8855,11 @@
                                     },
                                     "checkin": {
                                         "type": "string",
-                                        "example": "2023-03-10"
+                                        "example": "2023-11-01 20:09:53"
                                     },
                                     "checkout": {
                                         "type": "string",
-                                        "example": "2023-03-12"
+                                        "example": "2023-11-03 20:09:53"
                                     },
                                     "title": {
                                         "type": "string",
