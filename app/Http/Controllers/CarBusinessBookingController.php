@@ -808,7 +808,9 @@ class CarBusinessBookingController extends Controller
                     ->get();
 
                 $data[$key]['car_facilities'] = $car_facilities;
-                return $data['photo'];
+                $data[$key]->photo = $data[$key]->photo && strpos($data[$key]->photo, 'http') === 0
+                    ? $data[$key]->photo
+                    : ($data[$key]->photo !== null ? Storage::disk('public')->url($data[$key]->photo) : null);
             }
         }
 
