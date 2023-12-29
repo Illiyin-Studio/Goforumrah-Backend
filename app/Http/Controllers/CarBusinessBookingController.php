@@ -722,6 +722,7 @@ class CarBusinessBookingController extends Controller
                 ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
                     $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet');
                 })
+                ->leftJoin('car_business_fleet_photo', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
                 ->rightjoin('car_business', function ($join) use ($id_car_business) {
                     $join->on('car_business.id_car_business', '=', 'car_business_fleet.id_car_business');
                     $id_car_business && $join->where('car_business.id_car_business', $id_car_business);
