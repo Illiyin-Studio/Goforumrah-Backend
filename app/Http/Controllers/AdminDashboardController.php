@@ -177,11 +177,11 @@ class AdminDashboardController extends Controller
         if ($type === 1) {
             $booking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
         } else if ($type === 2) {
-            $booking = TourBooking::where('soft_delete', 0)->where('status', '<', 4);
+            $booking = FlightBooking::where('soft_delete', 0)->where('status', '<', 4);
         } else if ($type === 3) {
             $booking = CarBooking::where('soft_delete', 0)->where('status', '<', 4);
         } else if ($type === 4) {
-            $booking = FlightBooking::where('soft_delete', 0);
+            $booking = TourBooking::where('soft_delete', 0);
         }
         $customer = Customer::where('soft_delete', 0)->where('type_customer', 1);
 
