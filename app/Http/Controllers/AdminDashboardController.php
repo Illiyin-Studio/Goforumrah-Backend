@@ -10,6 +10,8 @@ use App\Models\Customer;
 use App\Models\Hotel;
 use App\Models\HotelBooking;
 use App\Models\HotelReview;
+use App\Models\FlightBooking;
+use App\Models\TourBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -174,14 +176,20 @@ class AdminDashboardController extends Controller
 
         if ($type === 1) {
             $booking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
+        } else if ($type === 2) {
+            $booking = TourBooking::where('soft_delete', 0)->where('status', '<', 4);
         } else if ($type === 3) {
             $booking = CarBooking::where('soft_delete', 0)->where('status', '<', 4);
+        } else if ($type === 4) {
+            $booking = FlightBooking::where('soft_delete', 0);
         }
         $customer = Customer::where('soft_delete', 0)->where('type_customer', 1);
 
         if ($filter === 1) {
             $type === 1 && $booking->whereDate('hotel_booking.checkin', now());
+            $type === 2 && $booking->whereDate('flight_booking.created_at', now());
             $type === 3 && $booking->whereDate('car_booking.pickup_date_time', now());
+            $type === 4 && $booking->whereDate('tour_booking.start_date', now());
 
             $customer->whereDate('customer.updated_at', now());
             $LastFromFilter = Carbon::now()->subDay();
@@ -189,7 +197,10 @@ class AdminDashboardController extends Controller
             $endDate = $LastFromFilter->copy()->endOfDay()->toDateString();
         } else if ($filter === 2) {
             $type === 1 && $booking->whereBetween('hotel_booking.checkin', [now()->startOfWeek(), now()->endOfWeek()]);
+            $type === 2 && $booking->whereBetween('flight_booking.created_at', [now()->startOfWeek(), now()->endOfWeek()]);
             $type === 3 && $booking->whereBetween('car_booking.pickup_date_time', [now()->startOfWeek(), now()->endOfWeek()]);
+            $type === 4 && $booking->whereBetween('tour_booking.start_date', [now()->startOfWeek(), now()->endOfWeek()]);
+
             $customer->whereBetween('customer.created_at', [now()->startOfWeek(), now()->endOfWeek()]);
             $LastFromFilter = Carbon::now()->subWeek();
             $firstDate = $LastFromFilter->copy()->startOfWeek()->toDateString();
@@ -197,8 +208,13 @@ class AdminDashboardController extends Controller
         } else if ($filter === 3) {
             $type === 1 && $booking->whereYear('hotel_booking.checkin', now()->year)
                 ->whereMonth('hotel_booking.checkin', now()->month);
+            $type === 2 && $booking->whereYear('flight_booking.created_at', now()->year)
+                ->whereMonth('flight_booking.created_at', now()->month);
             $type === 3 && $booking->whereYear('car_booking.pickup_date_time', now()->year)
                 ->whereMonth('car_booking.pickup_date_time', now()->month);
+            $type === 4 && $booking->whereYear('tour_booking.start_date', now()->year)
+                ->whereMonth('tour_booking.start_date', now()->month);
+
             $customer->whereYear('customer.created_at', now()->year)
                 ->whereMonth('customer.created_at', now()->month);
             $LastFromFilter = Carbon::now()->subMonth();
@@ -206,17 +222,22 @@ class AdminDashboardController extends Controller
             $endDate = $LastFromFilter->copy()->endOfMonth()->toDateString();
         } else if ($filter === 4) {
             $type === 1 && $booking->whereYear('hotel_booking.checkin', now()->year);
+            $type === 2 && $booking->whereYear('flight_booking.created_at', now()->year);
             $type === 3 && $booking->whereYear('car_booking.pickup_date_time', now()->year);
+            $type === 4 && $booking->whereYear('tour_booking.start_date', now()->year);
+
             $customer->whereYear('customer.created_at', now()->year);
             $LastFromFilter = Carbon::now()->subYear();
             $firstDate = $LastFromFilter->copy()->startOfYear()->toDateString();
             $endDate = $LastFromFilter->copy()->endOfYear()->toDateString();
         }
 
+        return ResultHelpers::success($booking->get(), 200, true);
         $type === 1 &&  $totalPrice = $booking->sum('price_amount');
         $type === 3 && $totalPrice = $booking->sum('total_price');
+        $type === 4 &&  $totalPrice = $booking->sum('total_price');
 
-        $data['earning_summary'] = round($totalPrice, 2);
+        $data['earning_summary'] = $totalPrice > 0 ? round($totalPrice, 2) : 0;
         $data['total_booking'] = $booking->count();
         $data['active_user'] = $customer->count();
 
@@ -225,18 +246,36 @@ class AdminDashboardController extends Controller
             ->whereDate('checkin', ">=", $firstDate)
             ->whereDate('checkin', "<=", $endDate);
 
+        $flightBookingLast = FlightBooking::where('soft_delete', 0)
+            ->whereDate('created_at', $firstDate)
+            ->whereDate('created_at', $endDate);
+
         $carBookingLast = CarBooking::where('soft_delete', 0)
             ->where('status', '<', 4)
             ->whereDate('pickup_date_time', $firstDate)
             ->whereDate('pickup_date_time', $endDate);
 
+        $tourBookingLast = TourBooking::where('soft_delete', 0)
+            ->where('status', '<', 4)
+            ->whereDate('start_date', $firstDate)
+            ->whereDate('start_date', $endDate);
+
         $customerLast = Customer::where('soft_delete', 0)
             ->where('type_customer', 1)
             ->whereDate('created_at', $firstDate)
             ->whereDate('created_at', $endDate);
-        $totalEarnings = $hotelBookingLast->sum('price_amount');
 
-        $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round((($data['earning_summary'] - $totalEarnings)  / $totalEarnings * 100),) : 0;
+        if($type === 1){
+            $totalEarnings = $hotelBookingLast->sum('price_amount');
+        } else if ($type === 3) {
+            $totalEarnings = $hotelBookingLast->sum('total_price');
+        } else if ($type === 4) {
+            $totalEarnings = $hotelBookingLast->sum('total_price');
+        } else {
+            $totalEarnings = 0;
+        }
+
+        $data['earning_summary_percentage'] = $totalEarnings !== 0 ? round((($data['earning_summary'] - $totalEarnings)  / $totalEarnings * 100), 2) : 0;
 
         $totalBooking =  $carBookingLast->count();
         $data['total_booking_percentage'] = $totalBooking !== 0 ? round((($data['total_booking'] - $totalBooking) / $totalBooking * 100), 2) : 0;
