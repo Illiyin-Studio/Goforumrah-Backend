@@ -31,7 +31,7 @@ class Hotel extends Model
     }
     public function HotelPhoto()
     {
-        return $this->hasMany('App\Models\HotelPhoto', 'id_hotel', 'id_hotel');
+        return $this->hasMany('App\Models\HotelPhoto', 'id_hotel', 'id_hotel')->where('soft_delete', 0);
     }
     public function HotelAmenities()
     {
