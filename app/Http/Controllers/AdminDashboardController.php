@@ -112,9 +112,13 @@ class AdminDashboardController extends Controller
             ->whereYear('created_at', now()->year)
             ->whereMonth('created_at', $currentMonth)->count();
 
-        $data['total_revenue_percentage']  = round(($totalRevenueMonth - $totalRevenueLastMonth) / $totalRevenueLastMonth * 100, 2);
-        $data['total_customer_percentage'] = round(($totalCustomerMonth - $totalCustomerLastMonth) / $totalCustomerLastMonth  * 100, 2);
-        $data['total_partner_percentage'] = round(($totalPartnerMonth - $totalPartnerLastMonth) / $totalPartnerLastMonth  * 100, 2);
+        $totalRevenueMonthPercentage = ($totalRevenueMonth - $totalRevenueLastMonth);
+        $totalCustomerMonthPercentage = ($totalCustomerMonth - $totalCustomerLastMonth);
+        $totalPartnerMonthPercentage = ($totalPartnerMonth - $totalPartnerLastMonth);
+
+        $data['total_revenue_percentage']  = $totalRevenueMonthPercentage > 0 ? round($totalRevenueMonthPercentage / $totalRevenueLastMonth * 100, 2) : 0;
+        $data['total_customer_percentage'] = $totalCustomerMonthPercentage > 0 ? round($totalCustomerMonthPercentage / $totalCustomerLastMonth  * 100, 2) : 0;
+        $data['total_partner_percentage'] = $totalPartnerMonthPercentage > 0 ? round($totalPartnerMonthPercentage / $totalPartnerLastMonth  * 100, 2) : 0;
 
         return ResultHelpers::success($data, 200, false);
     }
@@ -442,7 +446,8 @@ class AdminDashboardController extends Controller
 
         $LastPerformanceScore = (round($lastTotalHotelReview->merge($LastTotalCarReview)->avg(), 2) / 5) * 10;
 
-        $data['performance_score_percentage'] = round((($performanceScore - $LastPerformanceScore) / $LastPerformanceScore) * 100, 2);
+        $performanceScorePercentage = ($performanceScore - $LastPerformanceScore);
+        $data['performance_score_percentage'] = $performanceScorePercentage > 0 ? round(($performanceScorePercentage / $LastPerformanceScore) * 100, 2) : 0;
 
         $customer = Customer::where('soft_delete', 0)
             ->where('type_customer', 1)
@@ -482,7 +487,7 @@ class AdminDashboardController extends Controller
         $hotelReviewVeryPoor = HotelReview::whereBetween('star', [0, 2])->groupBy('id_customer')->count();
 
         $data['very_poor_customer'] = $carReviewVeryPoor + $hotelReviewVeryPoor;
-        $data['very_poor_customer_percentage'] = round(($data['very_poor_customer'] / $customer) * 100, 2);
+        $data['very_poor_customer_percentage'] = $data['very_poor_customer'] > 0 ? round(($data['very_poor_customer'] / $customer) * 100, 2) : 0;
 
         return ResultHelpers::success($data, 200, true);
     }
