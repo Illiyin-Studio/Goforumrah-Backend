@@ -189,7 +189,7 @@ class AdminHotelBookingController extends Controller
             }
         }
         if ($status) {
-            if($status === 6) $data->where('hotel_booking.status_reservation', 2);
+            if($status === 6) $data->where('hotel_booking.reservation_status', 2);
             else $data->where('hotel_booking.status', $status);
         }
 
