@@ -11,6 +11,7 @@ use App\Models\Hotel;
 use App\Models\HotelBooking;
 use App\Models\HotelReview;
 use App\Models\FlightBooking;
+use App\Models\HotelBusiness;
 use App\Models\TourBooking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -176,14 +177,16 @@ class AdminDashboardController extends Controller
 
         if ($type === 1) {
             $booking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
+            $partner = HotelBusiness::where('soft_delete', 0)->where('status', 1);
         } else if ($type === 2) {
             $booking = FlightBooking::where('soft_delete', 0);
         } else if ($type === 3) {
             $booking = CarBooking::where('soft_delete', 0)->where('status', '<', 4);
+            $partner = CarBusiness::where('soft_delete', 0)->where('status', 1);
         } else if ($type === 4) {
             $booking = TourBooking::where('soft_delete', 0)->where('status', '<', 4);
         }
-        $customer = Customer::where('soft_delete', 0)->where('type_customer', 1);
+
 
         if ($filter === 1) {
             $type === 1 && $booking->whereDate('hotel_booking.checkin', now());
@@ -191,7 +194,10 @@ class AdminDashboardController extends Controller
             $type === 3 && $booking->whereDate('car_booking.pickup_date_time', now());
             $type === 4 && $booking->whereDate('tour_booking.start_date', now());
 
-            $customer->whereDate('customer.updated_at', now());
+            if ($type === 1 || $type === 3) {
+                $partner->whereDate('updated_at', now());
+            }
+
             $LastFromFilter = Carbon::now()->subDay();
             $firstDate = $LastFromFilter->copy()->startOfDay()->toDateString();
             $endDate = $LastFromFilter->copy()->endOfDay()->toDateString();
@@ -201,7 +207,10 @@ class AdminDashboardController extends Controller
             $type === 3 && $booking->whereBetween('car_booking.pickup_date_time', [now()->startOfWeek(), now()->endOfWeek()]);
             $type === 4 && $booking->whereBetween('tour_booking.start_date', [now()->startOfWeek(), now()->endOfWeek()]);
 
-            $customer->whereBetween('customer.created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            if ($type === 1 || $type === 3) {
+                $partner->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            }
+
             $LastFromFilter = Carbon::now()->subWeek();
             $firstDate = $LastFromFilter->copy()->startOfWeek()->toDateString();
             $endDate = $LastFromFilter->copy()->endOfWeek()->toDateString();
@@ -215,8 +224,11 @@ class AdminDashboardController extends Controller
             $type === 4 && $booking->whereYear('tour_booking.start_date', now()->year)
                 ->whereMonth('tour_booking.start_date', now()->month);
 
-            $customer->whereYear('customer.created_at', now()->year)
-                ->whereMonth('customer.created_at', now()->month);
+            if ($type === 1 || $type === 3) {
+                $partner->whereYear('created_at', now()->year)
+                    ->whereMonth('created_at', now()->month);
+            }
+
             $LastFromFilter = Carbon::now()->subMonth();
             $firstDate = $LastFromFilter->copy()->startOfMonth()->toDateString();
             $endDate = $LastFromFilter->copy()->endOfMonth()->toDateString();
@@ -226,20 +238,26 @@ class AdminDashboardController extends Controller
             $type === 3 && $booking->whereYear('car_booking.pickup_date_time', now()->year);
             $type === 4 && $booking->whereYear('tour_booking.start_date', now()->year);
 
-            $customer->whereYear('customer.created_at', now()->year);
+            if ($type === 1 || $type === 3) {
+                $partner->whereYear('created_at', now()->year);
+            }
+
             $LastFromFilter = Carbon::now()->subYear();
             $firstDate = $LastFromFilter->copy()->startOfYear()->toDateString();
             $endDate = $LastFromFilter->copy()->endOfYear()->toDateString();
         }
 
-        return ResultHelpers::success($booking->get(), 200, true);
         $type === 1 &&  $totalPrice = $booking->sum('price_amount');
         $type === 3 && $totalPrice = $booking->sum('total_price');
         $type === 4 &&  $totalPrice = $booking->sum('total_price');
 
-        $data['earning_summary'] = $totalPrice > 0 ? round($totalPrice, 2) : 0;
+
+        $type !== 2 &&  $data['earning_summary'] = $totalPrice > 0 ? round($totalPrice, 2) : 0;
         $data['total_booking'] = $booking->count();
-        $data['active_user'] = $customer->count();
+
+        if ($type === 1 || $type === 3) {
+            $data['partner_active'] = $partner->count();
+        }
 
         $hotelBookingLast = HotelBooking::where('soft_delete', 0)
             ->where('status', '<', 4)
@@ -265,12 +283,12 @@ class AdminDashboardController extends Controller
             ->whereDate('created_at', $firstDate)
             ->whereDate('created_at', $endDate);
 
-        if($type === 1){
+        if ($type === 1) {
             $totalEarnings = $hotelBookingLast->sum('price_amount');
         } else if ($type === 3) {
-            $totalEarnings = $hotelBookingLast->sum('total_price');
+            $totalEarnings = $carBookingLast->sum('total_price');
         } else if ($type === 4) {
-            $totalEarnings = $hotelBookingLast->sum('total_price');
+            $totalEarnings = $tourBookingLast->sum('total_price');
         } else {
             $totalEarnings = 0;
         }
@@ -288,55 +306,88 @@ class AdminDashboardController extends Controller
         $end_date_month = (clone $start_date_month)->endOfMonth();
         $weeks = [];
 
-        while ($start_date_month->lte($end_date_month)) {
-            $week['start'] = $start_date_month->toDateTimeString();
-            $week['end'] = (clone $start_date_month)->endOfWeek()->toDateTimeString();
-            $weeks[] = $week;
-            $start_date_month->addWeek()->startOfWeek();
+        if ($filter === 3) {
+            while ($start_date_month->lte($end_date_month)) {
+                $week['start'] = $start_date_month->toDateTimeString();
+                $week['end'] = (clone $start_date_month)->endOfWeek()->toDateTimeString();
+                $weeks[] = $week;
+                $start_date_month->addWeek()->startOfWeek();
+            }
+
+            $earningMonthlyOverview = [];
+            foreach ($weeks as $weekKey => $week) {
+                if ($type === 1) {
+                    $currentBooking =  HotelBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('checkin', '>=', $week['start'])
+                        ->whereDate('checkin', '<=', $week['end'])
+                        ->count();
+                } else if ($type === 2) {
+                    $currentBooking = FlightBooking::where('soft_delete', 0)
+                        ->whereDate('created_at', '>=', $week['start'])
+                        ->whereDate('created_at', '<=', $week['end'])
+                        ->count();
+                } else if ($type === 3) {
+                    $currentBooking = CarBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('pickup_date_time', '>=', $week['start'])
+                        ->whereDate('pickup_date_time', '<=', $week['end'])
+                        ->count();
+                } else if ($type === 4) {
+                    $currentBooking = TourBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('start_date', '>=', $week['start'])
+                        ->whereDate('start_date', '<=', $week['end'])
+                        ->count();
+                }
+
+                array_push($earningMonthlyOverview, ["week_" . $weekKey + 1 => $currentBooking]);
+            }
+            $data['earning_overview'] = $earningMonthlyOverview;
         }
 
-        $bookingBar = [];
-        foreach ($weeks as $weekKey => $week) {
-            $hotelBookingCurentMonth =  HotelBooking::where('soft_delete', 0)
-                ->where('status', '<', 4)
-                ->whereDate('checkin', '>=', $week['start'])
-                ->whereDate('checkin', '<=', $week['end'])
-                ->count();
+        if ($filter === 4) {
+            $earningYearlyOverview = [
+                'January' =>  '',
+                'February' => '',
+                'March' => '',
+                'April' => '',
+                'May' => '',
+                'June' => '',
+                'July' => '',
+                'August' => '',
+                'September' => '',
+                'October' => '',
+                'November' => '',
+                'December' => ''
+            ];
 
-            array_push($bookingBar, ["week_" . $weekKey + 1 => $hotelBookingCurentMonth]);
+            foreach ($earningYearlyOverview as $month => $value) {
+                $monthNumber = array_search($month, array_keys($earningYearlyOverview)) + 1;
+
+                if ($type === 1) {
+                    $monthBooking = HotelBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereYear('checkin', now()->year)
+                        ->whereMonth('checkin', $monthNumber)
+                        ->sum('price_amount');
+                } else if ($type === 3) {
+                    $monthBooking = CarBooking::where('soft_delete', 0)
+                        ->whereYear('pickup_date_time', now()->year)
+                        ->whereMonth('pickup_date_time', $monthNumber)
+                        ->sum('total_price');
+                } else if ($type === 4) {
+                    $monthBooking = TourBooking::where('soft_delete', 0)
+                        ->whereYear('start_date', now()->year)
+                        ->whereMonth('start_date', $monthNumber)
+                        ->sum('total_price');
+                }
+
+                $type !== 2 && $earningYearlyOverview[$month] = round($monthBooking, 2);
+            }
+
+            $data['earning_overview'] = $earningYearlyOverview;
         }
-
-        $data['booking_bar_chart'] = $bookingBar;
-
-
-        $earning_overview = [
-            'January' =>  '',
-            'February' => '',
-            'March' => '',
-            'April' => '',
-            'May' => '',
-            'June' => '',
-            'July' => '',
-            'August' => '',
-            'September' => '',
-            'October' => '',
-            'November' => '',
-            'December' => ''
-        ];
-
-        foreach ($earning_overview as $month => $value) {
-            $monthNumber = array_search($month, array_keys($earning_overview)) + 1;
-
-            $total_booking_hotel = HotelBooking::where('soft_delete', 0)
-                ->where('status', '<', 4)
-                ->whereYear('created_at', now()->year)
-                ->whereMonth('created_at', $monthNumber)
-                ->sum('price_amount');
-
-            $earning_overview[$month] = round($total_booking_hotel, 2);
-        }
-
-        $data['earning_overview'] = $earning_overview;
 
         return ResultHelpers::success($data, 200, true);
     }
