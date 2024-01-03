@@ -518,7 +518,6 @@ class AdminDashboardController extends Controller
 
     public function customerSatisfaction()
     {
-
         $totalHotelReview = HotelReview::groupBy('id_customer')->pluck('star');
         $totalCarReview = CarReview::groupBy('id_customer')->pluck('star');
         $performanceScore = (round($totalHotelReview->merge($totalCarReview)->avg(), 2) / 5) * 10;
