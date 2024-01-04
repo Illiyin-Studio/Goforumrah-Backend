@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 
 use App\Models\Hotel;
 use App\Models\HotelBusiness;
+use App\Models\HotelPhoto;
 
 class HotelAccountMenuController extends Controller
 {
@@ -225,6 +226,14 @@ class HotelAccountMenuController extends Controller
             $id_hotel_business && $query->where('id_hotel_business', $id_hotel_business);
         })->first();
 
+        $hotel_photos = HotelPhoto::where('soft_delete', 0)->where('id_hotel', $data->id_hotel)->select('photo')->get();
+        $data['hotel_photos'] = $hotel_photos;
+
+        foreach($hotel_photos as $photo){
+          $photo = $photo && strpos($photo, 'http') === 0
+                ? $photo
+                : ($photo !== null ? Storage::disk('public')->url($photo) : null);
+        }
         if (!$data) return ResultHelpers::errors('Data hotel not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
