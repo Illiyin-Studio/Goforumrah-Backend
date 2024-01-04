@@ -168,7 +168,7 @@ class AdminCarBookingController extends Controller
     /**
      * @OA\Post(
      *      path="/admin-car-booking/booking-details",
-     *      operationId="adminCarBookingDetails",
+     *      operationId="adminCarBookingDetails",`
      *      tags={"Admin Car Booking"},
      *      summary="admin car booking details",
      *      description="Returns admin car booking details",
@@ -211,7 +211,10 @@ class AdminCarBookingController extends Controller
         if (!$id_car_booking) return ResultHelpers::errors('id_car_booking is required', 400, false);
 
         $carBooking = CarBooking::where('car_booking.soft_delete', 0)
-            ->leftJoin('car_business_fleet_photo', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
+            ->leftJoin('car_business_fleet_photo', function ($join) {
+                $join->on('car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
+                    ->where('car_business_fleet_photo.soft_delete', 0);
+            })
             ->rightJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet')
             ->rightJoin('car_business_location', 'car_business_fleet.id_car_business', '=', 'car_business_location.id_car_business')
             ->select([
@@ -241,8 +244,8 @@ class AdminCarBookingController extends Controller
 
         if ($carBooking->photo) {
             $carBooking->photo = $carBooking->photo && strpos($carBooking->photo, 'http') === 0
-            ? $carBooking->photo
-            : ($carBooking->photo !== null ? Storage::disk('public')->url($carBooking->photo) : null);
+                ? $carBooking->photo
+                : ($carBooking->photo !== null ? Storage::disk('public')->url($carBooking->photo) : null);
         }
 
         $customer = CustomerPersonal::where('soft_delete', 0)
