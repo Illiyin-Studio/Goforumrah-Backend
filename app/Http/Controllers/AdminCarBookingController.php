@@ -168,7 +168,7 @@ class AdminCarBookingController extends Controller
     /**
      * @OA\Post(
      *      path="/admin-car-booking/booking-details",
-     *      operationId="adminCarBookingDetails",`
+     *      operationId="adminCarBookingDetails",
      *      tags={"Admin Car Booking"},
      *      summary="admin car booking details",
      *      description="Returns admin car booking details",
