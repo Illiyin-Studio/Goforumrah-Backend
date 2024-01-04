@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Carbon\Carbon;
-
 use App\Models\CarBusiness;
+
 use App\Models\CarBusinessFleet;
 use App\Models\CarBooking;
+use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarReview;
+use Illuminate\Support\Facades\Storage;
 
 class CarBusinessDashboardController extends Controller
 {
@@ -61,6 +63,12 @@ class CarBusinessDashboardController extends Controller
         if ($car_business->new_reservation == 1) $data['new_reservation'] = true;
         else $data['new_reservation'] = false;
 
+        $car_company = CarBusinessCompanyDetails::where('id_car_business', $car_business->id_car_business)->select([
+            'id_car_business_company_details',
+            'id_car_business',
+            'company_name',
+        ])->first();
+
         $now = Carbon::now();
         $first_year = $now->copy()->firstOfYear();
         $car_booking_overview = [];
@@ -109,6 +117,10 @@ class CarBusinessDashboardController extends Controller
             ->limit(10)
             ->avg('star');
 
+        $data['car_company'] = $car_company;
+        $data['car_company']['photo'] = $car_business->profile_photo && strpos($car_business->profile_photo, 'http') === 0
+        ? $car_business->profile_photo
+        : ($car_business->profile_photo !== null ? Storage::disk('public')->url($car_business->profile_photo) : null);
         $data['overview'] = $car_booking_overview;
         $data['total_car'] = $total_car;
         $data['total_rented'] = $total_rented;
