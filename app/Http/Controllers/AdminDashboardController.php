@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
 use App\Models\CarBusiness;
+use App\Models\CarBusinessFleet;
 use App\Models\CarReview;
 use App\Models\Customer;
 use App\Models\Hotel;
@@ -13,6 +14,7 @@ use App\Models\HotelReview;
 use App\Models\FlightBooking;
 use App\Models\HotelBusiness;
 use App\Models\TourBooking;
+use App\Models\TourReview;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -301,6 +303,52 @@ class AdminDashboardController extends Controller
         $totalCustomer = $customerLast->count();
         $data['active_user_percentage'] =  $totalCustomer !== 0 ? round((($data['active_user'] - $totalCustomer) / $totalCustomer) * 100, 2) : 0;
 
+        if ($filter === 2) {
+            $start_date_week = Carbon::now()->startOfWeek();
+            $end_date_week = Carbon::now()->endOfWeek();
+            $days = [];
+
+            while ($start_date_week->lte($end_date_week)) {
+                $day['start'] = $start_date_week->toDateString();
+                $day['end'] = $start_date_week->copy()->endOfDay()->toDateString();
+                $days[] = $day;
+                $start_date_week->addDay();
+            }
+
+            $dailyOverview = [];
+
+            foreach ($days as $dayKey => $day) {
+                if ($type === 1) {
+                    $currentBooking = HotelBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('checkin', '>=', $day['start'])
+                        ->whereDate('checkin', '<=', $day['end'])
+                        ->count();
+                } else if ($type === 2) {
+                    $currentBooking = FlightBooking::where('soft_delete', 0)
+                        ->whereDate('created_at', '>=', $day['start'])
+                        ->whereDate('created_at', '<=', $day['end'])
+                        ->count();
+                } else if ($type === 3) {
+                    $currentBooking = CarBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('pickup_date_time', '>=', $day['start'])
+                        ->whereDate('pickup_date_time', '<=', $day['end'])
+                        ->count();
+                } else if ($type === 4) {
+                    $currentBooking = TourBooking::where('soft_delete', 0)
+                        ->where('status', '<', 4)
+                        ->whereDate('start_date', '>=', $day['start'])
+                        ->whereDate('start_date', '<=', $day['end'])
+                        ->count();
+                }
+
+                array_push($dailyOverview, ["day_" . ($dayKey + 1) => $currentBooking]);
+            }
+
+            $data['earning_overview'] = $dailyOverview;
+        }
+
         //earning perweeks current month
         $start_date_month = Carbon::now()->startOfMonth();
         $end_date_month = (clone $start_date_month)->endOfMonth();
@@ -457,7 +505,7 @@ class AdminDashboardController extends Controller
             ];
         } else if ($type === 3) {
             $dataType = [
-                'modelName' => CarBusiness::class,
+                'modelName' => CarBusinessFleet::class,
                 'date' => 'created_at',
                 'modelBookingName' => CarBooking::class,
                 'dateBooking' => 'pickup_date_time',
@@ -465,25 +513,14 @@ class AdminDashboardController extends Controller
             ];
         }
 
-        $data['total_properties'] = $dataType['modelName']::where('soft_delete', 0)
-            ->whereYear($dataType['date'], now()->year)
-            ->whereMonth($dataType['date'], now()->month)->count();
+        $data['total_properties'] = $dataType['modelName']::where('soft_delete', 0)->count();
 
-        $data['new_booking'] = $dataType['modelBookingName']::where('soft_delete', 0)
-            ->where('status', '<', 4)
-            ->whereYear($dataType['dateBooking'], now()->year)
-            ->whereMonth($dataType['dateBooking'], now()->month)->count();
+        $data['new_booking'] = $dataType['modelBookingName']::where('soft_delete', 0)->where('status', '<', 4)->count();
 
-        $data['transaction'] = $dataType['modelBookingName']::where('soft_delete', 0)
-            ->where('status', '<', 4)
-            ->whereYear($dataType['dateBooking'], now()->year)
-            ->whereMonth($dataType['dateBooking'], now()->month)->sum($dataType['priceField']);
+        $data['transaction_revenue'] = $dataType['modelBookingName']::where('soft_delete', 0)
+            ->where('status', '<', 4)->sum($dataType['priceField']);
 
-
-        $data['new_customer'] = Customer::where('soft_delete', 0)
-            ->where('type_customer', 1)
-            ->whereYear('created_at', now()->year)
-            ->whereMonth('created_at', now()->month)->count();
+        $data['new_customer'] = Customer::where('soft_delete', 0)->where('type_customer', 1)->count();
 
 
         return ResultHelpers::success($data, 200, true);
@@ -518,19 +555,20 @@ class AdminDashboardController extends Controller
 
     public function customerSatisfaction()
     {
-        
-        $totalHotelReview = HotelReview::groupBy('id_customer')->pluck('star');
-        $totalCarReview = CarReview::groupBy('id_customer')->pluck('star');
-        $performanceScore = (round($totalHotelReview->merge($totalCarReview)->avg(), 2) / 5) * 10;
+
+        $totalHotelReview = HotelReview::pluck('star');
+        $totalCarReview = CarReview::pluck('star');
+        $totalTourReview = TourReview::pluck('star');
+        $performanceScore = (round($totalHotelReview->merge($totalCarReview)->merge($totalTourReview)->avg(), 2) / 5) * 10;
 
         $data['performance_score'] = $performanceScore;
 
-        $lastTotalHotelReview = HotelReview::groupBy('id_customer')
-            ->whereYear('created_at', now()->year)
+        $lastTotalHotelReview = HotelReview::
+            whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())
             ->pluck('star');
-        $LastTotalCarReview = CarReview::groupBy('id_customer')
-            ->whereYear('created_at', now()->year)
+        $LastTotalCarReview = CarReview::
+            whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())
             ->pluck('star');
 
@@ -543,38 +581,38 @@ class AdminDashboardController extends Controller
             ->where('type_customer', 1)
             ->count();
 
-        $carReviewExcellent = CarReview::where('star', 5)->groupBy('id_customer')->count();
-        $hotelReviewExcellent = HotelReview::where('star', 5)->groupBy('id_customer')->count();
+        $carReviewExcellent = CarReview::where('star', 5)->count();
+        $hotelReviewExcellent = HotelReview::where('star', 5)->count();
 
         $data['excellent_customer'] = $carReviewExcellent + $hotelReviewExcellent;
         $data['excellent_customer_percentage'] = round(($data['excellent_customer'] / $customer) * 100, 2);
 
-        $carReviewVeryGood = CarReview::whereBetween('star', [4, 5])->groupBy('id_customer')->count();
-        $hotelReviewVeryGood = HotelReview::whereBetween('star', [4, 5])->groupBy('id_customer')->count();
+        $carReviewVeryGood = CarReview::whereBetween('star', [4, 5])->count();
+        $hotelReviewVeryGood = HotelReview::whereBetween('star', [4, 5])->count();
 
         $data['very_good_customer'] = $carReviewVeryGood + $hotelReviewVeryGood;
         $data['very_good_customer_percentage'] = round(($data['very_good_customer'] / $customer) * 100, 2);
-
-        $carReviewGood = CarReview::whereBetween('star', [3, 4])->groupBy('id_customer')->count();
-        $hotelReviewGood = HotelReview::whereBetween('star', [3, 4])->groupBy('id_customer')->count();
+        
+        $carReviewGood = CarReview::whereBetween('star', [3, 4])->count();
+        $hotelReviewGood = HotelReview::whereBetween('star', [3, 4])->count();
 
         $data['good_customer'] = $carReviewGood + $hotelReviewGood;
         $data['good_customer_percentage'] = round(($data['good_customer'] / $customer) * 100, 2);
 
-        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
-        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->count();
+        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->count();
 
         $data['poor_customer'] = $carReviewPoor + $hotelReviewPoor;
         $data['poor_customer_percentage'] = round(($data['poor_customer'] / $customer) * 100, 2);
 
-        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
-        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->groupBy('id_customer')->count();
+        $carReviewPoor = CarReview::whereBetween('star', [2, 3])->count();
+        $hotelReviewPoor = HotelReview::whereBetween('star', [2, 3])->count();
 
         $data['poor_customer'] = $carReviewPoor + $hotelReviewPoor;
         $data['poor_customer_percentage'] = round(($data['poor_customer'] / $customer) * 100, 2);
 
-        $carReviewVeryPoor = CarReview::whereBetween('star', [0, 2])->groupBy('id_customer')->count();
-        $hotelReviewVeryPoor = HotelReview::whereBetween('star', [0, 2])->groupBy('id_customer')->count();
+        $carReviewVeryPoor = CarReview::whereBetween('star', [0, 2])->count();
+        $hotelReviewVeryPoor = HotelReview::whereBetween('star', [0, 2])->count();
 
         $data['very_poor_customer'] = $carReviewVeryPoor + $hotelReviewVeryPoor;
         $data['very_poor_customer_percentage'] = ($data['very_poor_customer'] > 0 && $customer > 0) ? round(($data['very_poor_customer'] / $customer) * 100, 2) : 0;
