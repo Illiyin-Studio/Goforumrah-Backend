@@ -1046,6 +1046,10 @@
                                         "type": "integer",
                                         "example": null
                                     },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "hello customer"
+                                    },
                                     "show_per_page": {
                                         "type": "integer",
                                         "example": "10"
