@@ -101,6 +101,7 @@ class AdminCarBusinessController extends Controller
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="soft_delete", type="int", example=0),
+     *              @OA\Property(property="sort", type="string", example="desc"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -129,13 +130,15 @@ class AdminCarBusinessController extends Controller
             'status',
             'soft_delete',
             'show_per_page',
+            'sort',
             'search'
         ]);
 
         $search = $requestData['search'] ?? null;
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
-        $soft_delete = $reuquestData['soft_delete'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = CarBusiness::where(function ($q) use ($status, $soft_delete) {
@@ -179,7 +182,9 @@ class AdminCarBusinessController extends Controller
             });
         }
 
-        $data = $data->paginate($show_per_page);
+        $data = $data
+            ->orderBy('car_business.id_car_business', $sort)
+            ->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
             $last_active = AuthenticationToken::where('soft_delete', 0)

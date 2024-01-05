@@ -98,6 +98,7 @@ class AdminHotelBusinessController extends Controller
      *              @OA\Property(property="status", type="int", example=null),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *              @OA\Property(property="filter", type="int", example="1"),
+     *              @OA\Property(property="sort", type="string", example="asc"),
      *              @OA\Property(property="search", type="string", example="Sheraton"),
      *          )
      *      ),
@@ -126,6 +127,7 @@ class AdminHotelBusinessController extends Controller
             'status',
             'show_per_page',
             'filter',
+            'sort',
             'search'
         ]);
 
@@ -133,6 +135,7 @@ class AdminHotelBusinessController extends Controller
         $show_per_page = $requestData['show_per_page'] ?? 10;
         $filter  = $requestData['filter'] ?? 1;
         $search = $requestData['search'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
         $status = $requestData['status'];
 
         $data = Hotel::where(function ($q) use ($status, $soft_delete) {
@@ -194,6 +197,7 @@ class AdminHotelBusinessController extends Controller
                 'hotel_facilities.facilities',
                 DB::raw('AVG(hotel_review.star) AS customer_rating')
             ])->groupBy('hotel.id_hotel')
+            ->orderBy('hotel.id_hotel', $sort)
             ->paginate($show_per_page);
 
         foreach ($data as $key => $value) {
