@@ -437,6 +437,41 @@ class AdminDashboardController extends Controller
             $data['earning_overview'] = $earningYearlyOverview;
         }
 
+        // bar chart last 6 month
+        $currentMonth = Carbon::now()->startOfMonth();
+        $sixMonthsAgo = $currentMonth->copy()->subMonths(6)->startOfMonth();
+
+        $months = [];
+        $currentDate = $sixMonthsAgo->copy();
+
+        while ($currentDate->lte($currentMonth)) {
+            $months[$currentDate->format('F')] = $currentDate->copy();
+            $currentDate->addMonth();
+        }
+
+        foreach ($months as $key => $month) {
+
+            if ($type === 1) {
+                $bookingData = HotelBooking::where('checkin', '>=', $month)
+                    ->whereDate('checkin', '<=', $month)->count();
+                $months[$key] =  $bookingData;
+            } else if ($type === 2) {
+                $bookingData = FlightBooking::where('created_at', '>=', $month)
+                    ->whereDate('created_at', '<=', $month)->count();
+                $months[$key] =  $bookingData;
+            } else if ($type === 3) {
+                $bookingData = CarBooking::where('pickup_date_time', '>=', $month)
+                    ->whereDate('pickup_date_time', '<=', $month)->count();
+                $months[$key] =  $bookingData;
+            }else if ($type === 4){
+                $bookingData = TourBooking::where('start_date', '>=', $month)
+                    ->whereDate('start_date', '<=', $month)->count();
+                $months[$key] =  $bookingData;
+            }
+        }
+
+        $data['earning_bar_chart'] = $months;
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -563,12 +598,10 @@ class AdminDashboardController extends Controller
 
         $data['performance_score'] = $performanceScore;
 
-        $lastTotalHotelReview = HotelReview::
-            whereYear('created_at', now()->year)
+        $lastTotalHotelReview = HotelReview::whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())
             ->pluck('star');
-        $LastTotalCarReview = CarReview::
-            whereYear('created_at', now()->year)
+        $LastTotalCarReview = CarReview::whereYear('created_at', now()->year)
             ->whereMonth('created_at', Carbon::now()->subMonth())
             ->pluck('star');
 
@@ -592,7 +625,7 @@ class AdminDashboardController extends Controller
 
         $data['very_good_customer'] = $carReviewVeryGood + $hotelReviewVeryGood;
         $data['very_good_customer_percentage'] = round(($data['very_good_customer'] / $customer) * 100, 2);
-        
+
         $carReviewGood = CarReview::whereBetween('star', [3, 4])->count();
         $hotelReviewGood = HotelReview::whereBetween('star', [3, 4])->count();
 
