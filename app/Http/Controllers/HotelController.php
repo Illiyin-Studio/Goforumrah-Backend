@@ -491,7 +491,7 @@ class HotelController extends Controller
                         }
                     }
                 } catch (\Throwable $th) {
-                    throw $th;
+                    // throw $th;
                     $value['bookingdotcom_price'] = null;
                 }
             }else{
