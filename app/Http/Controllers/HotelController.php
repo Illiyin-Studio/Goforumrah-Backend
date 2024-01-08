@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Http;
 
 use App\Models\Hotel;
 use App\Models\HotelCategory;
@@ -19,6 +20,7 @@ use App\Models\HotelBed;
 use App\Models\HotelBooking;
 use App\Models\HotelAvailability;
 use App\Models\HotelReview;
+use App\Models\HotelTermsPayment;
 
 use App\Imports\HotelsImport;
 
@@ -445,6 +447,7 @@ class HotelController extends Controller
             ->where('hotel.soft_delete', 0)
             ->select([
                 'hotel.id_hotel',
+                'hotel.hotel_id_bdc',
                 'hotel.property_name',
                 'hotel.description',
                 'hotel.star_rating',
@@ -463,6 +466,36 @@ class HotelController extends Controller
             ->orderBy($order_column, $order_type)
             ->groupBy('hotel.id_hotel')
             ->paginate($show_per_page);
+
+        $hotel_terms_payment = HotelTermsPayment::first();
+        if(!$hotel_terms_payment) {
+            $hotel_terms_payment = new HotelTermsPayment();
+            $hotel_terms_payment->save();
+        }
+        $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
+
+        foreach ($data as $key => $value) {
+            if($value->hotel_id_bdc){
+                try {
+                    $response = Http::withHeaders([
+                        'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                        'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$number_of_person.'&currency=USD&checkin_date='.$check_in.'&hotel_id='.$value->hotel_id_bdc.'&locale=en-gb&checkout_date='.$check_out);
+                    
+                    $result = json_decode($response->getBody());
+
+                    if($result[0]->block[0]->price_breakdown->all_inclusive_price != 0){
+                        $value['price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
+                        $value['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
+                    }
+                } catch (\Throwable $th) {
+                    //throw $th;
+                    $value['bookingdotcom_price'] = null;
+                }
+            }else{
+                $value['bookingdotcom_price'] = null;
+            }
+        }
 
         return ResultHelpers::success($data, 200, true);
     }
@@ -655,7 +688,7 @@ class HotelController extends Controller
         ]);
 
         $id_hotel = $requestData['id_hotel'] ?? null;
-        $adult_count = $requestData['adult_count'] ?? 0;
+        $adult_count = $requestData['adult_count'] ?? 1;
         $children_count = $requestData['children_count'] ?? 0;
         $check_in = $requestData['check_in'] ?? null;
         $check_out = $requestData['check_out'] ?? null;
@@ -679,6 +712,7 @@ class HotelController extends Controller
             ->where('hotel.id_hotel', $id_hotel)
             ->select([
                 'hotel.id_hotel',
+                'hotel.hotel_id_bdc',
                 'hotel.property_name',
                 'hotel.description',
                 'hotel.star_rating',
@@ -715,6 +749,13 @@ class HotelController extends Controller
                 'number_of_room',
             ]);
 
+        $hotel_terms_payment = HotelTermsPayment::first();
+        if(!$hotel_terms_payment) {
+            $hotel_terms_payment = new HotelTermsPayment();
+            $hotel_terms_payment->save();
+        }
+        $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
+
         foreach ($hotel_layout as $key => $value) {
             $bed_layout = HotelBed::where('id_hotel_layout', $value->id_hotel_layout)
                 ->where('soft_delete', 0)
@@ -748,6 +789,33 @@ class HotelController extends Controller
             $value['bed_layout'] = $bed_layout;
             $value['available_room'] = $available_room;
             $value['booking_ready'] = $booking_ready;
+
+            if($data->hotel_id_bdc){
+                try {
+                    $response = Http::withHeaders([
+                        'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                        'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$adult_count.'&currency=USD&checkin_date='.$check_in.'&hotel_id='.$data->hotel_id_bdc.'&locale=en-gb&checkout_date='.$check_out);
+                    
+                    $result = json_decode($response->getBody());
+    
+                    $validate_bdc = false;
+                    foreach ($result[0]->block as $key_bdc => $value_bdc) {
+                        if($value_bdc->name_without_policy == $value->room_type){
+                            $validate_bdc = true;
+                            $value['price'] = round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
+                            $value['bookingdotcom_price'] = round($value_bdc->price_breakdown->all_inclusive_price, 2);
+                        }
+
+                        if($key_bdc === (count($result[0]->block) - 1)){
+                            if(!$validate_bdc) $value['bookingdotcom_price'] = null;
+                        }
+                    }
+                } catch (\Throwable $th) {
+                    //throw $th;
+                    $value['bookingdotcom_price'] = null;
+                }
+            }
         }
 
         $hotel_facilities = HotelFacilities::where('id_hotel', $id_hotel)
