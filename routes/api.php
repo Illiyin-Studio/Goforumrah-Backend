@@ -59,6 +59,7 @@ use App\Http\Controllers\JobCategoriesController;
 use App\Http\Controllers\JobController;
 use App\Http\Controllers\tourPackageController;
 use App\Http\Controllers\mailchimpController;
+use App\Http\Controllers\BookingDotComController;
 
 /*
 |--------------------------------------------------------------------------
@@ -416,6 +417,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
+   
+    // Booking.com Rapid-API
+    Route::post('/booking-dot-com/hotels/synchronize', [BookingDotComController::class, 'hotelsSynchronize'])->name('booking-dot-com--hotels-synchronize');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
