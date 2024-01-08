@@ -141,6 +141,7 @@ class AdminHotelBookingController extends Controller
      *              @OA\Property(property="search", type="string", example="hotel"),
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example="1"),
+     *              @OA\Property(property="sort", type="string", example="desc"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -169,12 +170,14 @@ class AdminHotelBookingController extends Controller
             'search',
             'status',
             'filter',
+            'sort',
             'show_per_page'
         ]);
 
         $search = $requestData['search'] ?? null;
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = HotelBooking::where('hotel_booking.soft_delete', 0);
@@ -220,8 +223,8 @@ class AdminHotelBookingController extends Controller
                 'hotel_booking.reservation_status',
                 DB::raw('(SELECT SUM(number_of_room) FROM hotel_layout WHERE id_hotel = hotel.id_hotel) as total_room')
             ])
-            ->latest('hotel_booking.updated_at')
-            ->groupBy('id_hotel_booking');
+            ->orderBy('hotel_booking.id_hotel_booking', $sort)
+            ->groupBy('hotel_booking.id_hotel_booking');
         $data = $data->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);

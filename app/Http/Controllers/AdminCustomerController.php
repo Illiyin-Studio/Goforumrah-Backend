@@ -90,6 +90,7 @@ class AdminCustomerController extends Controller
      *              type="object",
      *              @OA\Property(property="filter", type="int", example=1),
      *              @OA\Property(property="status", type="int", example=null),
+     *              @OA\Property(property="search", type="string", example="hello customer"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -116,36 +117,50 @@ class AdminCustomerController extends Controller
         $requestData = $request->only([
             'filter',
             'status',
+            'search',
             'show_per_page',
         ]);
 
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
+        $search = $requestData['search'] ?? null;
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = Customer::where(function ($q) use ($status) {
+            $q->where('customer.soft_delete',0);
             $status && $q->where('customer.status', $status);
         })
             ->with(['CustomerPersonal'])
+            ->rightJoin('customer_personal', 'customer.id_customer', '=','customer_personal.id_customer')
             ->select([
-                'id_customer',
-                'type_login',
-                'agency_name',
-                'status',
-                'soft_delete',
+                'customer.id_customer',
+                'customer.type_login',
+                'customer.agency_name',
+                'customer.status',
+                'customer.soft_delete',
             ]);
 
         if ($filter) {
             if ($filter === 1) {
-                $data->whereDate('updated_at', now());
+                $data->whereDate('customer.updated_at', now());
             } else if ($filter === 2) {
-                $data->whereBetween('updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                $data->whereBetween('customer.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
             } else if ($filter === 3) {
-                $data->whereYear('updated_at', now()->year)
-                    ->whereMonth('updated_at', now()->month);
+                $data->whereYear('customer.updated_at', now()->year)
+                    ->whereMonth('customer.updated_at', now()->month);
             }
         }
 
+        if($search){
+            $data->where(function($query) use ($search){
+                $query->where('customer.agency_name' , 'LIKE', "%$search%")
+                ->orWhere('customer_personal.fullname','LIKE', "%$search%")
+                ->orWhere('customer_personal.email','LIKE', "%$search%")
+                ->orWhere('customer_personal.phone','LIKE', "%$search%")
+                ->orWhere('customer_personal.country','LIKE', "%$search%")
+                ->orWhere('customer_personal.address','LIKE', "%$search%");
+            });
+        }
         $data = $data->paginate($show_per_page);
 
         foreach ($data as $key => $value) {

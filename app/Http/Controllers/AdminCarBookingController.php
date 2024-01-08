@@ -87,6 +87,7 @@ class AdminCarBookingController extends Controller
      *              @OA\Property(property="search", type="int", example="makkah"),
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="status", type="int", example="1"),
+     *              @OA\Property(property="sort", type="string", example="desc"),
      *              @OA\Property(property="show_per_page", type="int", example="10"),
      *          )
      *      ),
@@ -115,12 +116,14 @@ class AdminCarBookingController extends Controller
             'status',
             'filter',
             'show_per_page',
+            'sort',
             'search'
         ]);
 
         $filter = $requestData['filter'] ?? null;
         $status = $requestData['status'] ?? null;
         $search = $requestData['search'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
         $show_per_page = $requestData['show_per_page'] ?? 10;
 
         $data = CarBooking::where('car_booking.soft_delete', 0)
@@ -159,7 +162,9 @@ class AdminCarBookingController extends Controller
             'car_booking.dropoff',
             'car_booking.dropoff_date_time',
             'car_booking.status'
-        ])->paginate($show_per_page);
+        ])
+        ->orderBy('car_booking.id_car_booking', $sort)
+        ->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
     }

@@ -228,6 +228,10 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "desc"
+                                    },
                                     "show_per_page": {
                                         "type": "integer",
                                         "example": "10"
@@ -402,6 +406,10 @@
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": 0
+                                    },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "desc"
                                     },
                                     "show_per_page": {
                                         "type": "integer",
@@ -1045,6 +1053,10 @@
                                     "status": {
                                         "type": "integer",
                                         "example": null
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "hello customer"
                                     },
                                     "show_per_page": {
                                         "type": "integer",
@@ -1781,6 +1793,10 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "desc"
+                                    },
                                     "show_per_page": {
                                         "type": "integer",
                                         "example": "10"
@@ -1955,6 +1971,10 @@
                                     "filter": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "asc"
                                     },
                                     "search": {
                                         "type": "string",
