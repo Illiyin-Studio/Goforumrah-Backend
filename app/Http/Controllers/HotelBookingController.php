@@ -170,6 +170,31 @@ class HotelBookingController extends Controller
             $booking_days = $checkout_date->diffInDays($checkin_date);
 
             $hotel_price = $booking_days * $hotel_layout->price;
+
+            $hotel_terms_payment = HotelTermsPayment::first();
+            if(!$hotel_terms_payment) {
+                $hotel_terms_payment = new HotelTermsPayment();
+                $hotel_terms_payment->save();
+            }
+            $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
+
+            try {
+                $response = Http::withHeaders([
+                    'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                    'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$adult_count.'&currency=USD&checkin_date='.$check_in.'&hotel_id='.$hotel->hotel_id_bdc.'&locale=en-gb&checkout_date='.$check_out);
+                
+                $result = json_decode($response->getBody());
+
+                foreach ($result[0]->block as $key_bdc => $value_bdc) {
+                    if($value_bdc->name_without_policy == $hotel_layout->room_type){
+                        $hotel_price = round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
+                    }
+                }
+            } catch (\Throwable $th) {
+                // throw $th;
+            }
+
             $data->price_amount = $hotel_price;
 
             $booked_room_count = HotelBooking::whereDate('checkout', $checkin_date->format('Y-m-d'))
