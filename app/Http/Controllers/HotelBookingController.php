@@ -15,6 +15,7 @@ use App\Models\HotelFacilities;
 use App\Models\HotelAmenities;
 use App\Models\HotelBookingPayment;
 use App\Models\HotelBookingSpecialRequest;
+use App\Models\HotelTermsPayment;
 
 class HotelBookingController extends Controller
 {
