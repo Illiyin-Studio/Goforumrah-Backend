@@ -484,12 +484,14 @@ class HotelController extends Controller
                     
                     $result = json_decode($response->getBody());
 
-                    if($result[0]->block[0]->price_breakdown->all_inclusive_price != 0){
-                        $value['price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
-                        $value['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
+                    if(count($result[0]->block)){
+                        if($result[0]->block[0]->price_breakdown->all_inclusive_price != 0){
+                            $value['price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
+                            $value['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
+                        }
                     }
                 } catch (\Throwable $th) {
-                    //throw $th;
+                    throw $th;
                     $value['bookingdotcom_price'] = null;
                 }
             }else{
