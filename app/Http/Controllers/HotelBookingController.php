@@ -204,7 +204,7 @@ class HotelBookingController extends Controller
                     }
                 }
             } catch (\Throwable $th) {
-                throw $th;
+                // throw $th;
             }
 
             $data->price_amount = $hotel_price;
