@@ -3478,6 +3478,47 @@
                 }
             }
         },
+        "/booking-dot-com/hotels/synchronize": {
+            "post": {
+                "tags": [
+                    "Booking Dot Com - Rapid API"
+                ],
+                "summary": "Synchronize all hotel data",
+                "description": "Returns all hotel Data",
+                "operationId": "synchronizeHotelsBookingDotCom",
+                "requestBody": {
+                    "description": "<b>Note:</b> page (each page is retrieve 500 data) default: 0 for only retrieve 500 data hotels",
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "page": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-brands/store": {
             "post": {
                 "tags": [
