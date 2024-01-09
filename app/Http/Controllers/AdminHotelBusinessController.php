@@ -515,12 +515,20 @@ class AdminHotelBusinessController extends Controller
             $data = [];
 
             for ($i = 0; $i < 7; $i++) {
+
+                $total_booking = HotelBooking::where('soft_delete', 0)
+                ->where('id_hotel', $hotel->id_hotel)
+                ->where('status', 2)
+                ->whereDate('created_at', $day_now)
+                ->count();
+
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
                     ->whereDate('created_at', $day_now)
                     ->sum('price_amount');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = $day_now->copy()->format('D');
                 $data_month['label_number'] = ($i + 1);
@@ -539,6 +547,13 @@ class AdminHotelBusinessController extends Controller
                 if ($i == 1) $start_week = $now->copy()->firstOfMonth();
                 if ($i == $total_header) $end_week = $now->copy()->endOfMonth();
 
+                $total_booking = HotelBooking::where('soft_delete', 0)
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', '>=', $start_week)
+                    ->whereDate('created_at', '<=', $end_week)
+                    ->count();
+
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
@@ -546,6 +561,7 @@ class AdminHotelBusinessController extends Controller
                     ->whereDate('created_at', '<=', $end_week)
                     ->sum('price_amount');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = 'Week-' . ($i);
                 $data_month['label_number'] = ($i);
@@ -563,6 +579,13 @@ class AdminHotelBusinessController extends Controller
                 $first_month = $month_now->copy()->firstOfMonth();
                 $end_month = $month_now->copy()->endOfMonth();
 
+                $total_booking = HotelBooking::where('soft_delete', 0)
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', '>=', $first_month)
+                    ->whereDate('created_at', '<=', $end_month)
+                    ->count();
+
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)
                     ->where('status', 2)
@@ -570,6 +593,7 @@ class AdminHotelBusinessController extends Controller
                     ->whereDate('created_at', '<=', $end_month)
                     ->sum('price_amount');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = $month_name[$i];
                 $data_month['label_number'] = ($i + 1);
