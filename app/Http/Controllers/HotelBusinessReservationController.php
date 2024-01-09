@@ -211,6 +211,7 @@ class HotelBusinessReservationController extends Controller
         } else {
             $data = HotelBooking::where('hotel_booking.id_hotel', $id_hotel)
                 ->where('hotel_booking.soft_delete', 0)
+                ->where('hotel_booking.reservation_status', 1)
                 ->whereNotIn('hotel_booking.status', [6, 5])
                 ->where(function ($q) use ($date_from, $date_to) {
                     $date_from && $q->whereDate('checkin', '>=', $date_from);
