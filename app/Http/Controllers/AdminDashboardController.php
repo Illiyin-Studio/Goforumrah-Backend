@@ -14,6 +14,7 @@ use App\Models\HotelReview;
 use App\Models\FlightBooking;
 use App\Models\HotelBusiness;
 use App\Models\TourBooking;
+use App\Models\TourPackage;
 use App\Models\TourReview;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -463,7 +464,7 @@ class AdminDashboardController extends Controller
                 $bookingData = CarBooking::where('pickup_date_time', '>=', $month)
                     ->whereDate('pickup_date_time', '<=', $month)->count();
                 $months[$key] =  $bookingData;
-            }else if ($type === 4){
+            } else if ($type === 4) {
                 $bookingData = TourBooking::where('start_date', '>=', $month)
                     ->whereDate('start_date', '<=', $month)->count();
                 $months[$key] =  $bookingData;
@@ -528,7 +529,7 @@ class AdminDashboardController extends Controller
             'priceField' => null,
         ];
 
-        if ($type === 2 || $type === 4) return ResultHelpers::errors('This type is not yet available', 400, false);
+        if ($type === 2) return ResultHelpers::errors('This type is not yet available', 400, false);
 
         if ($type === 1) {
             $dataType = [
@@ -538,6 +539,7 @@ class AdminDashboardController extends Controller
                 'dateBooking' => 'checkin',
                 'priceField' => 'price_amount',
             ];
+            $total_partner = HotelBusiness::where('soft_delete', 0)->count();
         } else if ($type === 3) {
             $dataType = [
                 'modelName' => CarBusinessFleet::class,
@@ -546,16 +548,26 @@ class AdminDashboardController extends Controller
                 'dateBooking' => 'pickup_date_time',
                 'priceField' => 'total_price',
             ];
+            $total_partner = CarBusiness::where('soft_delete', 0)->count();
+        } else if ($type === 4) {
+            $dataType = [
+                'modelName' => TourPackage::class,
+                'date' => 'created_at',
+                'modelBookingName' => TourBooking::class,
+                'dateBooking' => 'start_date',
+                'priceField' => 'total_price',
+            ];
+            $total_partner = null;
         }
 
         $data['total_properties'] = $dataType['modelName']::where('soft_delete', 0)->count();
 
-        $data['new_booking'] = $dataType['modelBookingName']::where('soft_delete', 0)->where('status', '<', 4)->count();
+        $data['booking'] = $dataType['modelBookingName']::where('soft_delete', 0)->count();
 
-        $data['transaction_revenue'] = $dataType['modelBookingName']::where('soft_delete', 0)
-            ->where('status', '<', 4)->sum($dataType['priceField']);
+        $data['transaction_revenue'] = round($dataType['modelBookingName']::where('soft_delete', 0)
+            ->where('status', '<', 4)->sum($dataType['priceField']), 2);
 
-        $data['new_customer'] = Customer::where('soft_delete', 0)->where('type_customer', 1)->count();
+        $data['total_partner'] = $total_partner;
 
 
         return ResultHelpers::success($data, 200, true);
