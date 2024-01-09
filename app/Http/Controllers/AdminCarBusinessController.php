@@ -442,6 +442,13 @@ class AdminCarBusinessController extends Controller
             $data = [];
 
             for ($i = 0; $i < 7; $i++) {
+                $total_booking = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+                    ->where('car_business_fleet.id_car_business', $car->id_car_business)
+                    ->where('car_booking.soft_delete', 0)
+                    ->where('car_booking.status', 2)
+                    ->whereDate('car_booking.created_at', $day_now)
+                    ->count();
+
                 $revenue = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                     ->where('car_business_fleet.id_car_business', $car->id_car_business)
                     ->where('car_booking.soft_delete', 0)
@@ -449,6 +456,7 @@ class AdminCarBusinessController extends Controller
                     ->whereDate('car_booking.created_at', $day_now)
                     ->sum('car_booking.total_price');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = $day_now->copy()->format('D');
                 $data_month['label_number'] = ($i + 1);
@@ -467,6 +475,14 @@ class AdminCarBusinessController extends Controller
                 if ($i == 1) $start_week = $now->copy()->firstOfMonth();
                 if ($i == $total_header) $end_week = $now->copy()->endOfMonth();
 
+                $total_booking = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+                    ->where('car_business_fleet.id_car_business', $car->id_car_business)
+                    ->where('car_booking.soft_delete', 0)
+                    ->where('car_booking.status', 2)
+                    ->whereDate('car_booking.created_at', '>=', $start_week)
+                    ->whereDate('car_booking.created_at', '<=', $end_week)
+                    ->count();
+
                 $revenue = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                     ->where('car_business_fleet.id_car_business', $car->id_car_business)
                     ->where('car_booking.soft_delete', 0)
@@ -475,6 +491,7 @@ class AdminCarBusinessController extends Controller
                     ->whereDate('car_booking.created_at', '<=', $end_week)
                     ->sum('car_booking.total_price');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = 'Week-' . ($i);
                 $data_month['label_number'] = ($i);
@@ -492,6 +509,14 @@ class AdminCarBusinessController extends Controller
                 $first_month = $month_now->copy()->firstOfMonth();
                 $end_month = $month_now->copy()->endOfMonth();
 
+                $total_booking = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+                    ->where('car_business_fleet.id_car_business', $car->id_car_business)
+                    ->where('car_booking.soft_delete', 0)
+                    ->where('car_booking.status', 2)
+                    ->whereDate('car_booking.created_at', '>=', $first_month)
+                    ->whereDate('car_booking.created_at', '<=', $end_month)
+                    ->count();
+
                 $revenue = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
                     ->where('car_business_fleet.id_car_business', $car->id_car_business)
                     ->where('car_booking.soft_delete', 0)
@@ -500,6 +525,7 @@ class AdminCarBusinessController extends Controller
                     ->whereDate('car_booking.created_at', '<=', $end_month)
                     ->sum('car_booking.total_price');
 
+                $data_month['total_booking'] = $total_booking;
                 $data_month['revenue'] = $revenue;
                 $data_month['label'] = $month_name[$i];
                 $data_month['label_number'] = ($i + 1);
