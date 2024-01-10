@@ -212,6 +212,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-booking/confirm', [CarBusinessBookingController::class, 'confirm'])->name('car-business-booking--confirm');
     Route::post('/car-business-booking/cancel', [CarBusinessBookingController::class, 'cancel'])->name('car-business-booking--cancel');
     Route::post('/car-business-booking/reschedule', [CarBusinessBookingController::class, 'reschedule'])->name('car-business-booking--reschedule');
+    Route::post('/car-business-booking/mark-as', [CarBusinessBookingController::class, 'markAs'])->name('car-business-booking--mark-as');
 
     Route::post('/car-business-dashboard/overview', [CarBusinessDashboardController::class, 'overview'])->name('car-business-dashboard--overview');
     Route::post('/car-business-dashboard/recent-order', [CarBusinessDashboardController::class, 'recentOrder'])->name('car-business-dashboard--recent-order');

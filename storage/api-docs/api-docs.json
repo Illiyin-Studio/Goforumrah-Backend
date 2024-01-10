@@ -4835,6 +4835,55 @@
                 }
             }
         },
+        "/car-business-booking/mark-as": {
+            "post": {
+                "tags": [
+                    "Car Business Booking"
+                ],
+                "summary": "mark as picked up / dropoffed of car business",
+                "description": "Returns car business data",
+                "operationId": "markAsCarBusinessBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_booking is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "pickup_date_time": {
+                                        "type": "integer",
+                                        "example": "2023-03-01 09:00:00"
+                                    },
+                                    "dropoff_date_time": {
+                                        "type": "integer",
+                                        "example": "2023-03-04 09:00:00"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/details/store": {
             "post": {
                 "tags": [

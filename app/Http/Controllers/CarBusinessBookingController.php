@@ -92,14 +92,14 @@ class CarBusinessBookingController extends Controller
                 'car_business_company_details.trading_as',
             )
             ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_company_details.id_car_business')
-            ->where(function($q) use ($drop_off){
-                $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+            ->where(function ($q) use ($drop_off) {
+                $drop_off && $q->where('car_business_location.city', 'LIKE', '%' . $drop_off . '%');
             })
             ->get();
 
         foreach ($supplier as $key => $value) {
             $fleet = CarBusinessFleet::where('id_car_business', $value->id_car_business)
-                ->where(function($q) use ($price_low, $price_high){
+                ->where(function ($q) use ($price_low, $price_high) {
                     $q->where('price', '>=', $price_low);
                     $q->where('price', '<=', $price_high);
                 })
@@ -120,8 +120,8 @@ class CarBusinessBookingController extends Controller
             $brandTotal = CarBusinessFleet::where('car_business_fleet.car_brand', $brandName)
                 ->where('car_business_fleet.soft_delete', 0)
                 ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
-                ->where(function($q) use ($drop_off){
-                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+                ->where(function ($q) use ($drop_off) {
+                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%' . $drop_off . '%');
                 })
                 ->count();
 
@@ -138,8 +138,8 @@ class CarBusinessBookingController extends Controller
             $specTotal = CarBusinessFleet::where('car_business_fleet.soft_delete', 0)
                 ->where($spec == 'Air-Conditioning' ? 'aircon' : 'transmission', $spec == 'Air-Conditioning' ? 1 : $spec)
                 ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
-                ->where(function($q) use ($drop_off){
-                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+                ->where(function ($q) use ($drop_off) {
+                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%' . $drop_off . '%');
                 })
                 ->count();
 
@@ -1434,5 +1434,67 @@ class CarBusinessBookingController extends Controller
         } else {
             return ResultHelpers::errors('Total rental days must be the same as the previous booking!', 400, false);
         }
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-booking/mark-as",
+     *      operationId="markAsCarBusinessBooking",
+     *      tags={"Car Business Booking"},
+     *      summary="mark as picked up / dropoffed of car business",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_booking is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_booking", type="int", example="1"),
+     *              @OA\Property(property="pickup_date_time", type="int", example="2023-03-01 09:00:00"),
+     *              @OA\Property(property="dropoff_date_time", type="int", example="2023-03-04 09:00:00"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function markAs(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_booking',
+            'pickup_date_time',
+            'dropoff_date_time',
+        ]);
+
+        $id_car_booking = $requestData['id_car_booking'] ?? null;
+        $pickup_date_time = $requestData['pickup_date_time'] ?? null;
+        $dropoff_date_time = $requestData['dropoff_date_time'] ?? null;
+
+        if (!$id_car_booking) return ResultHelpers::errors('id_car_booking is required', 400, false);
+
+        $carBooking = CarBooking::find($id_car_booking);
+
+        if (!$carBooking) return ResultHelpers::errors('car booking not found', 400, false);
+
+        $pickup_date_time && $carBooking->pickup_date_time = $pickup_date_time;
+        $dropoff_date_time && $carBooking->dropoff_date_time = $dropoff_date_time;
+        $carBooking->save();
+
+        return ResultHelpers::success($carBooking, 200, true);
     }
 }
