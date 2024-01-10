@@ -79,8 +79,11 @@ class AdminCarBookingController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br>
                  - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>
-                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
-                 - complete : ( status = 1 and booking is checked out)",
+                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled) <br>
+                 - <b>completed</b> : status = 2 and dropoff_date_time greather than current date <br>
+                 - <b>ongoing</b> : status = 0, status = 1, status = 2 and pickup_date_time greater than current time <br>
+                 - <b>caneled</b> : status = 4
+                 ",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -163,8 +166,8 @@ class AdminCarBookingController extends Controller
             'car_booking.dropoff_date_time',
             'car_booking.status'
         ])
-        ->orderBy('car_booking.id_car_booking', $sort)
-        ->paginate($show_per_page);
+            ->orderBy('car_booking.id_car_booking', $sort)
+            ->paginate($show_per_page);
 
         return ResultHelpers::success($data, 200, true);
     }

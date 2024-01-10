@@ -210,7 +210,7 @@
                 "description": "Returns admin car booking data",
                 "operationId": "adminCarBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                 - complete : ( status = 1 and booking is checked out)",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year) <br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled) <br>\r\n                 - <b>completed</b> : status = 2 and dropoff_date_time greather than current date <br>\r\n                 - <b>ongoing</b> : status = 0, status = 1, status = 2 and pickup_date_time greater than current time <br>\r\n                 - <b>caneled</b> : status = 4\r\n                 ",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -532,7 +532,7 @@
                 "description": "Returns overview booking car partner data",
                 "operationId": "overviewBookingAdminCarBusiness",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\r\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
+                    "description": "<b>Note:</b><br> - id_car_business & filter is required.\r\n                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                    <br> - status completed = status = 2 and dropoff_date_time greater than current date\r\n                    <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
                     "required": true,
                     "content": {
                         "application/json": {
