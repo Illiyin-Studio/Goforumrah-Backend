@@ -27,6 +27,17 @@ class CarBusinessBookingController extends Controller
      *      tags={"Car Business Booking"},
      *      summary="Show filters of cars car business booking",
      *      description="Returns cars car business booking data",
+     * @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used1",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="drop_off", type="string", example="Jeddah"),
+     *              @OA\Property(property="check_in", type="string", example="2023-03-11"),
+     *              @OA\Property(property="check_out", type="string", example="2023-03-12"),
+     *              @OA\Property(property="price_range", type="string", example="100-1000"),
+     *          )
+     *      ),
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - This API is for retrieve list filters at booking car page",
      *       ),
@@ -50,20 +61,48 @@ class CarBusinessBookingController extends Controller
      */
     public function filters(Request $request)
     {
-        $dropoff = CarBusinessLocation::where('soft_delete', 0)
-            ->select('region')
-            ->distinct()
-            ->get();
+        $requestData = $request->only([
+            'drop_off',
+            'check_in',
+            'check_out',
+            'price_range',
+        ]);
+
+        $drop_off = $requestData['drop_off'] ?? null;
+        $check_in = $requestData['check_in'] ?? null;
+        $check_out = $requestData['check_out'] ?? null;
+        $price_range = $requestData['price_range'] ?? null;
+
+        $price_low = 0;
+        $price_high = 100000;
+        if ($price_range) {
+            $price_range = explode('-', $price_range);
+            $price_low = $price_range[0];
+            $price_high = $price_range[1];
+        }
+
+        // $dropoff = CarBusinessLocation::where('soft_delete', 0)
+        //     ->select('city')
+        //     ->distinct()
+        //     ->get();
 
         $supplier = CarBusinessCompanyDetails::where('car_business_company_details.soft_delete', 0)
             ->select(
                 'car_business_company_details.id_car_business',
                 'car_business_company_details.trading_as',
             )
+            ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_company_details.id_car_business')
+            ->where(function($q) use ($drop_off){
+                $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+            })
             ->get();
 
         foreach ($supplier as $key => $value) {
             $fleet = CarBusinessFleet::where('id_car_business', $value->id_car_business)
+                ->where(function($q) use ($price_low, $price_high){
+                    $q->where('price', '>=', $price_low);
+                    $q->where('price', '<=', $price_high);
+                })
                 ->where('soft_delete', 0)
                 ->count();
 
@@ -78,8 +117,12 @@ class CarBusinessBookingController extends Controller
         $carBrandCounts = [];
         foreach ($carBrands as $carBrand) {
             $brandName = $carBrand->brand_name;
-            $brandTotal = CarBusinessFleet::where('car_brand', $brandName)
-                ->where('soft_delete', 0)
+            $brandTotal = CarBusinessFleet::where('car_business_fleet.car_brand', $brandName)
+                ->where('car_business_fleet.soft_delete', 0)
+                ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+                ->where(function($q) use ($drop_off){
+                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+                })
                 ->count();
 
             $carBrandCounts[] = [
@@ -92,8 +135,12 @@ class CarBusinessBookingController extends Controller
         $specificationCounts = [];
 
         foreach ($specification as $spec) {
-            $specTotal = CarBusinessFleet::where('soft_delete', 0)
+            $specTotal = CarBusinessFleet::where('car_business_fleet.soft_delete', 0)
                 ->where($spec == 'Air-Conditioning' ? 'aircon' : 'transmission', $spec == 'Air-Conditioning' ? 1 : $spec)
+                ->rightJoin('car_business_location', 'car_business_location.id_car_business', '=', 'car_business_fleet.id_car_business')
+                ->where(function($q) use ($drop_off){
+                    $drop_off && $q->where('car_business_location.city', 'LIKE', '%'.$drop_off.'%');
+                })
                 ->count();
 
             $specificationCounts[] = [
@@ -102,7 +149,7 @@ class CarBusinessBookingController extends Controller
             ];
         }
 
-        $data['dropoff'] = $dropoff;
+        // $data['dropoff'] = $dropoff;
         $data['supplier'] = $supplier;
         $data['car_brand'] = $carBrandCounts;
         $data['specification'] = $specificationCounts;
