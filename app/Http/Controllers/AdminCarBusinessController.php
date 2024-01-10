@@ -549,6 +549,8 @@ class AdminCarBusinessController extends Controller
      *      description="Returns overview booking car partner data",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - id_car_business & filter is required.
+                    <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                    <br> - status completed = status = 2 and dropoff_date_time greather than current date
                     <br> - filter (1 = this week, 2 = this month, 3 = this year) default = 2.",
      *          required=true,
      *          @OA\JsonContent(
