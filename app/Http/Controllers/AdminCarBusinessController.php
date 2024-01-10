@@ -603,7 +603,6 @@ class AdminCarBusinessController extends Controller
         $data = CarBooking::rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
             ->where('car_business_fleet.id_car_business', $car->id_car_business)
             ->where('car_booking.soft_delete', 0)
-            ->where('car_booking.status', 2)
             ->whereDate('car_booking.created_at', '>=', $start_date)
             ->whereDate('car_booking.created_at', '<=', $end_date)
             ->get();

@@ -4127,7 +4127,33 @@
                 "description": "Returns cars car business booking data",
                 "operationId": "filtersCarBusinessBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - This API is for retrieve list filters at booking car page"
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used1",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "drop_off": {
+                                        "type": "string",
+                                        "example": "Jeddah"
+                                    },
+                                    "check_in": {
+                                        "type": "string",
+                                        "example": "2023-03-11"
+                                    },
+                                    "check_out": {
+                                        "type": "string",
+                                        "example": "2023-03-12"
+                                    },
+                                    "price_range": {
+                                        "type": "string",
+                                        "example": "100-1000"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
                 },
                 "responses": {
                     "200": {
