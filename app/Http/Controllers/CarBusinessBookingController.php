@@ -123,6 +123,10 @@ class CarBusinessBookingController extends Controller
                 ->where(function ($q) use ($drop_off) {
                     $drop_off && $q->where('car_business_location.city', 'LIKE', '%' . $drop_off . '%');
                 })
+                ->where(function ($q) use ($price_low, $price_high) {
+                    $q->where('car_business_fleet.price', '>=', $price_low);
+                    $q->where('car_business_fleet.price', '<=', $price_high);
+                })
                 ->count();
 
             $carBrandCounts[] = [
@@ -141,7 +145,11 @@ class CarBusinessBookingController extends Controller
                 ->where(function ($q) use ($drop_off) {
                     $drop_off && $q->where('car_business_location.city', 'LIKE', '%' . $drop_off . '%');
                 })
-                ->count();
+                ->where(function ($q) use ($price_low, $price_high) {
+                    $q->where('car_business_fleet.price', '>=', $price_low);
+                    $q->where('car_business_fleet.price', '<=', $price_high);
+                })
+                ->get();
 
             $specificationCounts[] = [
                 'spec_name' => $spec,
