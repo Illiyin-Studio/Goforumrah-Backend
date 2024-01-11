@@ -397,8 +397,8 @@ class CarBusinessController extends Controller
      *                  {"id_car_business": 1, "day_name": "Tuesday", "status": "1", "from": "09:00", "to": "20:00"},
      *                  {"id_car_business": 1, "day_name": "Wednesday", "status": "1", "from": "09:00", "to": "20:00"},
      *                  {"id_car_business": 1, "day_name": "Thursday", "status": "1", "from": "09:00", "to": "20:00"},
-     *                  {"id_car_business": 1, "day_name": "Friday", "status": "1", "from": "09:00", "to": "20:00"}
-     *                  {"id_car_business": 1, "day_name": "Saturday", "status": "1", "from": "09:00", "to": "20:00"}
+     *                  {"id_car_business": 1, "day_name": "Friday", "status": "1", "from": "09:00", "to": "20:00"},
+     *                  {"id_car_business": 1, "day_name": "Saturday", "status": "1", "from": "09:00", "to": "20:00"},
      *                  {"id_car_business": 1, "day_name": "Sunday", "status": "1", "from": "09:00", "to": "20:00"}
      *              }
      *          )

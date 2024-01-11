@@ -5278,6 +5278,20 @@
                                     "status": "1",
                                     "from": "09:00",
                                     "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Saturday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Sunday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
                                 }
                             ]
                         }
