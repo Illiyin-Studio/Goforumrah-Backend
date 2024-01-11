@@ -14,6 +14,8 @@ use App\Models\CarBusinessWorkingTime;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 
+use function PHPSTORM_META\map;
+
 class CarBusinessController extends Controller
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -366,6 +368,91 @@ class CarBusinessController extends Controller
         $to && $data->to = $to;
         $data->save();
 
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /**
+     * @OA\Post(
+     *      path="/car-business/working-time/store-array",
+     *      operationId="arrayStoreWorkingTimeBusiness",
+     *      tags={"Car Business"},
+     *      summary="Store new or update car business working time",
+     *      description="Returns car business working time data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b><br> - day_name is <b>required</b><br> - Empty object if you don't want to change data<br> - Status (0 = closed, 1 = open)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="array",
+     *              @OA\Items(
+     *                  type="object",
+     *                  @OA\Property(property="id_car_business", type="int", example="1"),
+     *                  @OA\Property(property="day_name", type="string", example="Monday"),
+     *                  @OA\Property(property="status", type="string", example="1"),
+     *                  @OA\Property(property="from", type="string", example="09:00"),
+     *                  @OA\Property(property="to", type="string", example="20:00")
+     *              ),
+     *              example={
+     *                  {"id_car_business": 1, "day_name": "Monday", "status": "1", "from": "09:00", "to": "20:00"},
+     *                  {"id_car_business": 1, "day_name": "Tuesday", "status": "1", "from": "09:00", "to": "20:00"},
+     *                  {"id_car_business": 1, "day_name": "Wednesday", "status": "1", "from": "09:00", "to": "20:00"},
+     *                  {"id_car_business": 1, "day_name": "Thursday", "status": "1", "from": "09:00", "to": "20:00"},
+     *                  {"id_car_business": 1, "day_name": "Friday", "status": "1", "from": "09:00", "to": "20:00"}
+     *                  {"id_car_business": 1, "day_name": "Saturday", "status": "1", "from": "09:00", "to": "20:00"}
+     *                  {"id_car_business": 1, "day_name": "Sunday", "status": "1", "from": "09:00", "to": "20:00"}
+     *              }
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *      ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized"
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function workingTimeStoreArray(Request $request)
+    {
+
+        $requestData = $request->all();
+
+        foreach ($requestData as $item) {
+
+            $id_car_business = $item['id_car_business'] ?? null;
+            $day_name = $item['day_name'] ?? null;
+            $status = $item['status'] ?? null;
+            $from = $item['from'] ?? null;
+            $to = $item['to'] ?? null;
+
+            if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
+            if (!$day_name) return ResultHelpers::errors('Day Name is required.', 400, false);
+            $data = CarBusinessWorkingTime::where('id_car_business', $id_car_business)
+                ->where('day_name', $day_name)
+                ->first();
+
+            if (!$data) {
+                $data = new CarBusinessWorkingTime();
+                $data->id_car_business = $id_car_business;
+                $data->day_name = $day_name;
+            }
+
+            $status != null && $data->status = $status;
+            $from && $data->from = $from;
+            $to && $data->to = $to;
+            $data->save();
+
+        }
         return ResultHelpers::success($data, 200, true);
     }
 

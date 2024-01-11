@@ -192,6 +192,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/location/store', [CarBusinessController::class, 'locationStore'])->name('car-business--location-store');
     Route::post('/car-business/location/show', [CarBusinessController::class, 'locationShow'])->name('car-business--location-show');
     Route::post('/car-business/working-time/store', [CarBusinessController::class, 'workingTimeStore'])->name('car-business--working-time-store');
+    Route::post('/car-business/working-time/store-array', [CarBusinessController::class, 'workingTimeStoreArray'])->name('car-business--working-time-store-array');
     Route::post('/car-business/working-time/show', [CarBusinessController::class, 'workingTimeShow'])->name('car-business--working-time-show');
     Route::post('/car-business/fleet/store', [CarBusinessController::class, 'fleetStore'])->name('car-business--fleet-store');
     Route::post('/car-business/fleet/show', [CarBusinessController::class, 'fleetShow'])->name('car-business--fleet-show');
@@ -249,7 +250,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/import', [HotelController::class, 'import'])->name('hotel--import');
     Route::post('/hotel/search-by-name', [HotelController::class, 'searchByName'])->name('hotel--search-by-name');
 
-    Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
+    Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store˚∑');
     Route::post('/hotel-layout/store-v2', [HotelLayoutController::class, 'storeV2'])->name('hotel-layout--store-v2');
     Route::post('/hotel-layout/store-v3', [HotelLayoutController::class, 'storeV3'])->name('hotel-layout--store-v3');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
