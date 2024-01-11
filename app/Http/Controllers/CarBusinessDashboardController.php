@@ -407,4 +407,226 @@ class CarBusinessDashboardController extends Controller
 
         return ResultHelpers::success('Car booking reservation was updated to not pickup.', 200, true);
     }
+
+      /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business-dashboard/customer-feedback",
+     *      operationId="customerFeedbackCarBusinessDashboard",
+     *      tags={"Car Business Dashboard"},
+     *      summary="Show ncustomer feedback car business dashboard",
+     *      description="Returns customer feedback car business dashboard data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_car_business is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+     public function customerFeedback(Request $request)
+     {
+         $requestData = $request->only('id_car_business');
+         $id_car_business = $requestData['id_car_business'] ?? null;
+ 
+         if (!$id_car_business) return ResultHelpers::errors('id_car_business required', 400, false);
+ 
+         $carBusiness = CarBusiness::find($id_car_business);
+         if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
+ 
+         $oneStar = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->whereBetween('star', [0, 1.9])
+             ->count();
+ 
+         $twoStar = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->whereBetween('star', [2, 2.9])
+             ->count();
+ 
+         $threeStar = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->whereBetween('star', [3, 3.9])
+             ->count();
+ 
+         $fourStar = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->whereBetween('star', [4, 4.9])
+             ->count();
+ 
+         $fiveStar = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->where('star', 5)
+             ->count();
+ 
+         $car_review_star_average = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.star');
+         $car_review_staff = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.staff');
+         $car_review_facilities = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.facilities');
+         $car_review_clean = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.clean');
+         $car_review_comfortable = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.comfortable');
+         $car_review_money = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.money');
+         $car_review_condition = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', 'DESC')
+             ->avg('car_review.condition');
+ 
+         $car['car_review_rating']['star_average'] = $car_review_star_average;
+         $car['car_review_rating']['one_star'] = $oneStar;
+         $car['car_review_rating']['two_star'] = $twoStar;
+         $car['car_review_rating']['three_star'] = $threeStar;
+         $car['car_review_rating']['four_star'] = $fourStar;
+         $car['car_review_rating']['five_star'] = $fiveStar;
+ 
+         $car['car_review_staff'] = $car_review_staff;
+         $car['car_review_facilities'] = $car_review_facilities;
+         $car['car_review_clean'] = $car_review_clean;
+         $car['car_review_comfortable'] = $car_review_comfortable;
+         $car['car_review_money'] = $car_review_money;
+         $car['car_review_condition'] = $car_review_condition;
+ 
+         return ResultHelpers::success($car, 200, true);
+     }
+ 
+     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+     /**
+      * @OA\Post(
+      *      path="/car-business-dashboard/customer-feedback-data",
+      *      operationId="customerFeedbackDataCarBusinessDashboard",
+      *      tags={"Car Business Dashboard"},
+      *      summary="Show ncustomer feedback data car business dashboard",
+      *      description="Returns customer feedback data car business dashboard data",
+      *      @OA\RequestBody(
+      *          description="<b>Note:</b><br> - id_car_business is required.
+                 <br> - star = 1-5 <b>(required)</b>",
+      *          required=true,
+      *          @OA\JsonContent(
+      *              type="object",
+      *              @OA\Property(property="id_car_business", type="int", example="1"),
+      *              @OA\Property(property="star", type="int", example="5"),
+      *              @OA\Property(property="sort", type="int", example="desc"),
+      *          )
+      *      ),
+      *      @OA\Response(
+      *          response=200,
+      *          description="Successful Operation",
+      *       ),
+      *      @OA\Response(
+      *          response=400,
+      *          description="Bad Request"
+      *      ),
+      *      @OA\Response(
+      *          response=401,
+      *          description="Unauthorized",
+      *      ),
+      *      @OA\Response(
+      *          response=500,
+      *          description="Server Error"
+      *      )
+      * )
+      */
+     public function customerFeedbackData(Request $request)
+     {
+         $requestData = $request->only(['id_car_business', 'star', 'sort']);
+         $id_car_business = $requestData['id_car_business'] ?? null;
+         $sort = $requestData['sort'] ?? 'asc';
+         $star = $requestData['star'] ?? null;
+ 
+         if (!$id_car_business) return ResultHelpers::errors('id_car_business required', 400, false);
+ 
+         $carBusiness = CarBusiness::find($id_car_business);
+         if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
+ 
+         $car_review = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->rightJoin('customer', 'car_review.id_customer' ,'=','customer.id_customer')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->orderBy('car_review.created_at', $sort)
+             ->where(function ($query) use ($star) {
+                $star && $query->where('star', $star);
+             })
+             ->select([
+                 'car_review.id_car_review',
+                 'customer.id_customer',
+                 'customer.agency_name',
+                 'car_booking.id_car_booking',
+                 'car_review.star',
+                 'car_review.money',
+                 'car_review.staff',
+                 'car_review.facilities',
+                 'car_review.clean',
+                 'car_review.condition',
+                 'car_review.description',
+                 'car_review.created_at',
+             ])
+             ->get();
+ 
+         return ResultHelpers::success($car_review, 200, true);
+     }
 }

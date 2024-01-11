@@ -219,6 +219,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business-dashboard/calendar', [CarBusinessDashboardController::class, 'calendar'])->name('car-business-dashboard--calendar');
     Route::post('/car-business-dashboard/list-booking-calendar', [CarBusinessDashboardController::class, 'listBookingCalendar'])->name('car-business-dashboard--list-booking-calendar');
     Route::post('/car-business-dashboard/not-pickup', [CarBusinessDashboardController::class, 'notPickup'])->name('car-business-dashboard--not-pickup');
+    Route::post('/car-business-dashboard/customer-feedback', [CarBusinessDashboardController::class, 'customerFeedback'])->name('car-business-dashboard--customer-feedback');
+    Route::post('/car-business-dashboard/customer-feedback-data', [CarBusinessDashboardController::class, 'customerFeedbackData'])->name('car-business-dashboard--customer-feedback-data');
 
     Route::post('/car-business-allocation/store', [CarBusinessAllocationController::class, 'store'])->name('car-business-allocation--store');
     Route::post('/car-business-allocation/show', [CarBusinessAllocationController::class, 'show'])->name('car-business-allocation--show');
