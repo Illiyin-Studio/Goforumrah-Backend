@@ -97,6 +97,7 @@ Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--d
 
 Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-business--store');
 Route::post('/car-business/store-v2', [CarBusinessAccountController::class, 'storeV2'])->name('car-business--store-v2');
+Route::post('/car-business/show', [CarBusinessAccountController::class, 'show'])->name('car-business--show');
 Route::post('/car-business/login', [CarBusinessAccountController::class, 'login'])->name('car-business--login');
 Route::post('/car-business/email-verification/resend', [CarBusinessAccountController::class, 'emailVerificationResend'])->name('car-business--email-verification-resend');
 Route::post('/car-business/email-verification/verify', [CarBusinessAccountController::class, 'emailVerificationVerify'])->name('car-business--email-verification-verify');

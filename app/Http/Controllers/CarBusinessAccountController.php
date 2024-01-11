@@ -328,6 +328,75 @@ class CarBusinessAccountController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/car-business/show",
+     *      operationId="showCarBusiness",
+     *      tags={"Car Business Account"},
+     *      summary="Show car business with profile icon",
+     *      description="Returns car business data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_car_business object for retrieve all data Car Business",
+     *          required=false,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business',
+        ]);
+
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        if($id_car_business){
+            $data = CarBusiness::select(
+                    'id_car_business',
+                    'email',
+                    'firstname',
+                    'lastname',
+                    'phone',
+                    'profile_photo',
+                )->find($id_car_business);
+            if(!$data) return ResultHelpers::success('Data CarBusiness not found.', 200, true);
+
+        }else {
+            $data = CarBusiness::select([
+                    'id_car_business',
+                    'email',
+                    'firstname',
+                    'lastname',
+                    'phone',
+                    'profile_photo',
+                ])->where('soft_delete', 0)
+                ->get();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/car-business/login",
      *      operationId="loginCarBusiness",
      *      tags={"Car Business Account"},

@@ -25,17 +25,14 @@ class CarBusinessPoliciesController extends Controller
      *      summary="Store new or update car business policies details",
      *      description="Returns car business policies details data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>",
+     *          description="<b>Note:</b><br> - id_car_business is <b>required</b>
+                    <br> - <b>delete the object if don't want to update the data</b>",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_car_business", type="int", example="1"),
-     *              @OA\Property(property="company_name", type="string", example="Solikin Company"),
-     *              @OA\Property(property="trading_as", type="string", example="SC Cars"),
-     *              @OA\Property(property="country", type="string", example="Saudi Arabia"),
-     *              @OA\Property(property="language", type="string", example="Arab"),
-     *              @OA\Property(property="vat_number", type="string", example="SA0123456789"),
-     *              @OA\Property(property="registration_number", type="string", example="CSA987654321"),
+     *              @OA\Property(property="policies_name", type="string", example="Policies Name"),
+     *              @OA\Property(property="policies_description", type="string", example="Policies Description"),
      *          )
      *      ),
      *      @OA\Response(
@@ -60,21 +57,13 @@ class CarBusinessPoliciesController extends Controller
     {
         $requestData = $request->only([
             'id_car_business',
-            'company_name',
-            'trading_as',
-            'country',
-            'language',
-            'vat_number',
-            'registration_number',
+            'policies_name',
+            'policies_description',
         ]);
 
         $id_car_business = $requestData['id_car_business'] ?? null;
-        $company_name = $requestData['company_name'] ?? null;
-        $trading_as = $requestData['trading_as'] ?? null;
-        $country = $requestData['country'] ?? null;
-        $language = $requestData['language'] ?? null;
-        $vat_number = $requestData['vat_number'] ?? null;
-        $registration_number = $requestData['registration_number'] ?? null;
+        $policies_name = $requestData['policies_name'] ?? null;
+        $policies_description = $requestData['policies_description'] ?? null;
 
         if (!$id_car_business) return ResultHelpers::errors('ID Car Business is required.', 400, false);
         $car_business = CarBusiness::find($id_car_business);
@@ -88,12 +77,8 @@ class CarBusinessPoliciesController extends Controller
             $data->id_car_business = $id_car_business;
         }
 
-        $company_name && $data->company_name = $company_name;
-        $trading_as && $data->trading_as = $trading_as;
-        $country && $data->country = $country;
-        $language && $data->language = $language;
-        $vat_number && $data->vat_number = $vat_number;
-        $registration_number && $data->registration_number = $registration_number;
+        $policies_name && $data->policies_name = $policies_name;
+        $policies_description && $data->policies_description = $policies_description;
         $data->save();
 
         return ResultHelpers::success($data, 200, true);

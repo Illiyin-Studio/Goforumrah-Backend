@@ -3730,6 +3730,47 @@
                 }
             }
         },
+        "/car-business/show": {
+            "post": {
+                "tags": [
+                    "Car Business Account"
+                ],
+                "summary": "Show car business with profile icon",
+                "description": "Returns car business data",
+                "operationId": "showCarBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_car_business object for retrieve all data Car Business",
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/login": {
             "post": {
                 "tags": [
@@ -6008,7 +6049,7 @@
                 "description": "Returns car business policies details data",
                 "operationId": "storeDetailsCarBusinessPolicies",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>",
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b>\n                    <br> - <b>delete the object if don't want to update the data</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6018,29 +6059,13 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
-                                    "company_name": {
+                                    "policies_name": {
                                         "type": "string",
-                                        "example": "Solikin Company"
+                                        "example": "Policies Name"
                                     },
-                                    "trading_as": {
+                                    "policies_description": {
                                         "type": "string",
-                                        "example": "SC Cars"
-                                    },
-                                    "country": {
-                                        "type": "string",
-                                        "example": "Saudi Arabia"
-                                    },
-                                    "language": {
-                                        "type": "string",
-                                        "example": "Arab"
-                                    },
-                                    "vat_number": {
-                                        "type": "string",
-                                        "example": "SA0123456789"
-                                    },
-                                    "registration_number": {
-                                        "type": "string",
-                                        "example": "CSA987654321"
+                                        "example": "Policies Description"
                                     }
                                 },
                                 "type": "object"
