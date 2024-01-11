@@ -149,7 +149,7 @@ class CarBusinessBookingController extends Controller
                     $q->where('car_business_fleet.price', '>=', $price_low);
                     $q->where('car_business_fleet.price', '<=', $price_high);
                 })
-                ->get();
+                ->count();
 
             $specificationCounts[] = [
                 'spec_name' => $spec,
