@@ -43,6 +43,7 @@ class HotelController extends Controller
                     <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)
                     <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>
                     <br> - draft (0 = Active, 1 = Drafted)
+                    <br> - featured_status (0 = unfeatured, 1 = featured)
                     <br> - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
      *          @OA\JsonContent(
@@ -64,6 +65,7 @@ class HotelController extends Controller
      *              @OA\Property(property="city", type="string", example="Al-Hawiyah"),
      *              @OA\Property(property="postcode", type="string", example="15121"),
      *              @OA\Property(property="draft", type="int", example="0"),
+     *              @OA\Property(property="featured_status", type="int", example="0"),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
      *          )
      *      ),
@@ -105,6 +107,7 @@ class HotelController extends Controller
             'city',
             'postcode',
             'draft',
+            'featured_status',
             'soft_delete',
         ]);
 
@@ -125,6 +128,7 @@ class HotelController extends Controller
         $city = $requestData['city'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
         $draft = $requestData['draft'] ?? null;
+        $featured_status = $requestData['featured_status'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
         if ($id_hotel != null) {
@@ -150,6 +154,7 @@ class HotelController extends Controller
         $city && $data->city = $city;
         $postcode && $data->postcode = $postcode;
         $draft && $data->draft = $draft;
+        $featured_status && $data->featured_status = $featured_status;
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
         $data->save();

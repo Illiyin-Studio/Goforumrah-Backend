@@ -5161,6 +5161,103 @@
                 }
             }
         },
+        "/car-business/working-time/store-array": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Store new or update car business working time",
+                "description": "Returns car business working time data",
+                "operationId": "arrayStoreWorkingTimeBusiness",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_car_business is <b>required</b><br> - day_name is <b>required</b><br> - Empty object if you don't want to change data<br> - Status (0 = closed, 1 = open)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "properties": {
+                                        "id_car_business": {
+                                            "type": "integer",
+                                            "example": "1"
+                                        },
+                                        "day_name": {
+                                            "type": "string",
+                                            "example": "Monday"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "1"
+                                        },
+                                        "from": {
+                                            "type": "string",
+                                            "example": "09:00"
+                                        },
+                                        "to": {
+                                            "type": "string",
+                                            "example": "20:00"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            },
+                            "example": [
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Monday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Tuesday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Wednesday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Thursday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                },
+                                {
+                                    "id_car_business": 1,
+                                    "day_name": "Friday",
+                                    "status": "1",
+                                    "from": "09:00",
+                                    "to": "20:00"
+                                }
+                            ]
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/working-time/show": {
             "post": {
                 "tags": [
@@ -5693,7 +5790,7 @@
                 "description": "Returns customer feedback data car business dashboard data",
                 "operationId": "customerFeedbackDataCarBusinessDashboard",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_car_business is required.\n                 <br> - star = 1-5 <b>(required)</b>",
+                    "description": "<b>Note:</b><br> - id_car_business is required.\n                 <br> - star = 1-5 <b>(required)</b>\n                 <br> - filter : (1 = with comment, 2 = no reply )",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -5708,8 +5805,12 @@
                                         "example": "5"
                                     },
                                     "sort": {
-                                        "type": "integer",
+                                        "type": "string",
                                         "example": "desc"
+                                    },
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -10508,7 +10609,7 @@
                 "description": "Returns hotel data",
                 "operationId": "storeHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - Fill in the id_hotel object for update data Hotel\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\n                    <br> - draft (0 = Active, 1 = Drafted)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - Fill in the id_hotel object for update data Hotel\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\n                    <br> - draft (0 = Active, 1 = Drafted)\n                    <br> - featured_status (0 = unfeatured, 1 = featured)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10580,6 +10681,10 @@
                                         "example": "15121"
                                     },
                                     "draft": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    },
+                                    "featured_status": {
                                         "type": "integer",
                                         "example": "0"
                                     },

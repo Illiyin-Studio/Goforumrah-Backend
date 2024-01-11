@@ -563,13 +563,15 @@ class CarBusinessDashboardController extends Controller
       *      description="Returns customer feedback data car business dashboard data",
       *      @OA\RequestBody(
       *          description="<b>Note:</b><br> - id_car_business is required.
-                 <br> - star = 1-5 <b>(required)</b>",
+                 <br> - star = 1-5 <b>(required)</b>
+                 <br> - filter : (1 = with comment, 2 = no reply )",
       *          required=true,
       *          @OA\JsonContent(
       *              type="object",
       *              @OA\Property(property="id_car_business", type="int", example="1"),
       *              @OA\Property(property="star", type="int", example="5"),
-      *              @OA\Property(property="sort", type="int", example="desc"),
+      *              @OA\Property(property="sort", type="string", example="desc"),
+      *              @OA\Property(property="filter", type="int", example="1"),
       *          )
       *      ),
       *      @OA\Response(
@@ -592,10 +594,11 @@ class CarBusinessDashboardController extends Controller
       */
      public function customerFeedbackData(Request $request)
      {
-         $requestData = $request->only(['id_car_business', 'star', 'sort']);
+         $requestData = $request->only(['id_car_business', 'star', 'sort','filter']);
          $id_car_business = $requestData['id_car_business'] ?? null;
          $sort = $requestData['sort'] ?? 'asc';
          $star = $requestData['star'] ?? null;
+         $filter = $requestData['filter'] ?? null;
  
          if (!$id_car_business) return ResultHelpers::errors('id_car_business required', 400, false);
  
@@ -609,8 +612,12 @@ class CarBusinessDashboardController extends Controller
              ->where('car_business_fleet.id_car_business', $id_car_business)
              ->orderBy('car_review.created_at', $sort)
              ->where(function ($query) use ($star) {
-                $star && $query->where('star', $star);
+                $star && $query->where('car_review.star', $star);
              })
+             ->where(function($q) use ($filter){
+                if($filter == 2) $q->where('car_review.description', '!=', null);
+                else if ($filter == 3) $q->where('car_review.description', null);
+            })
              ->select([
                  'car_review.id_car_review',
                  'customer.id_customer',
