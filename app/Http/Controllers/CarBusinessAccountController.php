@@ -247,25 +247,28 @@ class CarBusinessAccountController extends Controller
             $data = new CarBusiness();
         }
 
-        if ($data->profile_photo) Storage::disk('public')->delete($data->profile_photo);
-        $image_64 = $profile_photo; //your base64 encoded data
+        if ($profile_photo) {
+            if ($data->profile_photo) Storage::disk('public')->delete($data->profile_photo);
+            $image_64 = $profile_photo; //your base64 encoded data
 
-        $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+            $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-        $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+            $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
-        // find substring fro replace here eg: data:image/png;base64,
+            // find substring fro replace here eg: data:image/png;base64,
 
-        $image = str_replace($replace, '', $image_64);
+            $image = str_replace($replace, '', $image_64);
 
-        $image = str_replace(' ', '+', $image);
-        $image = str_replace('svg+xml', 'svg', $image);
+            $image = str_replace(' ', '+', $image);
+            $image = str_replace('svg+xml', 'svg', $image);
 
-        $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
-        $image_path = 'car_business/account' . $image_name;
-        $image_path = str_replace('svg+xml', 'svg', $image_path);
+            $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+            $image_path = 'car_business/account' . $image_name;
+            $image_path = str_replace('svg+xml', 'svg', $image_path);
 
-        Storage::disk('public')->put($image_path, base64_decode($image));
+            Storage::disk('public')->put($image_path, base64_decode($image));
+            $profile_photo && $data->profile_photo = $image_path;
+        }
 
         $email && $data->email = $email;
         $firstname && $data->firstname = $firstname;
@@ -274,7 +277,6 @@ class CarBusinessAccountController extends Controller
         $password && $data->password = $password;
         $phone && $data->phone = $phone;
         $status && $data->status = $status;
-        $profile_photo && $data->profile_photo = $image_path;
         $soft_delete != null && $data->soft_delete = $soft_delete;
         $data->save();
 
@@ -367,26 +369,25 @@ class CarBusinessAccountController extends Controller
 
         $id_car_business = $requestData['id_car_business'] ?? null;
 
-        if($id_car_business){
+        if ($id_car_business) {
             $data = CarBusiness::select(
-                    'id_car_business',
-                    'email',
-                    'firstname',
-                    'lastname',
-                    'phone',
-                    'profile_photo',
-                )->find($id_car_business);
-            if(!$data) return ResultHelpers::success('Data CarBusiness not found.', 200, true);
-
-        }else {
+                'id_car_business',
+                'email',
+                'firstname',
+                'lastname',
+                'phone',
+                'profile_photo',
+            )->find($id_car_business);
+            if (!$data) return ResultHelpers::success('Data CarBusiness not found.', 200, true);
+        } else {
             $data = CarBusiness::select([
-                    'id_car_business',
-                    'email',
-                    'firstname',
-                    'lastname',
-                    'phone',
-                    'profile_photo',
-                ])->where('soft_delete', 0)
+                'id_car_business',
+                'email',
+                'firstname',
+                'lastname',
+                'phone',
+                'profile_photo',
+            ])->where('soft_delete', 0)
                 ->get();
         }
 
