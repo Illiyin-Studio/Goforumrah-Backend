@@ -5220,24 +5220,19 @@
                                 "items": {
                                     "properties": {
                                         "id_car_business": {
-                                            "type": "integer",
-                                            "example": "1"
+                                            "type": "integer"
                                         },
                                         "day_name": {
-                                            "type": "string",
-                                            "example": "Monday"
+                                            "type": "string"
                                         },
                                         "status": {
-                                            "type": "string",
-                                            "example": "1"
+                                            "type": "string"
                                         },
                                         "from": {
-                                            "type": "string",
-                                            "example": "09:00"
+                                            "type": "string"
                                         },
                                         "to": {
-                                            "type": "string",
-                                            "example": "20:00"
+                                            "type": "string"
                                         }
                                     },
                                     "type": "object"

@@ -386,11 +386,11 @@ class CarBusinessController extends Controller
      *              type="array",
      *              @OA\Items(
      *                  type="object",
-     *                  @OA\Property(property="id_car_business", type="int", example="1"),
-     *                  @OA\Property(property="day_name", type="string", example="Monday"),
-     *                  @OA\Property(property="status", type="string", example="1"),
-     *                  @OA\Property(property="from", type="string", example="09:00"),
-     *                  @OA\Property(property="to", type="string", example="20:00")
+     *                  @OA\Property(property="id_car_business", type="int"),
+     *                  @OA\Property(property="day_name", type="string"),
+     *                  @OA\Property(property="status", type="string"),
+     *                  @OA\Property(property="from", type="string"),
+     *                  @OA\Property(property="to", type="string")
      *              ),
      *              example={
      *                  {"id_car_business": 1, "day_name": "Monday", "status": "1", "from": "09:00", "to": "20:00"},
