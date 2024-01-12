@@ -425,8 +425,7 @@ class CarBusinessController extends Controller
     public function workingTimeStoreArray(Request $request)
     {
 
-        $requestData = $request->all();
-
+        $requestData = $request->json()->all();
         foreach ($requestData as $item) {
 
             $id_car_business = $item['id_car_business'] ?? null;
@@ -451,7 +450,6 @@ class CarBusinessController extends Controller
             $from && $data->from = $from;
             $to && $data->to = $to;
             $data->save();
-
         }
         return ResultHelpers::success($data, 200, true);
     }
