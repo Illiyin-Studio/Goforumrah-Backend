@@ -715,6 +715,7 @@ class CarBusinessBookingController extends Controller
                     'car_booking.status',
                     'car_booking.reservation_status',
                     'car_booking.note',
+                    'car_booking.payment_intent',
                     'car_booking.created_at',
                     'car_business_fleet.fuel_type',
                     'car_business_fleet.car_brand',
@@ -919,7 +920,8 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="insurance", type="int", example="0"),
      *              @OA\Property(property="smoking", type="int", example="0"),
      *              @OA\Property(property="personal_request", type="string", example="Special request example"),
-     *          )
+     *              @OA\Property(property="payment_intent", type="string", example="11223344"),
+     *          ),
      *      ),
      *      @OA\Response(
      *          response=200,
@@ -963,6 +965,7 @@ class CarBusinessBookingController extends Controller
             'insurance',
             'smoking',
             'personal_request',
+            'payment_intent'
         ]);
 
         $id_customer = $requestData['id_customer'];
@@ -986,6 +989,7 @@ class CarBusinessBookingController extends Controller
         $insurance = $requestData['insurance'];
         $smoking = $requestData['smoking'];
         $personal_request = $requestData['personal_request'];
+        $payment_intent= $requestData['payment_intent'];
 
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
@@ -1055,6 +1059,7 @@ class CarBusinessBookingController extends Controller
         $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
         $data->total_day_for_rent = $diff_day;
         $data->total_price = $total_price;
+        $payment_intent && $data->payment_intent = $payment_intent;
 
         $data->save();
 

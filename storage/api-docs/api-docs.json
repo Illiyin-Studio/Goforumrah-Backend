@@ -4556,6 +4556,10 @@
                                     "personal_request": {
                                         "type": "string",
                                         "example": "Special request example"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
+                                        "example": "11223344"
                                     }
                                 },
                                 "type": "object"
