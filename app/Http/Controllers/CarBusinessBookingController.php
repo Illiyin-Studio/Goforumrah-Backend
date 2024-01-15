@@ -618,6 +618,7 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="sort", type="int", example="1"),
      *              @OA\Property(property="completed", type="int", example="null"),
+     *              @OA\Property(property="payment_intent", type="string", example="11223344"),
      *          )
      *      ),
      *      @OA\Response(
@@ -646,6 +647,7 @@ class CarBusinessBookingController extends Controller
             'id_customer',
             'sort',
             'completed',
+            'payment_intent'
         ]);
 
         $id_car_booking = $requestData['id_car_booking'] ?? null;
@@ -654,6 +656,7 @@ class CarBusinessBookingController extends Controller
         $sort = $requestData['sort'] ?? 1;
         $sort == 1 ? $sort = "DESC" : $sort = "ASC";
         $completed = $requestData['completed'] ?? null;
+        $payment_intent = $requestData['payment_intent'] ?? null;
 
         if ($id_customer) {
             $customer = Customer::find($id_customer);
@@ -669,9 +672,10 @@ class CarBusinessBookingController extends Controller
         }
 
         if (!$completed || $completed == 0) {
-            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
+            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer, $payment_intent) {
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
+                $payment_intent && $q->where('car_booking.payment_intent', $payment_intent);
             })
                 ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
                     $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet');
@@ -713,9 +717,9 @@ class CarBusinessBookingController extends Controller
                     'car_booking.total_day_for_rent',
                     'car_booking.total_price',
                     'car_booking.status',
+                    'car_booking.payment_intent',
                     'car_booking.reservation_status',
                     'car_booking.note',
-                    'car_booking.payment_intent',
                     'car_booking.created_at',
                     'car_business_fleet.fuel_type',
                     'car_business_fleet.car_brand',
@@ -771,9 +775,10 @@ class CarBusinessBookingController extends Controller
         } else {
             $now = Carbon::now();
 
-            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer) {
+            $data = CarBooking::where(function ($q) use ($id_car_booking, $id_customer, $payment_intent) {
                 $id_car_booking && $q->where('id_car_booking', $id_car_booking);
                 $id_customer && $q->where('id_customer', $id_customer);
+                $payment_intent && $q->where('car_booking.payment_intant', $payment_intent);
             })
                 ->rightjoin('car_business_fleet', function ($join) use ($id_car_business) {
                     $join->on('car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet');
@@ -818,6 +823,7 @@ class CarBusinessBookingController extends Controller
                     'car_booking.status',
                     'car_booking.reservation_status',
                     'car_booking.note',
+                    'car_booking.payment_intent',
                     'car_booking.created_at',
                     'car_business_fleet.fuel_type',
                     'car_business_fleet.car_brand',
@@ -920,7 +926,6 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="insurance", type="int", example="0"),
      *              @OA\Property(property="smoking", type="int", example="0"),
      *              @OA\Property(property="personal_request", type="string", example="Special request example"),
-     *              @OA\Property(property="payment_intent", type="string", example="11223344"),
      *          ),
      *      ),
      *      @OA\Response(
@@ -964,8 +969,7 @@ class CarBusinessBookingController extends Controller
             'passenger_expiry_date',
             'insurance',
             'smoking',
-            'personal_request',
-            'payment_intent'
+            'personal_request'
         ]);
 
         $id_customer = $requestData['id_customer'];
@@ -989,7 +993,6 @@ class CarBusinessBookingController extends Controller
         $insurance = $requestData['insurance'];
         $smoking = $requestData['smoking'];
         $personal_request = $requestData['personal_request'];
-        $payment_intent= $requestData['payment_intent'];
 
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Data customer not found.', 400, false);
@@ -1059,7 +1062,6 @@ class CarBusinessBookingController extends Controller
         $data->dropoff_date_time = $carbon_dropoff->copy()->toDateTimeString();
         $data->total_day_for_rent = $diff_day;
         $data->total_price = $total_price;
-        $payment_intent && $data->payment_intent = $payment_intent;
 
         $data->save();
 
@@ -1203,6 +1205,7 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="card_type", type="string", example="Visa"),
      *              @OA\Property(property="expired_date", type="string", example="10/25"),
      *              @OA\Property(property="cvv", type="string", example="122"),
+     *              @OA\Property(property="payment_intent", type="string", example="11223344"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1232,6 +1235,7 @@ class CarBusinessBookingController extends Controller
             'card_type',
             'expired_date',
             'cvv',
+            'payment_intent'
         ]);
 
         $id_car_booking = $requestData['id_car_booking'];
@@ -1240,6 +1244,7 @@ class CarBusinessBookingController extends Controller
         $card_type = $requestData['card_type'] ?? null;
         $expired_date = $requestData['expired_date'] ?? null;
         $cvv = $requestData['cvv'] ?? null;
+        $payment_intent = $requestData['payment_intent'] ?? null;
 
         $car_booking = CarBooking::find($id_car_booking);
         if (!$car_booking) return ResultHelpers::errors('Data booking not found.', 400, false);
@@ -1259,6 +1264,16 @@ class CarBusinessBookingController extends Controller
 
         if ($car_booking->status < 1) {
             $car_booking->status = 1;
+            $car_booking->save();
+        }
+
+        if($car_booking){
+
+            $car_booking->payment_intent = $payment_intent;
+            if ($car_booking->status < 1) {
+                $car_booking->status = 1;
+            }
+
             $car_booking->save();
         }
 

@@ -4435,6 +4435,10 @@
                                     "completed": {
                                         "type": "integer",
                                         "example": "null"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
+                                        "example": "11223344"
                                     }
                                 },
                                 "type": "object"
@@ -4556,10 +4560,6 @@
                                     "personal_request": {
                                         "type": "string",
                                         "example": "Special request example"
-                                    },
-                                    "payment_intent": {
-                                        "type": "string",
-                                        "example": "11223344"
                                     }
                                 },
                                 "type": "object"
@@ -4722,6 +4722,10 @@
                                     "cvv": {
                                         "type": "string",
                                         "example": "122"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
+                                        "example": "11223344"
                                     }
                                 },
                                 "type": "object"

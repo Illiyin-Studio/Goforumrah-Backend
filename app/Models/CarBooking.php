@@ -9,7 +9,7 @@ class CarBooking extends Model
 {
     protected $table = 'car_booking';
     protected $primaryKey = 'id_car_booking';
-    protected $fillable = ['id_car_booking','id_customer','id_car_business_fleet','title','fullname','country','phone',
+    protected $fillable = ['id_car_booking','id_customer','id_car_business_fleet','title','payment_intent','fullname','country','phone',
         'email','passenger_title','passenger_firstname','passenger_lastname','passenger_nationality','passenger_datebirth',
         'passenger_passport','passenger_issued_date','passenger_issueing_country','passenger_expiry_date','insurance',
         'smoking','personal_request','pickup','dropoff','pickup_date_time','dropoff_date_time','total_day_for_rent',
