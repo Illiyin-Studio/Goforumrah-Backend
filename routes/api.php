@@ -379,6 +379,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-customer/details', [AdminCustomerController::class, 'details'])->name('admin-customer--details');
     Route::post('/admin-customer/block', [AdminCustomerController::class, 'block'])->name('admin-customer--block');
     Route::post('/admin-customer/unblock', [AdminCustomerController::class, 'unblock'])->name('admin-customer--unblock');
+    Route::post('/admin-customer/suspend', [AdminCustomerController::class, 'suspend'])->name('admin-customer--suspend');
+    Route::post('/admin-customer/unsuspend', [AdminCustomerController::class, 'unsuspend'])->name('admin-customer--unsuspend');
 
     Route::get('/admin-hotel-booking/show-all', [AdminHotelBookingController::class, 'showAll'])->name('admin-hotel-booking--show-all');
     Route::get('/admin-hotel-booking/summary', [AdminHotelBookingController::class, 'summary'])->name('admin-hotel-booking--summary');

@@ -83,7 +83,7 @@ class AdminCustomerController extends Controller
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - status (0 = Need Confirmation, 1 = Active, 9 = Permanent Deleted).
                     <br> - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)
-                    <br> - soft_delete (0 = Active, 1 = Blocked).
+                    <br> - status (0 = Active, 1 = verified, 2 = suspended).
                     <br> - limit is for set limit retrive data.",
      *          required=true,
      *          @OA\JsonContent(
@@ -365,5 +365,115 @@ class AdminCustomerController extends Controller
         $data->save();
 
         return ResultHelpers::success('Customer unblock successfully.', 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-customer/suspend",
+     *      operationId="suspendCustomerAdminCustomer",
+     *      tags={"Admin Customer"},
+     *      summary="suspend of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example=1),
+     *              @OA\Property(property="note", type="string", example="suspend customer reason."),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function suspend(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'note',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $note = $requestData['note'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $data = Customer::find($id_customer);
+        if (!$data) return ResultHelpers::errors('Data Customer not found.', 400, false);
+
+        $data->status = 2;
+        $note && $data->note = $note;
+        $data->save();
+
+        return ResultHelpers::success('Customer suspend successfully.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-customer/unsuspend",
+     *      operationId="unsuspendCustomerAdminCustomer",
+     *      tags={"Admin Customer"},
+     *      summary="unsuspend of customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example=1),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function unsuspend(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+
+        if (!$id_customer) return ResultHelpers::errors('ID Customer is required.', 400, false);
+        $data = Customer::find($id_customer);
+        if (!$data) return ResultHelpers::errors('Data Customer not found.', 400, false);
+
+        $data->status = 2;
+        $data->note = null;
+        $data->save();
+
+        return ResultHelpers::success('Customer unsuspend successfully.', 200, true);
     }
 }
