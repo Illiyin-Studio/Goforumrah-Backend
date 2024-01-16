@@ -225,6 +225,7 @@ class AdminCustomerController extends Controller
                 'type_login',
                 'agency_name',
                 'status',
+                'note',
                 'soft_delete',
             ])
             ->find($id_customer);

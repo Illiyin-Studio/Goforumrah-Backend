@@ -661,16 +661,18 @@ class CarBusinessController extends Controller
         $id_car_business = $requestData['id_car_business'] ?? null;
 
         $data = CarBusinessFleet::where('id_car_business', $id_car_business)
+            ->with('Photo')
             ->get();
 
         if ($id_car_business_fleet) {
-            $data = CarBusinessFleet::find($id_car_business_fleet);
+            $data = CarBusinessFleet::with('Photo')->find($id_car_business_fleet);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         } else {
             $data = CarBusinessFleet::where('soft_delete', 0)
                 ->where(function ($q) use ($id_car_business) {
                     $id_car_business && $q->where('id_car_business', $id_car_business);
                 })
+                ->with('Photo')
                 ->get();
         }
 

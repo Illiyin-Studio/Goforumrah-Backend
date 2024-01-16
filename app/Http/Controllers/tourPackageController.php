@@ -325,6 +325,7 @@ class tourPackageController extends Controller
      *                      type="array",
      *                      @OA\Items(
      *                          type="object",
+     *                          @OA\Property(property="id_tour_plan_location", type="int"),
      *                          @OA\Property(property="city", type="string"),
      *                          @OA\Property(property="location", type="string"),
      *                          @OA\Property(property="location_activity", type="string"),
@@ -341,12 +342,16 @@ class tourPackageController extends Controller
      *                      "price" : "305.00",
      *                      "total_day" : 3,
      *                      "plan_location" : {
-     *                          {"city" : "Riyadh" ,
+     *                          {
+     *                           "id_tour_plan_location" :1 ,
+     *                           "city" : "Riyadh" ,
      *                           "location": "Arrival to Riyadh",
      *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
      *                           "order_day": 1
      *                          },
-     *                          {"city" : "Riyadh" ,
+     *                          {
+     *                           "id_tour_plan_location" :2,
+     *                           "city" : "Riyadh" ,
      *                           "location": "Arrival to Riyadh",
      *                           "location_activity": "Your tour leader/driver will be waiting you. They will be holding a sign of SaudiArabiaTours.",
      *                           "order_day": 2
@@ -430,7 +435,14 @@ class tourPackageController extends Controller
 
             if ($plan_location) {
                 foreach ($plan_location as $location) {
-                    $newPlanLocation = new TourPackagePlanLocation();
+                    if ( isset($location['id_tour_plan_location'])) {
+                        $newPlanLocation = TourPackagePlanLocation::where('id_tour_plan', $id_tour_plan)->find($location['id_tour_plan_location']);
+                        if (!$newPlanLocation) {
+                            return ResultHelpers::errors('tour plan location not found with the id', 400, false);
+                        }
+                    } else {
+                        $newPlanLocation = new TourPackagePlanLocation();
+                    }
                     $newPlanLocation->id_tour_plan = $tourPlan->id_tour_plan;
                     $newPlanLocation->city = $location['city'];
                     $newPlanLocation->location = $location['location'];
@@ -837,7 +849,7 @@ class tourPackageController extends Controller
 
         if (!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
 
-        $data = TourPackage::select(['id_tour_package', 'package_name', 'address', 'description'])->find($id_tour_package);
+        $data = TourPackage::select(['id_tour_package', 'package_name', 'address', 'city', 'description'])->find($id_tour_package);
         if (!$data) return ResultHelpers::errors('tour package not found', 400, false);
 
         $tourRating = TourReview::rightJoin('tour_booking', 'tour_review.id_tour_booking', '=', 'tour_booking.id_tour_booking')
