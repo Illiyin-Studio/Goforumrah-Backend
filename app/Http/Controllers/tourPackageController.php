@@ -175,6 +175,7 @@ class tourPackageController extends Controller
             'tour_package.address',
             'tour_package.description',
             'tour_package_plan.total_day',
+            'tour_package.created_at',
             DB::raw('MIN(tour_package_plan.price) as price'),
             DB::raw('AVG(tour_review.star) as rating')
         ])
@@ -214,6 +215,7 @@ class tourPackageController extends Controller
      *              @OA\Property(property="address", type="string", example="Riyadh, Saudi Arabia"),
      *              @OA\Property(property="city", type="string", example="Riyadh"),
      *              @OA\Property(property="description", type="string", example="8 Days 7 Nights Riyadh, Edge of the world, Al Ula, Madain Saleh & Jeddah."),
+     *              @OA\Property(property="soft_delete", type="int", example=1),
      *              @OA\Property(
      *                  property="more_information",
      *                  type="array",
@@ -258,7 +260,8 @@ class tourPackageController extends Controller
             'address',
             'city',
             'description',
-            'more_information'
+            'more_information',
+            'soft_delete'
         ]);
 
         $package_name = $requestData['package_name'] ?? null;
@@ -267,6 +270,7 @@ class tourPackageController extends Controller
         $description =  $requestData['description'] ?? null;
         $more_information =  $requestData['more_information'] ?? null;
         $id_tour_package =  $requestData['id_tour_package'] ?? null;
+        $soft_delete =  $requestData['soft_delete'] ?? null;
 
         if ($id_tour_package) {
             $tourPackage = TourPackage::find($id_tour_package);
@@ -275,10 +279,11 @@ class tourPackageController extends Controller
             $tourPackage = new TourPackage();
         }
 
-        $tourPackage->package_name = $package_name;
-        $tourPackage->address = $address;
-        $tourPackage->city = $city;
-        $tourPackage->description = $description;
+        $package_name && $tourPackage->package_name = $package_name;
+        $address && $tourPackage->address = $address;
+        $city && $tourPackage->city = $city;
+        $description && $tourPackage->description = $description;
+        $soft_delete !== null && $tourPackage->soft_delete = $soft_delete;
         $tourPackage->save();
 
         if ($more_information) {
@@ -435,7 +440,7 @@ class tourPackageController extends Controller
 
             if ($plan_location) {
                 foreach ($plan_location as $location) {
-                    if ( isset($location['id_tour_plan_location'])) {
+                    if (isset($location['id_tour_plan_location'])) {
                         $newPlanLocation = TourPackagePlanLocation::where('id_tour_plan', $id_tour_plan)->find($location['id_tour_plan_location']);
                         if (!$newPlanLocation) {
                             return ResultHelpers::errors('tour plan location not found with the id', 400, false);
