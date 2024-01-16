@@ -453,6 +453,12 @@ class CarBusinessDashboardController extends Controller
          $carBusiness = CarBusiness::find($id_car_business);
          if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
  
+         $totalBooking = CarReview::where('car_review.soft_delete', 0)
+             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+             ->where('car_business_fleet.id_car_business', $id_car_business)
+             ->count();
+
          $oneStar = CarReview::where('car_review.soft_delete', 0)
              ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
              ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
@@ -536,6 +542,7 @@ class CarBusinessDashboardController extends Controller
              ->orderBy('car_review.created_at', 'DESC')
              ->avg('car_review.condition');
  
+         $car['car_review_rating']['total_review'] = $totalBooking;
          $car['car_review_rating']['star_average'] = $car_review_star_average;
          $car['car_review_rating']['one_star'] = $oneStar;
          $car['car_review_rating']['two_star'] = $twoStar;
@@ -628,6 +635,7 @@ class CarBusinessDashboardController extends Controller
                  'car_review.staff',
                  'car_review.facilities',
                  'car_review.clean',
+                 'car_review.comfortable',
                  'car_review.condition',
                  'car_review.description',
                  'car_review.created_at',
