@@ -119,8 +119,8 @@ class CarBusinessDashboardController extends Controller
 
         $data['car_company'] = $car_company;
         $data['car_company']['photo'] = $car_business->profile_photo && strpos($car_business->profile_photo, 'http') === 0
-        ? $car_business->profile_photo
-        : ($car_business->profile_photo !== null ? Storage::disk('public')->url($car_business->profile_photo) : null);
+            ? $car_business->profile_photo
+            : ($car_business->profile_photo !== null ? Storage::disk('public')->url($car_business->profile_photo) : null);
         $data['overview'] = $car_booking_overview;
         $data['total_car'] = $total_car;
         $data['total_rented'] = $total_rented;
@@ -408,7 +408,7 @@ class CarBusinessDashboardController extends Controller
         return ResultHelpers::success('Car booking reservation was updated to not pickup.', 200, true);
     }
 
-      /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
      *      path="/car-business-dashboard/customer-feedback",
@@ -453,7 +453,7 @@ class CarBusinessDashboardController extends Controller
          $carBusiness = CarBusiness::find($id_car_business);
          if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
  
-         $totalBooking = CarReview::where('car_review.soft_delete', 0)
+         $totalReview = CarReview::where('car_review.soft_delete', 0)
              ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
              ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
              ->where('car_business_fleet.id_car_business', $id_car_business)
@@ -542,7 +542,7 @@ class CarBusinessDashboardController extends Controller
              ->orderBy('car_review.created_at', 'DESC')
              ->avg('car_review.condition');
  
-         $car['car_review_rating']['total_review'] = $totalBooking;
+         $car['car_review_rating']['total_review'] = $totalReview;
          $car['car_review_rating']['star_average'] = $car_review_star_average;
          $car['car_review_rating']['one_star'] = $oneStar;
          $car['car_review_rating']['two_star'] = $twoStar;
@@ -572,57 +572,62 @@ class CarBusinessDashboardController extends Controller
       *          description="<b>Note:</b><br> - id_car_business is required.
                  <br> - star = 1-5 <b>(required)</b>
                  <br> - filter : (1 = with comment, 2 = no reply )",
-      *          required=true,
-      *          @OA\JsonContent(
-      *              type="object",
-      *              @OA\Property(property="id_car_business", type="int", example="1"),
-      *              @OA\Property(property="star", type="int", example="5"),
-      *              @OA\Property(property="sort", type="string", example="desc"),
-      *              @OA\Property(property="filter", type="int", example="1"),
-      *          )
-      *      ),
-      *      @OA\Response(
-      *          response=200,
-      *          description="Successful Operation",
-      *       ),
-      *      @OA\Response(
-      *          response=400,
-      *          description="Bad Request"
-      *      ),
-      *      @OA\Response(
-      *          response=401,
-      *          description="Unauthorized",
-      *      ),
-      *      @OA\Response(
-      *          response=500,
-      *          description="Server Error"
-      *      )
-      * )
-      */
-     public function customerFeedbackData(Request $request)
-     {
-         $requestData = $request->only(['id_car_business', 'star', 'sort','filter']);
-         $id_car_business = $requestData['id_car_business'] ?? null;
-         $sort = $requestData['sort'] ?? 'asc';
-         $star = $requestData['star'] ?? null;
-         $filter = $requestData['filter'] ?? null;
- 
-         if (!$id_car_business) return ResultHelpers::errors('id_car_business required', 400, false);
- 
-         $carBusiness = CarBusiness::find($id_car_business);
-         if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
- 
-         $car_review = CarReview::where('car_review.soft_delete', 0)
-             ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
-             ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
-             ->rightJoin('customer', 'car_review.id_customer' ,'=','customer.id_customer')
-             ->where('car_business_fleet.id_car_business', $id_car_business)
-             ->orderBy('car_review.created_at', $sort)
-             ->where(function ($query) use ($star) {
-                $star && $query->where('car_review.star', $star);
-             })
-             ->where(function($q) use ($filter){
-                if($filter == 2) $q->where('car_review.description', '!=', null);
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *              @OA\Property(
+     *                  property="star",
+     *                  type="array",
+     *                  example={"4","5"},
+     *                  @OA\Items(type="int"),
+     *              ),
+     *              @OA\Property(property="sort", type="string", example="desc"),
+     *              @OA\Property(property="filter", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function customerFeedbackData(Request $request)
+    {
+        $requestData = $request->only(['id_car_business', 'star', 'sort', 'filter']);
+        $id_car_business = $requestData['id_car_business'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
+        $star = $requestData['star'] ?? null;
+        $filter = $requestData['filter'] ?? null;
+
+        if (!$id_car_business) return ResultHelpers::errors('id_car_business required', 400, false);
+
+        $carBusiness = CarBusiness::find($id_car_business);
+        if (!$carBusiness) return ResultHelpers::errors('car business not found', 400, false);
+
+        $car_review = CarReview::where('car_review.soft_delete', 0)
+            ->rightJoin('car_booking', 'car_booking.id_car_booking', '=', 'car_review.id_car_booking')
+            ->rightJoin('car_business_fleet', 'car_business_fleet.id_car_business_fleet', '=', 'car_booking.id_car_business_fleet')
+            ->rightJoin('customer', 'car_review.id_customer', '=', 'customer.id_customer')
+            ->where('car_business_fleet.id_car_business', $id_car_business)
+            ->orderBy('car_review.created_at', $sort)
+            ->where(function ($query) use ($star) {
+                $star && $query->whereIn('car_review.star' ,$star);
+            })
+            ->where(function ($q) use ($filter) {
+                if ($filter == 2) $q->where('car_review.description', '!=', null);
                 else if ($filter == 3) $q->where('car_review.description', null);
             })
              ->select([
