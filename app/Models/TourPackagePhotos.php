@@ -11,7 +11,7 @@ class TourPackagePhotos extends Model
 {
     use HasFactory;
     protected $table = 'tour_package_photos';
-    protected $primaryKey = 'id_tour_photos';
+    protected $primaryKey = 'id_tour_photo';
     protected $fillable = ['id_tour_photo', 'id_tour_package', 'photo', 'soft_delete'];
 
     protected function Photo(): Attribute

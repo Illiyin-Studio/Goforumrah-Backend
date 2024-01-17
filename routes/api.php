@@ -414,6 +414,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/admin-tour-package/show-all', [AdminTourPackageController::class, 'showAll'])->name('admin-tour-package--show-all');
 
+    Route::post('/tour-package/more-information-show-all', [tourPackageController::class, 'moreInformationShowAll'])->name('admin-tour-package-more-information-show-all');
     Route::get('/tour-package/perfect-trip', [tourPackageController::class, 'perfectTrip'])->name('tour-package--perfect-trip');
     Route::post('/tour-package/store', [tourPackageController::class, 'store'])->name('tour-package--store');
     Route::post('/tour-package/plan-store', [tourPackageController::class, 'planStore'])->name('tour-package--plan-store');

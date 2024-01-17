@@ -197,6 +197,55 @@ class tourPackageController extends Controller
         return ResultHelpers::success($tourPackages, 200, true);
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/more-information-show-all",
+     *      operationId="tourPackageMoreInformationShowAll",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package More Information Show ALl ",
+     *      description="Returns More Information",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_tour_package required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_package", type="int", example=1)
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function moreInformationShowAll(Request $request)
+    {
+        $requestData = $request->only(['id_tour_package']);
+
+        $id_tour_package = $requestData['id_tour_package'] ?? null;
+
+        if(!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
+        $moreInformation = TourPackageInformation::where('id_tour_package', $id_tour_package)->get();
+
+        if(!$moreInformation) return ResultHelpers::errors('tour package information not found', 400, false);
+
+         return ResultHelpers::success($moreInformation, 200, true);
+    }
+
 
     /**
      * @OA\Post(
@@ -480,13 +529,16 @@ class tourPackageController extends Controller
      *                  @OA\Items(
      *                      type="object",
      *                      @OA\Property(property="id_tour_photo", type="int"),
+     *                      @OA\Property(property="soft_delete", type="int"),
      *                      @OA\Property(property="photo", type="string"),
      *                  ),
      *                  example={
      *                      {"id_tour_photo" : 1 ,
+     *                       "soft_delete": 0,
      *                       "photo": "base_64string",
      *                      },
      *                      {"id_tour_photo" : 2 ,
+     *                       "soft_delete": 0,
      *                       "photo": "base_64string",
      *                      },
      *                  }
@@ -517,11 +569,11 @@ class tourPackageController extends Controller
     {
         $requestData = $request->only([
             'id_tour_package',
-            'photos'
+            'photos',
         ]);
 
         $id_tour_package = $requestData['id_tour_package'] ?? null;
-        $photos = $requestData['photos'];
+        $photos = $requestData['photos'] ?? null;
 
         if (!$id_tour_package) return ResultHelpers::errors('id_tour_package required', 400, false);
 
@@ -532,12 +584,13 @@ class tourPackageController extends Controller
         if ($photos) {
             foreach ($photos as $photo) {
                 if (isset($photo['id_tour_photo'])) {
-                    $newTourPhoto = TourPackagePhotos::find($photo['id_tour_photo']);
-                    if (!$newTourPhoto) ResultHelpers::errors('tour package not found', 400, false);
+                    $newTourPhoto = TourPackagePhotos::where('id_tour_package', $id_tour_package)->find($photo['id_tour_photo']);
+                    if (!$newTourPhoto) ResultHelpers::errors('tour package photo not found', 400, false);
                 } else {
                     $newTourPhoto = new TourPackagePhotos();
                 }
-                if (is_string($photo['photo']) && preg_match('/^data:image\/\w+;base64,/', $photo['photo'])) {
+
+                if (isset($photo['photo']) && is_string($photo['photo']) && preg_match('/^data:image\/\w+;base64,/', $photo['photo'])) {
                     $image_64 = $photo['photo']; //your base64 encoded data
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
                     $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
@@ -555,12 +608,13 @@ class tourPackageController extends Controller
                     $newTourPhoto->photo = $image_path;
                 }
 
-                $newTourPhoto->id_tour_package = $id_tour_package;
+                $id_tour_package && $newTourPhoto->id_tour_package = $id_tour_package;
+                $photo['soft_delete'] !== null && $newTourPhoto->soft_delete = $photo['soft_delete'];
                 $newTourPhoto->save();
             }
         }
 
-        return ResultHelpers::success('tour package photos successfully added', 200, true);
+        return ResultHelpers::success('tour package photos successfully added/updated', 200, true);
     }
 
     /**

@@ -13304,6 +13304,47 @@
                 }
             }
         },
+        "/tour-package/more-information-show-all": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package More Information Show ALl ",
+                "description": "Returns More Information",
+                "operationId": "tourPackageMoreInformationShowAll",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_tour_package required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_package": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/tour-package/store": {
             "post": {
                 "tags": [
@@ -13546,6 +13587,9 @@
                                                 "id_tour_photo": {
                                                     "type": "integer"
                                                 },
+                                                "soft_delete": {
+                                                    "type": "integer"
+                                                },
                                                 "photo": {
                                                     "type": "string"
                                                 }
@@ -13555,10 +13599,12 @@
                                         "example": [
                                             {
                                                 "id_tour_photo": 1,
+                                                "soft_delete": 0,
                                                 "photo": "base_64string"
                                             },
                                             {
                                                 "id_tour_photo": 2,
+                                                "soft_delete": 0,
                                                 "photo": "base_64string"
                                             }
                                         ]
