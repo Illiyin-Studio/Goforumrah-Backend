@@ -335,6 +335,7 @@ class AdminHotelBusinessController extends Controller
                 'hotel.postcode',
                 'hotel.viewed',
                 'hotel.status',
+                'hotel.featured_status',
                 'hotel.created_at',
                 'hotel.updated_at',
             ])
