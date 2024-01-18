@@ -6712,6 +6712,30 @@
                 }
             }
         },
+        "/multicurrency-show": {
+            "get": {
+                "tags": [
+                    "Multicurrency"
+                ],
+                "summary": "show multicurrency api ",
+                "description": "Returns response from goforumrah database",
+                "operationId": "multiCurrencyshow",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/store": {
             "post": {
                 "tags": [

@@ -434,6 +434,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     
     // currency api
     Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
+    Route::get('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN

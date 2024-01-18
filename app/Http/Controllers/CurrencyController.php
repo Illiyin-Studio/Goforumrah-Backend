@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ResultHelpers;
 use App\Models\Currencies;
 use Illuminate\Http\Request;
 
@@ -66,5 +67,38 @@ class CurrencyController extends Controller
         }
 
         return $rates;
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/multicurrency-show",
+     *      operationId="multiCurrencyshow",
+     *      tags={"Multicurrency"},
+     *      summary="show multicurrency api ",
+     *      description="Returns response from goforumrah database",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function show()
+    {
+        $currencies = Currencies::get();
+        return ResultHelpers::success($currencies, 200, true);
     }
 }
