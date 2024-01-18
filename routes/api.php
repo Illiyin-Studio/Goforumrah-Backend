@@ -60,6 +60,7 @@ use App\Http\Controllers\JobController;
 use App\Http\Controllers\tourPackageController;
 use App\Http\Controllers\mailchimpController;
 use App\Http\Controllers\BookingDotComController;
+use App\Http\Controllers\CurrencyController;
 
 /*
 |--------------------------------------------------------------------------
@@ -430,6 +431,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
    
     // Booking.com Rapid-API
     Route::post('/booking-dot-com/hotels/synchronize', [BookingDotComController::class, 'hotelsSynchronize'])->name('booking-dot-com--hotels-synchronize');
+    
+    // currency api
+    Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
