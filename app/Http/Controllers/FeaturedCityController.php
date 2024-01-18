@@ -77,7 +77,11 @@ class FeaturedCityController extends Controller
             
             $id_featured_city && $data->id_featured_city = $id_featured_city;
             $city && $data->city = $city;
-            $soft_delete != null && $data->soft_delete = $soft_delete;
+            $soft_delete !== null && $data->soft_delete = $soft_delete;
+
+        if($icon)
+        {
+
             $image_64 = $icon; //your base64 encoded data
 
             $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
@@ -97,6 +101,7 @@ class FeaturedCityController extends Controller
 
             Storage::disk('public')->put($image_path, base64_decode($image));
             $data->icon = $image_path;
+        }
             $data->save();
 
             return ResultHelpers::success($data, 200, true);

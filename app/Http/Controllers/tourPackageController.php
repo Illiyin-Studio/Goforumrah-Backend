@@ -620,7 +620,7 @@ class tourPackageController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="id_tour_package", type="int", example="1"),
+     *              @OA\Property(property="id_tour_package", type="int", example=1),
      *              @OA\Property(
      *                  property="photos",
      *                  type="array",
