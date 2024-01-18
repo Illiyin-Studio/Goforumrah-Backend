@@ -414,11 +414,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/admin-tour-package/show-all', [AdminTourPackageController::class, 'showAll'])->name('admin-tour-package--show-all');
 
-    Route::post('/tour-package/more-information-show-all', [tourPackageController::class, 'moreInformationShowAll'])->name('admin-tour-package-more-information-show-all');
+    Route::post('/tour-package/information-store', [tourPackageController::class, 'informationStore'])->name('tour-package-information-store');
+    Route::post('/tour-package/more-information-show-all', [tourPackageController::class, 'moreInformationShowAll'])->name('tour-package-more-information-show-all');
     Route::get('/tour-package/perfect-trip', [tourPackageController::class, 'perfectTrip'])->name('tour-package--perfect-trip');
     Route::post('/tour-package/store', [tourPackageController::class, 'store'])->name('tour-package--store');
     Route::post('/tour-package/plan-store', [tourPackageController::class, 'planStore'])->name('tour-package--plan-store');
     Route::post('/tour-package/photos-store', [tourPackageController::class, 'photosStore'])->name('tour-package--photos-store');
+    Route::post('/tour-package/show-photo', [tourPackageController::class, 'showPhoto'])->name('tour-package--show-photo');
     Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
     Route::post('/tour-package/update-status-booking', [tourPackageController::class, 'updateStatusBooking'])->name('tour-package--update-status-booking');

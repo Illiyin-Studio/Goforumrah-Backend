@@ -154,7 +154,7 @@ class HotelController extends Controller
         $city && $data->city = $city;
         $postcode && $data->postcode = $postcode;
         $draft && $data->draft = $draft;
-        $featured_status && $data->featured_status = $featured_status;
+        $featured_status !== null && $data->featured_status = $featured_status;
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
         $data->save();

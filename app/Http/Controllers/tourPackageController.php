@@ -200,6 +200,104 @@ class tourPackageController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/tour-package/information-store",
+     *      operationId="tourPackageMoreInformationStore",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package More Information Store ",
+     *      description="Returns More Information stored data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_tour_package required",
+     *          required=true,
+     *      @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_package", type="int", example="1"),
+     *              @OA\Property(
+     *                  property="information",
+     *                  type="array",
+     *                  @OA\Items(
+     *                      type="object",
+     *              @OA\Property(property="id_tour_information"),
+     *              @OA\Property(property="title", type="string"),
+     *              @OA\Property(property="description", type="string"),
+     *              @OA\Property(property="soft_delete", type="int")
+     *                  ),
+     *                  example={
+     *                      {
+     *                       "id_tour_information" : 1 ,
+     *                       "title" : "hello from title" ,
+     *                       "description" : "hello from description" ,
+     *                       "soft_delete": 0
+     *                      },
+     *                      {
+     *                       "id_tour_information" : 2,
+     *                       "title" : "hello from title" ,
+     *                       "description" : "hello from description" ,
+     *                       "soft_delete": 0
+     *                      },
+     *                  }
+     * 
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function informationStore(Request $request)
+    {
+        $requestData = $request->only(
+            [
+                'id_tour_package',
+                'information'
+            ]
+        );
+
+        $id_tour_package = $requestData['id_tour_package'] ?? null;
+        $information = $requestData['information'] ?? null;
+
+        if (!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
+
+        foreach ($information as $info) {
+            $id_tour_information = $info['id_tour_information'];
+            $title = $info['title'];
+            $description = $info['description'];
+            $soft_delete = $info['soft_delete'];
+
+
+            if ($id_tour_information) {
+                $tourInformation = TourPackageInformation::where('id_tour_package', $id_tour_package)->find($id_tour_information);
+                if (!$tourInformation) return ResultHelpers::errors('tour information not found', 400, false);
+            } else {
+                $tourInformation = new TourPackageInformation();
+            }
+
+            $title && $tourInformation->title = $title;
+            $description && $tourInformation->description = $description;
+            $soft_delete !== null && $tourInformation->soft_delete = $soft_delete;
+            $tourInformation->save();
+        };
+
+        return ResultHelpers::success('successfully added/updated information', 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/tour-package/more-information-show-all",
      *      operationId="tourPackageMoreInformationShowAll",
      *      tags={"Tour Package"},
@@ -238,12 +336,12 @@ class tourPackageController extends Controller
 
         $id_tour_package = $requestData['id_tour_package'] ?? null;
 
-        if(!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
+        if (!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
         $moreInformation = TourPackageInformation::where('id_tour_package', $id_tour_package)->get();
 
-        if(!$moreInformation) return ResultHelpers::errors('tour package information not found', 400, false);
+        if (!$moreInformation) return ResultHelpers::errors('tour package information not found', 400, false);
 
-         return ResultHelpers::success($moreInformation, 200, true);
+        return ResultHelpers::success($moreInformation, 200, true);
     }
 
 
@@ -615,6 +713,65 @@ class tourPackageController extends Controller
         }
 
         return ResultHelpers::success('tour package photos successfully added/updated', 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/show-photo",
+     *      operationId="tourPackageShowPhotos",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package show photos",
+     *      description="Returns booked tour photos",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - show by id_tour_package or id_tour_photo",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_package", type="int", example=1),
+     *              @OA\Property(property="id_tour_photo", type="int", example=1)
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showPhoto(Request $request)
+    {
+        $requestData = $request->only([
+            'id_tour_package',
+            'id_tour_photo'
+        ]);
+
+        $id_tour_package = $requestData['id_tour_package'] ?? null;
+        $id_tour_photo = $requestData['id_tour_photo'] ?? null;
+
+        if ($id_tour_package) {
+            $tourPhotos = TourPackagePhotos::where('id_tour_package', $id_tour_package)->get();
+            if (!$tourPhotos) return ResultHelpers::errors('tour phtoo not found', 400, false);
+        }
+        if ($id_tour_photo) {
+            $tourPhotos = TourPackagePhotos::find($id_tour_photo);
+
+            if (!$tourPhotos) return ResultHelpers::errors('tour phtoo not found', 400, false);
+        }
+
+        return ResultHelpers::success($tourPhotos, 200, true);
     }
 
     /**
