@@ -274,9 +274,9 @@ class tourPackageController extends Controller
 
         foreach ($information as $info) {
             $id_tour_information = $info['id_tour_information'];
-            $title = $info['title'];
-            $description = $info['description'];
-            $soft_delete = $info['soft_delete'];
+            $title = $info['title'] ?? null;
+            $description = $info['description'] ?? null;
+            $soft_delete = $info['soft_delete'] ?? null;
 
 
             if ($id_tour_information) {
