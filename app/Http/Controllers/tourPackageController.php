@@ -337,7 +337,7 @@ class tourPackageController extends Controller
         $id_tour_package = $requestData['id_tour_package'] ?? null;
 
         if (!$id_tour_package) return ResultHelpers::errors('id_tour_package is required', 400, false);
-        $moreInformation = TourPackageInformation::where('id_tour_package', $id_tour_package)->get();
+        $moreInformation = TourPackageInformation::where('id_tour_package', $id_tour_package)->where('soft_delete', 0)->get();
 
         if (!$moreInformation) return ResultHelpers::errors('tour package information not found', 400, false);
 
