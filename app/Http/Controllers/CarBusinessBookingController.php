@@ -582,7 +582,9 @@ class CarBusinessBookingController extends Controller
         $data['passengers_rate'] = $passengers_rate;
 
         $carReview = CarReview::where('car_review.soft_delete', 0)
-            ->rightJoin('customer_personal', 'car_review.id_customer', '=', 'customer_personal.id_customer');
+            ->rightJoin('car_booking', 'car_review.id_car_booking', '=' , 'car_booking.id_car_booking')
+            ->rightJoin('customer_personal', 'car_review.id_customer', '=', 'customer_personal.id_customer')
+            ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
 
         if ($filter === 1) {
             $carReview->orderBy('car_review.star', 'desc');
