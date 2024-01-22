@@ -531,6 +531,7 @@ class CarBusinessBookingController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="filter", type="int", example="1"),
+     *              @OA\Property(property="id_car_business_fleet", type="int", example=1),
      *          )
      *      ),
      *      @OA\Response(
@@ -556,18 +557,27 @@ class CarBusinessBookingController extends Controller
     {
 
         $requestData = $request->only([
-            'filter'
+            'filter',
+            'id_car_business_fleet'
         ]);
 
         $filter = $requestData['filter'] ?? null;
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
 
-        $passengers_rate['overall'] = CarReview::where('soft_delete', 0)->avg('star');
-        $passengers_rate['money'] = round(CarReview::where('soft_delete', 0)->avg('money'), 2);
-        $passengers_rate['condition'] = round(CarReview::where('soft_delete', 0)->avg('condition'), 2);
-        $passengers_rate['clean'] = round(CarReview::where('soft_delete', 0)->avg('clean'), 2);
-        $passengers_rate['facilities'] = round(CarReview::where('soft_delete', 0)->avg('facilities'), 2);
-        $passengers_rate['comfortable'] = round(CarReview::where('soft_delete', 0)->avg('comfortable'), 2);
-        $passengers_rate['staff'] = round(CarReview::where('soft_delete', 0)->avg('staff'), 2);
+        if (!$id_car_business_fleet) {
+            return ResultHelpers::errors('id_car_business_fleet', 400, false);
+        }
+
+        $carReviewBase = CarReview::rightJoin('car_booking', 'car_review.id_car_booking', '=', 'car_booking.id_car_booking')
+            ->where('car_booking.id_car_business_fleet', $id_car_business_fleet);
+
+        $passengers_rate['overall'] = $carReviewBase->where('car_review.soft_delete', 0)->avg('car_review.star');
+        $passengers_rate['money'] = round($carReviewBase->avg('money'), 2);
+        $passengers_rate['condition'] = round($carReviewBase->avg('condition'), 2);
+        $passengers_rate['clean'] = round($carReviewBase->avg('clean'), 2);
+        $passengers_rate['facilities'] = round($carReviewBase->avg('facilities'), 2);
+        $passengers_rate['comfortable'] = round($carReviewBase->avg('comfortable'), 2);
+        $passengers_rate['staff'] = round($carReviewBase->avg('staff'), 2);
 
         $data['passengers_rate'] = $passengers_rate;
 
@@ -587,6 +597,10 @@ class CarBusinessBookingController extends Controller
             'car_review.star',
             'car_review.description'
         ])->get();
+
+        foreach($carReview as $review){
+            $review->photo = Storage::disk('public')->url($review->photo);
+        }
 
         $data['passengers_reviews'] = $carReview;
 
@@ -1267,7 +1281,7 @@ class CarBusinessBookingController extends Controller
             $car_booking->save();
         }
 
-        if($car_booking){
+        if ($car_booking) {
 
             $car_booking->payment_intent = $payment_intent;
             if ($car_booking->status < 1) {
