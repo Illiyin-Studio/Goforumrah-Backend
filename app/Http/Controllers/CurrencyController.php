@@ -15,7 +15,7 @@ class CurrencyController extends Controller
      *      operationId="multiCurrencyPing",
      *      tags={"Multicurrency"},
      *      summary="show multicurrency api ",
-     *      description="Returns response from exchangerate",
+     *      description="Returns response from rapid api",
      *      @OA\Response(
      *          response=200,
      *          description="Successful Operation",
@@ -37,23 +37,33 @@ class CurrencyController extends Controller
 
     public function ping()
     {
-        // set API Endpoint and API key
-        $endpoint = 'latest';
-        $access_key = 'bc80238b505534b7c03d13497aa88111';
+        $curl = curl_init();
 
-        // Initialize CURL:
-        $ch = curl_init('http://api.exchangeratesapi.io/v1/' . $endpoint . '?access_key=' . $access_key . '');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://currency-converter-pro1.p.rapidapi.com/latest-rates?base=USD",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "GET",
+            CURLOPT_HTTPHEADER => [
+                "X-RapidAPI-Host: currency-converter-pro1.p.rapidapi.com",
+                "X-RapidAPI-Key: 184e30a317msh7d0c89abfc5a1dap14030ejsn19885d2e736a"
+            ],
+        ]);
 
-        // Store the data:
-        $json = curl_exec($ch);
-        curl_close($ch);
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
 
-        // Decode JSON response:
-        $exchangeRates = json_decode($json, true);
+        curl_close($curl);
 
-        // Access the exchange rate values, e.g. GBP:
-        $rates =  $exchangeRates['rates'];
+        if ($err) {
+            return "cURL Error #:" . $err;
+        }
+
+        $response = json_decode($response, true);
+        $rates =  $response['result'];
 
         foreach ($rates as $countryCode => $rate) {
             $newCurrency = Currencies::where('country_code', $countryCode)->first();
@@ -66,7 +76,81 @@ class CurrencyController extends Controller
             $newCurrency->save();
         }
 
-        return $rates;
+        return ResultHelpers::success($rates, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/multicurrency-check-currencies",
+     *      operationId="multiCurrencyCheckCurrencies",
+     *      tags={"Multicurrency"},
+     *      summary="show multicurrency api ",
+     *      description="Returns response from rapidapi",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function checkCurrencies()
+    {
+        $curl = curl_init();
+
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://currency-converter-pro1.p.rapidapi.com/currencies",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "GET",
+            CURLOPT_HTTPHEADER => [
+                "X-RapidAPI-Host: currency-converter-pro1.p.rapidapi.com",
+                "X-RapidAPI-Key: 184e30a317msh7d0c89abfc5a1dap14030ejsn19885d2e736a"
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
+
+        curl_close($curl);
+
+        if ($err) {
+            echo "cURL Error #:" . $err;
+        }
+
+        $response = json_decode($response, true);
+        $currencies =  $response['result'];
+
+        return ResultHelpers::success($currencies, 200, true);
+
+        // foreach ($rates as $countryCode => $rate) {
+        //     $newCurrency = Currencies::where('country_code', $countryCode)->first();
+        //     if (!$newCurrency) {
+        //         $newCurrency = new Currencies();
+        //     }
+
+        //     $newCurrency->country_code = $countryCode;
+        //     $newCurrency->rate = $rate;
+        //     $newCurrency->save();
+        // }
+
+        // return $rates;
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -100,5 +184,89 @@ class CurrencyController extends Controller
     {
         $currencies = Currencies::get();
         return ResultHelpers::success($currencies, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/multicurrency-convert",
+     *      operationId="multiCurrencyConvert",
+     *      tags={"Multicurrency"},
+     *      summary="convert currency",
+     *      description="Returns response  converted currency",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b>
+                    <br> - check currency code before converting
+                    <br> - amount default = 100",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="from", type="string", example="USD"),
+     *              @OA\Property(property="to", type="string", example="IDR"),
+     *              @OA\Property(property="amount", type="string", example="100"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function convert(Request $request)
+    {
+        $requestData = $request->only([
+            'to',
+            'from',
+            'amount'
+        ]);
+
+        $to = $requestData['to'] ?? null;
+        $from = $requestData['from'] ?? null;
+        $amount = $requestData['amount'] ?? 100;
+
+        if (!$to || !$from) {
+            return ResultHelpers::errors('to and from is required', 400, false);
+        }
+
+        $curl = curl_init();
+
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://currency-converter-pro1.p.rapidapi.com/convert?from=$from&to=$to&amount=$amount",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "GET",
+            CURLOPT_HTTPHEADER => [
+                "X-RapidAPI-Host: currency-converter-pro1.p.rapidapi.com",
+                "X-RapidAPI-Key: 184e30a317msh7d0c89abfc5a1dap14030ejsn19885d2e736a"
+            ],
+        ]);
+
+        $response = curl_exec($curl);
+        $err = curl_error($curl);
+
+        curl_close($curl);
+
+        if ($err) {
+            return "cURL Error #:" . $err;
+        } else {
+            $response = json_decode($response, true);
+            return $response;
+        }
     }
 }

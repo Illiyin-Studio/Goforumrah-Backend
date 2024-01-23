@@ -6698,8 +6698,32 @@
                     "Multicurrency"
                 ],
                 "summary": "show multicurrency api ",
-                "description": "Returns response from exchangerate",
+                "description": "Returns response from rapid api",
                 "operationId": "multiCurrencyPing",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/multicurrency-check-currencies": {
+            "get": {
+                "tags": [
+                    "Multicurrency"
+                ],
+                "summary": "show multicurrency api ",
+                "description": "Returns response from rapidapi",
+                "operationId": "multiCurrencyCheckCurrencies",
                 "responses": {
                     "200": {
                         "description": "Successful Operation"
@@ -6724,6 +6748,55 @@
                 "summary": "show multicurrency api ",
                 "description": "Returns response from goforumrah database",
                 "operationId": "multiCurrencyshow",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/multicurrency-convert": {
+            "post": {
+                "tags": [
+                    "Multicurrency"
+                ],
+                "summary": "convert currency",
+                "description": "Returns response  converted currency",
+                "operationId": "multiCurrencyConvert",
+                "requestBody": {
+                    "description": "<b>Note:</b>\n                    <br> - check currency code before converting\n                    <br> - amount default = 100",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "from": {
+                                        "type": "string",
+                                        "example": "USD"
+                                    },
+                                    "to": {
+                                        "type": "string",
+                                        "example": "IDR"
+                                    },
+                                    "amount": {
+                                        "type": "string",
+                                        "example": "100"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Successful Operation"

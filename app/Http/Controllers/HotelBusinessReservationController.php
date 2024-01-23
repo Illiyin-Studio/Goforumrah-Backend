@@ -312,6 +312,7 @@ class HotelBusinessReservationController extends Controller
             ->leftjoin('hotel_layout', 'hotel_layout.id_hotel_layout', '=', 'hotel_booking.id_hotel_layout')
             ->leftjoin('hotel_policies', 'hotel_policies.id_hotel', '=', 'hotel_booking.id_hotel')
             ->leftjoin('hotel_facilities', 'hotel_facilities.id_hotel', '=', 'hotel_booking.id_hotel')
+            ->leftjoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
             ->select([
                 'hotel_booking.id_hotel_booking',
                 'hotel_booking.id_hotel_layout',
@@ -319,6 +320,7 @@ class HotelBusinessReservationController extends Controller
                 'hotel_booking.fullname',
                 'hotel_booking.guest_title',
                 'hotel_booking.guest_fullname',
+                'customer_personal.profile_photo',
                 'hotel_booking.country',
                 'hotel_booking.checkin',
                 'hotel_booking.checkout',
@@ -340,6 +342,10 @@ class HotelBusinessReservationController extends Controller
             ])
             ->orderBy('hotel_booking.id_hotel_booking', 'DESC')
             ->first();
+
+            if($data->profile_photo){
+                $data->profile_photo = Storage::disk('public')->url($data->profile_photo);
+            }
 
         if ($data) {
             $commision = (0.85 * $data->price_amount);
