@@ -597,7 +597,9 @@ class CarBusinessBookingController extends Controller
             'customer_personal.fullname as name',
             'customer_personal.address',
             'car_review.star',
-            'car_review.description'
+            'car_review.description',
+            'customer_personal.city',
+            'customer_personal.country'
         ])->get();
 
         foreach($carReview as $review){

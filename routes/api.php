@@ -158,6 +158,8 @@ Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailc
 Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createContact'])->name('mailchimp--create-contact');
 
 Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
+Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
+
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -207,7 +209,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/linked-devices/status-online', [CarBusinessLinkedDevicesController::class, 'statusOnline'])->name('car-business-linked-devices--status-online');
     Route::post('/car-business/linked-devices/status-offline', [CarBusinessLinkedDevicesController::class, 'statusOffline'])->name('car-business-linked-devices--status-offline');
 
-    Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
     Route::post('/car-business-booking/show-booking', [CarBusinessBookingController::class, 'showBooking'])->name('car-business-booking--show-booking');
     Route::post('/car-business-booking/add-booking', [CarBusinessBookingController::class, 'addBooking'])->name('car-business-booking--add-booking');
     Route::post('/car-business-booking/update-booking-details', [CarBusinessBookingController::class, 'updateBookingDetails'])->name('car-business-booking--update-booking-details');
