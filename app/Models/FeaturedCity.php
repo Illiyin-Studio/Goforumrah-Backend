@@ -16,15 +16,15 @@ class FeaturedCity extends Model
 
     protected function Icon(): Attribute
     {
-        if (property_exists((object)$this->attributes, 'icon')) {
-            if ($this->attributes['icon']) {
+        if(property_exists((object)$this->attributes, 'icon')){
+            if($this->attributes['icon'] && !(\str_contains($this->attributes['icon'], 'https') || \str_contains($this->attributes['icon'], 'http'))){
                 return Attribute::make(
                     get: fn ($value) => Storage::disk('public')->url($this->attributes['icon']),
                 );
-            } else return Attribute::make(
-                get: fn ($value) => null,
+            }else return Attribute::make(
+                get: fn ($value) => $this->attributes['icon'],
             );
-        } else return Attribute::make(
+        }else return Attribute::make(
             get: fn ($value) => null,
         );
     }

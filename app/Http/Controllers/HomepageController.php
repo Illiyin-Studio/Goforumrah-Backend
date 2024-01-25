@@ -194,10 +194,12 @@ class HomepageController extends Controller
 
             $value['accommodations'] = $accommodations;
 
-            if($value->icon) {
-                $url_photo = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_photo;
-            }
+            // if($value->icon) {
+            //     $url_photo = $value->icon && strpos($value->icon, 'http') === 0
+            //     ? $value->icon
+            //     : ($value->icon !== null ? Storage::disk('public')->url($value->icon) : null);
+            //     $value['icon'] = $url_photo;
+            // }
         }
 
         return ResultHelpers::success($data, 200, true);
