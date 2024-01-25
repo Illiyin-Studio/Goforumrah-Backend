@@ -542,7 +542,7 @@ class HotelBusinessReservationController extends Controller
         if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->note = "Customer checked out.";
-        $data->status < 2 && $data->status = 2;
+        $data->status < 2 && $data->status = 6;
         $data->reservation_status = 2;
         $data->save();
 
