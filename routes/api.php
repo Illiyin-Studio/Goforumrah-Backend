@@ -327,6 +327,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel-business-reservation/update-note', [HotelBusinessReservationController::class, 'updateNote'])->name('hotel-business-reservation--update-note');
     Route::post('/hotel-business-reservation/mark-as-checkin', [HotelBusinessReservationController::class, 'markAsCheckin'])->name('hotel-business-reservation--mark-as-checkin');
     Route::post('/hotel-business-reservation/mark-as-checkout', [HotelBusinessReservationController::class, 'markAsCheckout'])->name('hotel-business-reservation--mark-as-checkout');
+    Route::post('/hotel-business-reservation/mark-as-checkout-v2', [HotelBusinessReservationController::class, 'markAsCheckoutV2'])->name('hotel-business-reservation--mark-as-checkout-v2');
     Route::post('/hotel-business-reservation/mark-as-noshow', [HotelBusinessReservationController::class, 'markAsNoshow'])->name('hotel-business-reservation--mark-as-noshow');
     Route::post('/hotel-business-reservation/mark-invalid-creditcard', [HotelBusinessReservationController::class, 'markInvalidCreditcard'])->name('hotel-business-reservation--mark-invalid-creditcard');
     Route::post('/hotel-business-reservation/report-guest-misconduct', [HotelBusinessReservationController::class, 'reportGuestMisconduct'])->name('hotel-business-reservation--report-guest-misconduct');

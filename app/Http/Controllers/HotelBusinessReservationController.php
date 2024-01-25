@@ -542,12 +542,67 @@ class HotelBusinessReservationController extends Controller
         if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
 
         $data->note = "Customer checked out.";
-        $data->status < 2 && $data->status = 6;
+        $data->status < 2 && $data->status = 2;
         $data->reservation_status = 2;
         $data->save();
 
         return ResultHelpers::success('Hotel booking was marked as check out.', 200, true);
     }
+
+      /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel-business-reservation/mark-as-checkout-v2",
+     *      operationId="markAsCheckoutHotelBusinessReservationV2",
+     *      tags={"Hotel Business Reservation"},
+     *      summary="Update status reservation as checkout of hotel business reservation",
+     *      description="Returns hotel business reservation data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel_booking is required to retrieve data
+                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)
+                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function markAsCheckoutV2(Request $request)
+    {
+        $requestData = $request->only([
+            'id_hotel_booking',
+        ]);
+
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+        $data = HotelBooking::find($id_hotel_booking);
+        if (!$data) return ResultHelpers::errors('Hotel booking not found.', 400, false);
+
+        $data->note = "Customer checked out.";
+        $data->status = 6;
+        $data->reservation_status = 2;
+        $data->save();
+
+        return ResultHelpers::success('Hotel booking was marked as check out.', 200, true);
+    }
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
