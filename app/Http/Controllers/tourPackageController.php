@@ -875,6 +875,7 @@ class tourPackageController extends Controller
      *              type="object",
      *              @OA\Property(property="id_tour_package", type="int", example="1"),
      *              @OA\Property(property="id_tour_plan", type="int", example="1"),
+     *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="fullname", type="string", example="rifal ganteng"),
      *              @OA\Property(property="firstname", type="string", example="rifal"),
      *              @OA\Property(property="lastname", type="string", example="ganteng"),
@@ -910,6 +911,7 @@ class tourPackageController extends Controller
         $requestData = $request->only([
             'id_tour_package',
             'id_tour_plan',
+            'id_customer',
             'fullname',
             'firstname',
             'lastname',
@@ -923,6 +925,7 @@ class tourPackageController extends Controller
 
         $id_tour_package = $requestData['id_tour_package'] ?? null;
         $id_tour_plan = $requestData['id_tour_plan'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
         $fullname = $requestData['fullname'] ?? null;
         $firstname = $requestData['firstname'] ?? null;
         $lastname = $requestData['lastname'] ?? null;
@@ -941,9 +944,13 @@ class tourPackageController extends Controller
         $tourPlan = TourPackagePlan::find($id_tour_plan);
         if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
 
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('customer not found', 400, false);
+
         $tourBooking = new TourBooking();
         $tourBooking->id_tour_package = $id_tour_package;
         $tourBooking->id_tour_plan = $id_tour_plan;
+        $tourBooking->id_customer = $id_customer;
         $tourBooking->fullname = $fullname;
         $tourBooking->firstname = $firstname;
         $tourBooking->lastname = $lastname;
@@ -958,6 +965,65 @@ class tourPackageController extends Controller
         $tourBooking->total_price = $tourPlan->price * $number_of_tickets;
         $tourBooking->save();
 
+        return ResultHelpers::success($tourBooking, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/show-booking",
+     *      operationId="tourPackageShowBooking",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package show booking",
+     *      description="Returns booked tour booking",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = completed)
+            <br> get from id_customer or id_tour_booking",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_booking", type="int", example=1),
+     *              @OA\Property(property="id_customer", type="int", example=1),
+     *              @OA\Property(property="sort", type="string", example="DESC"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showBooking(Request $request)
+    {
+        $requestData = $request->only([
+            'id_tour_booking',
+            'id_customer',
+            'sort'
+        ]);
+
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
+
+        $tourBooking = TourBooking::where(function ($query) use ($id_customer, $id_tour_booking, $sort) {
+            $id_customer && $query->where('id_customer', $id_customer);
+            $id_tour_booking && $query->where('id_tour_booking', $id_tour_booking);
+        })->orderBy('id_tour_booking', $sort);
+        $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation' ,'customer'])->get();
+        if (!$tourBooking) return ResultHelpers::errors('Tour Booking not found', 400, false);
         return ResultHelpers::success($tourBooking, 200, true);
     }
 

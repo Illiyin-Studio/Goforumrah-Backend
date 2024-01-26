@@ -199,6 +199,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/car-business/working-time/show', [CarBusinessController::class, 'workingTimeShow'])->name('car-business--working-time-show');
     Route::post('/car-business/fleet/store', [CarBusinessController::class, 'fleetStore'])->name('car-business--fleet-store');
     Route::post('/car-business/fleet/show', [CarBusinessController::class, 'fleetShow'])->name('car-business--fleet-show');
+    Route::post('/car-business/fleet/show-v2', [CarBusinessController::class, 'fleetShowV2'])->name('car-business--fleet-show-v2');
     Route::post('/car-business/allocate-fleet', [CarBusinessController::class, 'allocateFleet'])->name('car-business--allocate-fleet');
     Route::post('/car-business/set-pricing', [CarBusinessController::class, 'setPricing'])->name('car-business--set-pricing');
     Route::post('/car-business/car-photo/store', [CarBusinessFleetPhotoController::class, 'store'])->name('car-business--car-photo--store');
@@ -426,6 +427,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/show-photo', [tourPackageController::class, 'showPhoto'])->name('tour-package--show-photo');
     Route::post('/tour-package/facilities-store', [tourPackageController::class, 'facilitiesStore'])->name('tour-package--facilities-store');
     Route::post('/tour-package/booking', [tourPackageController::class, 'booking'])->name('tour-package--booking');
+    Route::post('/tour-package/show-booking', [tourPackageController::class, 'showBooking'])->name('tour-package--show-booking');
     Route::post('/tour-package/update-status-booking', [tourPackageController::class, 'updateStatusBooking'])->name('tour-package--update-status-booking');
     Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');

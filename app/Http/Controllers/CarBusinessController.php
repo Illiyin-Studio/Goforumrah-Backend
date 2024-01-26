@@ -678,6 +678,71 @@ class CarBusinessController extends Controller
 
         return ResultHelpers::success($data, 200, true);
     }
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/car-business/fleet/show-v2",
+     *      operationId="showFleetBusinessV2",
+     *      tags={"Car Business"},
+     *      summary="Show new or update car business fleet",
+     *      description="Returns car business fleet data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data
+                    <br> - Fill id_car_business to retrieve group by id_car_business",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_car_business_fleet", type="int", example="1"),
+     *              @OA\Property(property="id_car_business", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function fleetShowV2(Request $request)
+    {
+        $requestData = $request->only([
+            'id_car_business_fleet',
+            'id_car_business',
+        ]);
+
+
+        $id_car_business_fleet = $requestData['id_car_business_fleet'] ?? null;
+        $id_car_business = $requestData['id_car_business'] ?? null;
+
+        $data = CarBusinessFleet::where('id_car_business', $id_car_business)
+            ->with('Photo')
+            ->get();
+
+        if ($id_car_business_fleet) {
+            $data = CarBusinessFleet::with('Photos')->find($id_car_business_fleet);
+            if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+        } else {
+            $data = CarBusinessFleet::where('soft_delete', 0)
+                ->where(function ($q) use ($id_car_business) {
+                    $id_car_business && $q->where('id_car_business', $id_car_business);
+                })
+                ->with('Photos')
+                ->get();
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

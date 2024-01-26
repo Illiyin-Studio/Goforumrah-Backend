@@ -5569,6 +5569,51 @@
                 }
             }
         },
+        "/car-business/fleet/show-v2": {
+            "post": {
+                "tags": [
+                    "Car Business"
+                ],
+                "summary": "Show new or update car business fleet",
+                "description": "Returns car business fleet data",
+                "operationId": "showFleetBusinessV2",
+                "requestBody": {
+                    "description": "<b>Note:</b>- Fill id_car_business_fleet to retrieve only one data\n                    <br> - Fill id_car_business to retrieve group by id_car_business",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_car_business": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/car-business/allocate-fleet": {
             "post": {
                 "tags": [
@@ -14007,6 +14052,10 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
                                     "fullname": {
                                         "type": "string",
                                         "example": "rifal ganteng"
@@ -14042,6 +14091,55 @@
                                     "number_of_tickets": {
                                         "type": "integer",
                                         "example": "2"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/tour-package/show-booking": {
+            "post": {
+                "tags": [
+                    "Tour Package"
+                ],
+                "summary": "Tour Package show booking",
+                "description": "Returns booked tour booking",
+                "operationId": "tourPackageShowBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = completed)\n            <br> get from id_customer or id_tour_booking",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_tour_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "sort": {
+                                        "type": "string",
+                                        "example": "DESC"
                                     }
                                 },
                                 "type": "object"
