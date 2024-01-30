@@ -39,6 +39,7 @@ class CurrencyController extends Controller
     {
         $curl = curl_init();
 
+        // rates
         curl_setopt_array($curl, [
             CURLOPT_URL => "https://currency-converter-pro1.p.rapidapi.com/latest-rates?base=USD",
             CURLOPT_RETURNTRANSFER => true,
@@ -53,7 +54,7 @@ class CurrencyController extends Controller
             ],
         ]);
 
-        $response = curl_exec($curl);
+        $rates = curl_exec($curl);
         $err = curl_error($curl);
 
         curl_close($curl);
@@ -62,8 +63,8 @@ class CurrencyController extends Controller
             return "cURL Error #:" . $err;
         }
 
-        $response = json_decode($response, true);
-        $rates =  $response['result'];
+        $rates = json_decode($rates, true);
+        $rates =  $rates['result'];
 
         foreach ($rates as $countryCode => $rate) {
             $newCurrency = Currencies::where('country_code', $countryCode)->first();
@@ -76,7 +77,42 @@ class CurrencyController extends Controller
             $newCurrency->save();
         }
 
-        return ResultHelpers::success($rates, 200, true);
+        //currencies 
+        curl_setopt_array($curl, [
+            CURLOPT_URL => "https://currency-converter-pro1.p.rapidapi.com/currencies",
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => "",
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => "GET",
+            CURLOPT_HTTPHEADER => [
+                "X-RapidAPI-Host: currency-converter-pro1.p.rapidapi.com",
+                "X-RapidAPI-Key: 184e30a317msh7d0c89abfc5a1dap14030ejsn19885d2e736a"
+            ],
+        ]);
+
+        $currencies = curl_exec($curl);
+        $err = curl_error($curl);
+
+        curl_close($curl);
+
+        if ($err) {
+            echo "cURL Error #:" . $err;
+        }
+
+        $currencies = json_decode($currencies, true);
+        $currencies =  $currencies['result'];
+
+        foreach ($currencies as $countryCode => $country) {
+            $newCurrency = Currencies::where('country_code', $countryCode)->first();
+            if ($newCurrency) {
+                $newCurrency->country = $country;
+                $newCurrency->save();
+            }
+        }
+
+        return ResultHelpers::success(Currencies::where('soft_delete', 0)->get(), 200, true);
     }
 
 

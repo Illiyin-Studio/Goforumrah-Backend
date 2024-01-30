@@ -11,5 +11,5 @@ class Currencies extends Model
 
     protected $table = 'currencies';
     protected $primaryKey = 'id_currency';
-    protected $fillable = ['country_code', 'rate', 'soft_delete'];
+    protected $fillable = ['country','country_code', 'rate', 'soft_delete'];
 }
