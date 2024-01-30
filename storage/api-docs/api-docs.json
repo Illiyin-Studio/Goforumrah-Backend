@@ -6785,14 +6785,59 @@
                 }
             }
         },
-        "/multicurrency-show": {
+        "/multicurrency-show-all": {
             "get": {
                 "tags": [
                     "Multicurrency"
                 ],
                 "summary": "show multicurrency api ",
                 "description": "Returns response from goforumrah database",
+                "operationId": "multiCurrencyshowAll",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/multicurrency-show": {
+            "post": {
+                "tags": [
+                    "Multicurrency"
+                ],
+                "summary": "show multicurrency api ",
+                "description": "Returns response from goforumrah database",
                 "operationId": "multiCurrencyshow",
+                "requestBody": {
+                    "description": "<b>Note:</b>\n                    <br> - get by id_currency or country code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_currency": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "country_code": {
+                                        "type": "string",
+                                        "example": "IDR"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Successful Operation"

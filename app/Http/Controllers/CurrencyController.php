@@ -138,26 +138,13 @@ class CurrencyController extends Controller
         $currencies =  $response['result'];
 
         return ResultHelpers::success($currencies, 200, true);
-
-        // foreach ($rates as $countryCode => $rate) {
-        //     $newCurrency = Currencies::where('country_code', $countryCode)->first();
-        //     if (!$newCurrency) {
-        //         $newCurrency = new Currencies();
-        //     }
-
-        //     $newCurrency->country_code = $countryCode;
-        //     $newCurrency->rate = $rate;
-        //     $newCurrency->save();
-        // }
-
-        // return $rates;
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Get(
-     *      path="/multicurrency-show",
-     *      operationId="multiCurrencyshow",
+     *      path="/multicurrency-show-all",
+     *      operationId="multiCurrencyshowAll",
      *      tags={"Multicurrency"},
      *      summary="show multicurrency api ",
      *      description="Returns response from goforumrah database",
@@ -180,10 +167,63 @@ class CurrencyController extends Controller
      * )
      */
 
-    public function show()
+    public function showAll()
     {
         $currencies = Currencies::get();
         return ResultHelpers::success($currencies, 200, true);
+    }
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/multicurrency-show",
+     *      operationId="multiCurrencyshow",
+     *      tags={"Multicurrency"},
+     *      summary="show multicurrency api ",
+     *      description="Returns response from goforumrah database",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b>
+                    <br> - get by id_currency or country code",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_currency", type="int", example=1),
+     *              @OA\Property(property="country_code", type="string", example="IDR"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function show(Request $request)
+    {
+        $requestData = $request->only(['id_currency', 'country_code']);
+        $id_currency = $requestData['id_currency'] ?? null;
+        $country_code = $requestData['country_code'] ?? null;
+
+        $currency = Currencies::where('soft_delete', 0)
+            ->where(function ($query) use ($id_currency, $country_code) {
+                $id_currency && $query->where('id_currency', $id_currency);
+                $country_code && $query->where('country_code', $country_code);
+            })->first();
+
+        if (!$currency) return ResultHelpers::errors('currency not found', 400, false);
+
+        return ResultHelpers::success($currency, 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
