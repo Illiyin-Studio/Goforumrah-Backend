@@ -160,7 +160,12 @@ Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createCon
 Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
 Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
 
-
+ // currency api
+ Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
+ Route::get('/multicurrency-check-currencies', [CurrencyController::class, 'checkCurrencies'])->name('multicurrency-check-currencies');
+ Route::get('/multicurrency-show-all', [CurrencyController::class, 'showAll'])->name('multicurrency-show-all');
+ Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
+ Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
@@ -436,12 +441,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     // Booking.com Rapid-API
     Route::post('/booking-dot-com/hotels/synchronize', [BookingDotComController::class, 'hotelsSynchronize'])->name('booking-dot-com--hotels-synchronize');
     
-    // currency api
-    Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
-    Route::get('/multicurrency-check-currencies', [CurrencyController::class, 'checkCurrencies'])->name('multicurrency-check-currencies');
-    Route::get('/multicurrency-show-all', [CurrencyController::class, 'showAll'])->name('multicurrency-show-all');
-    Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
-    Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
