@@ -14185,6 +14185,10 @@
                                     "sort": {
                                         "type": "string",
                                         "example": "DESC"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
+                                        "example": "666"
                                     }
                                 },
                                 "type": "object"

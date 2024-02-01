@@ -985,6 +985,7 @@ class tourPackageController extends Controller
      *              @OA\Property(property="id_tour_booking", type="int", example=1),
      *              @OA\Property(property="id_customer", type="int", example=1),
      *              @OA\Property(property="sort", type="string", example="DESC"),
+     *              @OA\Property(property="payment_intent", type="string", example="666"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1011,16 +1012,19 @@ class tourPackageController extends Controller
         $requestData = $request->only([
             'id_tour_booking',
             'id_customer',
-            'sort'
+            'sort',
+            'payment_intent'
         ]);
 
         $id_tour_booking = $requestData['id_tour_booking'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
         $sort = $requestData['sort'] ?? 'asc';
+        $payment_intent = $requestData['payment_intent'] ?? null;
 
-        $tourBooking = TourBooking::where(function ($query) use ($id_customer, $id_tour_booking, $sort) {
+        $tourBooking = TourBooking::where(function ($query) use ($id_customer, $id_tour_booking, $payment_intent) {
             $id_customer && $query->where('id_customer', $id_customer);
             $id_tour_booking && $query->where('id_tour_booking', $id_tour_booking);
+            $payment_intent  && $query->where('payment_intent', $payment_intent);
         })->orderBy('id_tour_booking', $sort);
         $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation' ,'customer'])->get();
         if (!$tourBooking) return ResultHelpers::errors('Tour Booking not found', 400, false);
