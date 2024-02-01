@@ -81,7 +81,7 @@ class AdminTourPackageController extends Controller
 
         if ($booking_status) {
             if ($booking_status === 1) {
-                $tourPackageBooking->whereDate('tour_booking.start_date', '>', now());
+                $tourPackageBooking->whereDate('tour_booking.start_date', '>', now())->where('status', '<=' ,2);
             } else if ($booking_status === 2) {
                 $tourPackageBooking->where('tour_booking.status', 5);
             } else if ($booking_status === 3) {
