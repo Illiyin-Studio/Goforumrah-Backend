@@ -1452,6 +1452,6 @@ class tourPackageController extends Controller
         $tourBooking->status = 5;
         $tourBooking->save();
 
-        return ResultHelpers::errors($tourBooking, 200, true);
+        return ResultHelpers::success($tourBooking, 200, true);
     }
 }
