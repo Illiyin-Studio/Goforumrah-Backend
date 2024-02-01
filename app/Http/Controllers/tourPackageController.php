@@ -941,7 +941,7 @@ class tourPackageController extends Controller
         if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
 
         if (!$id_tour_plan) return ResultHelpers::errors('id_tour_plan required', 400, false);
-        $tourPlan = TourPackagePlan::find($id_tour_plan);
+        $tourPlan = TourPackagePlan::where('id_tour_package', $id_tour_package)->find($id_tour_plan);
         if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
 
         $customer = Customer::find($id_customer);

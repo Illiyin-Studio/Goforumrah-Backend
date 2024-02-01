@@ -16,29 +16,29 @@ class TourBooking extends Model
     ];
 
     public function tourPackage(){
-        return $this->hasOne(TourPackage::class ,'id_tour_package');
+        return $this->hasOne(TourPackage::class ,'id_tour_package', 'id_tour_package');
     }
 
     public function Information(){
-        return $this->hasMany(TourPackageInformation::class, 'id_tour_package');
+        return $this->hasMany(TourPackageInformation::class, 'id_tour_package', 'id_tour_package');
     }
 
     public function Photos(){
-        return $this->hasMany(TourPackagePhotos::class , 'id_tour_package');
+        return $this->hasMany(TourPackagePhotos::class , 'id_tour_package' , 'id_tour_package');
     }
 
     public function Facilities(){
-        return $this->hasMany(TourPackageFacilities::class, 'id_tour_package');
+        return $this->hasMany(TourPackageFacilities::class, 'id_tour_package', 'id_tour_package');
     }
 
     public function customer(){
-        return $this->hasOne(CustomerPersonal::class, 'id_customer');
+        return $this->hasOne(CustomerPersonal::class, 'id_customer', 'id_tour_package');
     }
 
     public function tourPlan(){
-        return $this->hasOne(TourPackagePlan::class , 'id_tour_plan');
+        return $this->hasOne(TourPackagePlan::class , 'id_tour_plan', 'id_tour_plan');
     }
     public function tourPlanLocation(){
-        return $this->hasMany(TourPackagePlanLocation::class, 'id_tour_plan')->groupBy('order_day');
+        return $this->hasMany(TourPackagePlanLocation::class, 'id_tour_plan', 'id_tour_plan')->groupBy('order_day');
     }
 }
