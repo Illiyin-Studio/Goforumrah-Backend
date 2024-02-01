@@ -957,7 +957,7 @@ class tourPackageController extends Controller
         $tourBooking->phone_number = $phone_number;
         $tourBooking->email_address = $email_address;
         $tourBooking->region = $region;
-        $tourBooking->special_requirement = $special_requirement;
+        $special_requirement && $tourBooking->special_requirement = $special_requirement;
         $tourBooking->number_of_tickets = $number_of_tickets;
         $tourBooking->status = 0;
         $tourBooking->start_date = $start_date;
@@ -965,7 +965,7 @@ class tourPackageController extends Controller
         $tourBooking->total_price = $tourPlan->price * $number_of_tickets;
         $tourBooking->save();
 
-        return ResultHelpers::success($tourBooking, 200, true);
+        return ResultHelpers::success(TourBooking::find($tourBooking->id_tour_booking), 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1026,7 +1026,7 @@ class tourPackageController extends Controller
             $id_tour_booking && $query->where('id_tour_booking', $id_tour_booking);
             $payment_intent  && $query->where('payment_intent', $payment_intent);
         })->orderBy('id_tour_booking', $sort);
-        $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation' ,'customer'])->get();
+        $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer'])->get();
         if (!$tourBooking) return ResultHelpers::errors('Tour Booking not found', 400, false);
         return ResultHelpers::success($tourBooking, 200, true);
     }
