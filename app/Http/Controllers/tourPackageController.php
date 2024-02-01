@@ -1393,11 +1393,12 @@ class tourPackageController extends Controller
                 'tour_booking.fullname',
                 'tour_booking.start_date',
                 'tour_booking.number_of_tickets',
+                'tour_booking.payment_intent',
                 DB::raw('AVG(tour_review.star) as rating')
             ])
             ->find($tourBooking->id_tour_package);
 
-        return ResultHelpers::errors($data, 400, false);
+        return ResultHelpers::success($data, 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
