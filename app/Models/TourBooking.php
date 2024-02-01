@@ -11,7 +11,7 @@ class TourBooking extends Model
     protected $table = 'tour_booking';
     protected $primaryKey = 'id_tour_booking';
     protected $fillable = [
-        'id_tour_booking', 'id_tour_package', 'id_tour_plan', 'id_customer', 'fullname', 'firstname', 'lastname', 'phone_number', 'region',
+        'id_tour_booking', 'id_tour_package', 'id_tour_plan', 'id_customer', 'payment_intent', 'fullname', 'firstname', 'lastname', 'phone_number', 'region',
         'special_requirement', 'start_date', 'end_date', 'number_of_tickets', 'status', 'total_price', 'soft_delete'
     ];
 

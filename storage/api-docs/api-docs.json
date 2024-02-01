@@ -14378,8 +14378,12 @@
                                         "type": "string",
                                         "example": "credit card"
                                     },
-                                    "ccv": {
+                                    "cvv": {
                                         "type": "integer",
+                                        "example": "666"
+                                    },
+                                    "payment_intent": {
+                                        "type": "string",
                                         "example": "666"
                                     }
                                 },

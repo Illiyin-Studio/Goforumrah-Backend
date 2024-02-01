@@ -1318,7 +1318,8 @@ class tourPackageController extends Controller
      *              @OA\Property(property="card_name", type="string", example="example card name"),
      *              @OA\Property(property="card_number", type="int", example="12345"),
      *              @OA\Property(property="card_type", type="string", example="credit card"),
-     *              @OA\Property(property="ccv", type="int", example="666"),
+     *              @OA\Property(property="cvv", type="int", example="666"),
+     *              @OA\Property(property="payment_intent", type="string", example="666"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1348,14 +1349,16 @@ class tourPackageController extends Controller
             'card_name',
             'card_number',
             'card_type',
-            'ccv',
+            'cvv',
+            'payment_intent'
         ]);
 
         $id_tour_booking = $requestData['id_tour_booking'] ?? null;
         $card_name = $requestData['card_name'] ?? null;
         $card_number = $requestData['card_number'] ?? null;
         $card_type = $requestData['card_type'] ?? null;
-        $ccv = $requestData['ccv'] ?? null;
+        $cvv = $requestData['cvv'] ?? null;
+        $payment_intent = $requestData['payment_intent'] ?? null;
 
         if (!$id_tour_booking) return ResultHelpers::errors('id_tour_booking required', 400, false);
         $tourBooking = TourBooking::find($id_tour_booking);
@@ -1366,9 +1369,10 @@ class tourPackageController extends Controller
         $card_name && $tourPayment->card_name = $card_name;
         $card_number && $tourPayment->card_number = $card_number;
         $card_type && $tourPayment->card_type = $card_type;
-        $ccv && $tourPayment->ccv = $ccv;
+        $cvv && $tourPayment->cvv = $cvv;
         $tourPayment->save();
 
+        $payment_intent && $tourBooking->payment_intent = $payment_intent;
         $tourBooking->status = 2;
         $tourBooking->save();
 
