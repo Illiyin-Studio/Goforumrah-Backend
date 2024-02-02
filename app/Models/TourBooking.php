@@ -41,4 +41,8 @@ class TourBooking extends Model
     public function tourPlanLocation(){
         return $this->hasMany(TourPackagePlanLocation::class, 'id_tour_plan', 'id_tour_plan')->groupBy('order_day');
     }
+
+    public function tourReview(){
+        return $this->hasOne(TourReview::class, 'id_tour_booking', 'id_tour_booking');
+    }
 }

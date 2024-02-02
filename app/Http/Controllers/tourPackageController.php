@@ -1026,7 +1026,7 @@ class tourPackageController extends Controller
             $id_tour_booking && $query->where('id_tour_booking', $id_tour_booking);
             $payment_intent  && $query->where('payment_intent', $payment_intent);
         })->orderBy('id_tour_booking', $sort);
-        $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer'])->get();
+        $tourBooking =   $tourBooking->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer', 'tourReview'])->get();
         if (!$tourBooking) return ResultHelpers::errors('Tour Booking not found', 400, false);
         return ResultHelpers::success($tourBooking, 200, true);
     }
@@ -1453,5 +1453,77 @@ class tourPackageController extends Controller
         $tourBooking->save();
 
         return ResultHelpers::success($tourBooking, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/tour-package/show-review",
+     *      operationId="tourPackageShowReview",
+     *      tags={"Tour Package"},
+     *      summary="Tour Package show review",
+     *      description="Returns booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - get review by id_tour_package ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_tour_package", type="int", example=1),
+     *              @OA\Property(property="sort", type="string", example="desc"),
+     *              @OA\Property(property="show_per_page", type="int", example=10),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showReview(Request $request)
+    {
+        $requestData = $request->only(['id_tour_package', 'sort', 'show_per_page']);
+        $id_tour_package = $requestData['id_tour_package'] ?? null;
+        $sort = $requestData['sort'] ?? 'asc';
+        $show_per_page = $requestData['show_per_page'] ?? 10;
+
+        if (!$id_tour_package) return ResultHelpers::errors('id_tour_package required', 400, false);
+
+        $tourReview = TourReview::where('tour_review.soft_delete', 0)
+            ->rightJoin('tour_booking', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_review')
+            ->where('tour_booking.id_tour_package', $id_tour_package)
+            ->with(['Customer.CustomerPersonal'])
+            ->orderBy('tour_review.created_at', $sort)
+            ->select([
+                'tour_review.id_tour_review',
+                'tour_review.id_tour_booking',
+                'tour_review.id_customer',
+                'tour_review.star',
+                'tour_review.description',
+                'tour_review.soft_delete',
+            ])
+            ->paginate($show_per_page);
+
+        $tourReviewAvarage = TourReview::where('tour_review.soft_delete', 0)
+            ->rightJoin('tour_booking', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking')
+            ->where('tour_booking.id_tour_package', $id_tour_package)
+            ->orderBy('tour_review.created_at', $sort)
+            ->avg('tour_review.star');
+
+            $data['tour_review_avarage'] = $tourReviewAvarage;
+        $data['tour_review'] = $tourReview;
+        return ResultHelpers::success($data, 200, true);
     }
 }

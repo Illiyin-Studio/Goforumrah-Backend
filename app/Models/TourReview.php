@@ -13,4 +13,11 @@ class TourReview extends Model
     protected $fillable = [
         'id_tour_review', 'id_customer', 'id_tour_booking', 'star', 'description', 'soft_delete'
     ];
+
+    public function Customer()
+    {
+        return $this->hasOne('App\Models\Customer','id_customer','id_customer')->select([
+            'id_customer','email','phone'
+        ]);
+    }
 }

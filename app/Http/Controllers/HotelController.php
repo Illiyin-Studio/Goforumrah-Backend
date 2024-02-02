@@ -473,24 +473,24 @@ class HotelController extends Controller
             ->paginate($show_per_page);
 
         $hotel_terms_payment = HotelTermsPayment::first();
-        if(!$hotel_terms_payment) {
+        if (!$hotel_terms_payment) {
             $hotel_terms_payment = new HotelTermsPayment();
             $hotel_terms_payment->save();
         }
         $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
 
         foreach ($data as $key => $value) {
-            if($value->hotel_id_bdc){
+            if ($value->hotel_id_bdc) {
                 try {
                     $response = Http::withHeaders([
                         'X-RapidAPI-Host' => env('RAPID_API_HOST'),
                         'X-RapidAPI-Key' => env('RAPID_API_KEY'),
-                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$number_of_person.'&currency=USD&checkin_date='.$check_in.'&hotel_id='.$value->hotel_id_bdc.'&locale=en-gb&checkout_date='.$check_out);
-                    
+                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $number_of_person . '&currency=USD&checkin_date=' . $check_in . '&hotel_id=' . $value->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $check_out);
+
                     $result = json_decode($response->getBody());
 
-                    if(count($result[0]->block)){
-                        if($result[0]->block[0]->price_breakdown->all_inclusive_price != 0){
+                    if (count($result[0]->block)) {
+                        if ($result[0]->block[0]->price_breakdown->all_inclusive_price != 0) {
                             $value['price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
                             $value['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
                         }
@@ -499,7 +499,7 @@ class HotelController extends Controller
                     // throw $th;
                     $value['bookingdotcom_price'] = null;
                 }
-            }else{
+            } else {
                 $value['bookingdotcom_price'] = null;
             }
         }
@@ -757,7 +757,7 @@ class HotelController extends Controller
             ]);
 
         $hotel_terms_payment = HotelTermsPayment::first();
-        if(!$hotel_terms_payment) {
+        if (!$hotel_terms_payment) {
             $hotel_terms_payment = new HotelTermsPayment();
             $hotel_terms_payment->save();
         }
@@ -797,25 +797,25 @@ class HotelController extends Controller
             $value['available_room'] = $available_room;
             $value['booking_ready'] = $booking_ready;
 
-            if($data->hotel_id_bdc){
+            if ($data->hotel_id_bdc) {
                 try {
                     $response = Http::withHeaders([
                         'X-RapidAPI-Host' => env('RAPID_API_HOST'),
                         'X-RapidAPI-Key' => env('RAPID_API_KEY'),
-                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$adult_count.'&currency=USD&checkin_date='.$check_in.'&hotel_id='.$data->hotel_id_bdc.'&locale=en-gb&checkout_date='.$check_out);
-                    
+                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $adult_count . '&currency=USD&checkin_date=' . $check_in . '&hotel_id=' . $data->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $check_out);
+
                     $result = json_decode($response->getBody());
-    
+
                     $validate_bdc = false;
                     foreach ($result[0]->block as $key_bdc => $value_bdc) {
-                        if($value_bdc->name_without_policy == $value->room_type){
+                        if ($value_bdc->name_without_policy == $value->room_type) {
                             $validate_bdc = true;
                             $value['price'] = round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
                             $value['bookingdotcom_price'] = round($value_bdc->price_breakdown->all_inclusive_price, 2);
                         }
 
-                        if($key_bdc === (count($result[0]->block) - 1)){
-                            if(!$validate_bdc) $value['bookingdotcom_price'] = null;
+                        if ($key_bdc === (count($result[0]->block) - 1)) {
+                            if (!$validate_bdc) $value['bookingdotcom_price'] = null;
                         }
                     }
                 } catch (\Throwable $th) {
@@ -925,6 +925,114 @@ class HotelController extends Controller
         return ResultHelpers::success($data, 200, true);
     }
 
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/detail-review",
+     *      operationId="detailHotelReview",
+     *      tags={"Hotel"},
+     *      summary="Show detail hotel review",
+     *      description="Returns hotel data review",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_hotel is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel", type="int", example="1"),
+     *              @OA\Property(property="sort", type="string", example="DESC"),
+     *              @OA\Property(property="show_per_page", type="int", example=10),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function hotelDetailReview(Request $request)
+    {
+        $requestData = $request->only(['id_hotel', 'sort', 'show_per_page']);
+        $id_hotel = $requestData['id_hotel'] ?? null;
+        $sort = $request['sort'] ?? 'asc';
+        $show_per_page = $request['show_per_page'] ?? 10;
+
+        if (!$id_hotel) return ResultHelpers::errors('id_hotel required', 400, false);
+
+        $hotel_review = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->with(['Customer.CustomerPersonal'])
+            ->orderBy('hotel_review.created_at', $sort)
+            ->select([
+                'hotel_review.id_hotel_review',
+                'hotel_review.id_customer',
+                'hotel_review.star',
+                'hotel_review.description',
+            ])
+            ->paginate($show_per_page);
+
+        $hotel_review_star_average = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.star');
+
+        $hotel_review_staff = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.staff');
+        $hotel_review_facilities = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.facilities');
+        $hotel_review_clean = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.clean');
+        $hotel_review_comfortable = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.comfortable');
+        $hotel_review_money = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.money');
+        $hotel_review_location = HotelReview::where('hotel_review.soft_delete', 0)
+            ->rightJoin('hotel_booking', 'hotel_booking.id_hotel_booking', '=', 'hotel_review.id_hotel_booking')
+            ->where('hotel_booking.id_hotel', $id_hotel)
+            ->orderBy('hotel_review.created_at', 'DESC')
+            ->avg('hotel_review.location');
+
+        $data['hotel_review_star_average'] = $hotel_review_star_average;
+        $data['hotel_review_staff'] = $hotel_review_staff;
+        $data['hotel_review_facilities'] = $hotel_review_facilities;
+        $data['hotel_review_clean'] = $hotel_review_clean;
+        $data['hotel_review_comfortable'] = $hotel_review_comfortable;
+        $data['hotel_review_money'] = $hotel_review_money;
+        $data['hotel_review_location'] = $hotel_review_location;
+        $data['hotel_review'] = $hotel_review;
+
+        return ResultHelpers::success($data, 200, true);
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

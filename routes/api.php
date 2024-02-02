@@ -95,6 +95,7 @@ Route::post('/hotel/filters/star-rating', [HotelController::class, 'filtersStarR
 Route::post('/hotel/filters/region', [HotelController::class, 'filtersRegion'])->name('hotel--filters-region');
 Route::post('/hotel/filters/review', [HotelController::class, 'filtersReview'])->name('hotel--filters-review');
 Route::post('/hotel/detail', [HotelController::class, 'detail'])->name('hotel--detail');
+Route::post('/hotel/detail-review', [HotelController::class, 'hotelDetailReview'])->name('hotel--detail-review');
 
 Route::post('/car-business/store', [CarBusinessAccountController::class, 'store'])->name('car-business--store');
 Route::post('/car-business/store-v2', [CarBusinessAccountController::class, 'storeV2'])->name('car-business--store-v2');
@@ -153,6 +154,7 @@ Route::post('/cities/autocomplete', [CitiesController::class, 'autocomplete'])->
 
 Route::post('/tour-package/show-all', [tourPackageController::class, 'showAll'])->name('tour-package--show-all');
 Route::post('/tour-package/tour-details', [tourPackageController::class, 'tourDetails'])->name('tour-package--tour-details');
+Route::post('/tour-package/show-review', [tourPackageController::class, 'showReview'])->name('tour-package--show-review');
 
 Route::get('/mailchimp/ping', [mailchimpController::class, 'ping'])->name('mailchimp--ping');
 Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createContact'])->name('mailchimp--create-contact');
