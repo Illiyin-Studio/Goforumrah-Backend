@@ -61,6 +61,7 @@ use App\Http\Controllers\tourPackageController;
 use App\Http\Controllers\mailchimpController;
 use App\Http\Controllers\BookingDotComController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\WithdrawController;
 
 /*
 |--------------------------------------------------------------------------
@@ -439,10 +440,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
-   
+    
     // Booking.com Rapid-API
     Route::post('/booking-dot-com/hotels/synchronize', [BookingDotComController::class, 'hotelsSynchronize'])->name('booking-dot-com--hotels-synchronize');
     
+    Route::post('/withdraw/store', [WithdrawController::class, 'store'])->name('withdraw-store');
+    Route::post('/withdraw/show', [WithdrawController::class, 'show'])->name('withdraw-show');
+    Route::post('/withdraw/update-status', [WithdrawController::class, 'updateStatus'])->name('withdraw-update-status');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
