@@ -447,6 +447,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/withdraw/store', [WithdrawController::class, 'store'])->name('withdraw-store');
     Route::post('/withdraw/show', [WithdrawController::class, 'show'])->name('withdraw-show');
     Route::post('/withdraw/update-status', [WithdrawController::class, 'updateStatus'])->name('withdraw-update-status');
+    Route::post('/admin-withdraw/overview', [WithdrawController::class, 'overview'])->name('admin-withdraw/overview');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN

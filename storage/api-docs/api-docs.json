@@ -13399,7 +13399,7 @@
                 "description": "Returns store status",
                 "operationId": "withdrawStore",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \n                -  status = (1 : request, 2 : Transferred)<br>\n                - businses_type = (1: car, 2 = hotel) <br>\n                - remove id_withdraw to store new data <br>\n                - only update by id_withdraw    ",
+                    "description": "<b>Note:</b><br> \r\n                -  status = (1 : request, 2 : Transferred)<br>\r\n                - businses_type = (1: car, 2 = hotel) <br>\r\n                - remove id_withdraw to store new data <br>\r\n                - only update by id_withdraw    ",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -13460,7 +13460,7 @@
                 "description": "Returns Show withdraw",
                 "operationId": "withdrawShow",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \n                -   ",
+                    "description": "<b>Note:</b><br> \r\n                -   ",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -13509,7 +13509,7 @@
                 "description": "Returns status update",
                 "operationId": "withdrawUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \n                -  status = (1 : request, 2 : Transferred)",
+                    "description": "<b>Note:</b><br> \r\n                -  status = (1 : request, 2 : Transferred)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -13522,6 +13522,51 @@
                                     "status": {
                                         "type": "integer",
                                         "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-withdraw/overview": {
+            "post": {
+                "tags": [
+                    "Withdraw"
+                ],
+                "summary": "admin withdraw overview",
+                "description": "Returns withdraw data",
+                "operationId": "adminWithdrawOverview",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\r\n                 - filter <b>(1 = today, 2 = current week, 3 = current month, 4 = current year )</b>\r\n                 <br> - type <b>(1 = hotels, 2 = Flight, 3 = Car, 4 = Tour )</b> *required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "filter": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "type": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
