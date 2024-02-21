@@ -13390,6 +13390,161 @@
                 }
             }
         },
+        "/withdraw/store": {
+            "post": {
+                "tags": [
+                    "Withdraw"
+                ],
+                "summary": "Withdraw Store",
+                "description": "Returns store status",
+                "operationId": "withdrawStore",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> \n                -  status = (1 : request, 2 : Transferred)<br>\n                - businses_type = (1: car, 2 = hotel) <br>\n                - remove id_withdraw to store new data <br>\n                - only update by id_withdraw    ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_withdraw": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "total_value": {
+                                        "type": "integer",
+                                        "example": 500
+                                    },
+                                    "business_type": {
+                                        "type": "",
+                                        "example": 1
+                                    },
+                                    "id_business": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/withdraw/show": {
+            "post": {
+                "tags": [
+                    "Withdraw"
+                ],
+                "summary": "Withdraw Show",
+                "description": "Returns Show withdraw",
+                "operationId": "withdrawShow",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> \n                -   ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_withdraw": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "business_type": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_business": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/withdraw/update-status": {
+            "post": {
+                "tags": [
+                    "Withdraw"
+                ],
+                "summary": "Withdraw Update status",
+                "description": "Returns status update",
+                "operationId": "withdrawUpdateStatus",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> \n                -  status = (1 : request, 2 : Transferred)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_withdraw": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-notifications/show-all": {
             "get": {
                 "tags": [
