@@ -76,13 +76,13 @@ class WithdrawController extends Controller
         $withdraw = Withdraw::find($id_withdraw);
         if (!$withdraw) $withdraw = new Withdraw();
 
-        if ($id_business == 1) {
+        if ($business_type == 1) {
             $carBusiness = CarBusiness::find($id_business);
             if ($carBusiness) $withdraw->id_business = $id_business;
             else return ResultHelpers::errors('Car Business not found', 400, false);
         }
 
-        if ($id_business == 2) {
+        if ($business_type == 2) {
             $hotelBusiness = HotelBusiness::find($id_business);
             if ($hotelBusiness) $withdraw->id_business = $id_business;
             else return ResultHelpers::errors('hotel Business not found', 400, false);
