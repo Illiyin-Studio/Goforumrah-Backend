@@ -11772,6 +11772,71 @@
                 }
             }
         },
+        "/hotel/price-calculation": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Hotel Calculation",
+                "description": "Returns hotel price data",
+                "operationId": "priceCalculation",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>value represented as a percentage",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "whole_sales_cost": {
+                                        "type": "integer",
+                                        "example": "100"
+                                    },
+                                    "booking_com_price": {
+                                        "type": "integer",
+                                        "example": "550"
+                                    },
+                                    "commission_rate": {
+                                        "type": "integer",
+                                        "example": "15"
+                                    },
+                                    "processing_fee_rate": {
+                                        "type": "integer",
+                                        "example": "2.5"
+                                    },
+                                    "sales_marketing_cost_rate": {
+                                        "type": "integer",
+                                        "example": "15"
+                                    },
+                                    "profit_margin_rate": {
+                                        "type": "integer",
+                                        "example": "40"
+                                    },
+                                    "selling_rate_discount": {
+                                        "type": "integer",
+                                        "example": "30"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/hotel-facilities/store": {
             "post": {
                 "tags": [

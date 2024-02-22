@@ -1592,4 +1592,78 @@ class HotelController extends Controller
 
         return ResultHelpers::success($hotel, 200, false);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/hotel/price-calculation",
+     *      operationId="priceCalculation",
+     *      tags={"Hotel"},
+     *      summary="Hotel Calculation",
+     *      description="Returns hotel price data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>value represented as a percentage",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="whole_sales_cost", type="int", example="100"),
+     *              @OA\Property(property="booking_com_price", type="int", example="550"),
+     *              @OA\Property(property="commission_rate", type="int", example="15"),
+     *              @OA\Property(property="processing_fee_rate", type="int", example="2.5"),
+     *              @OA\Property(property="sales_marketing_cost_rate", type="int", example="15"),
+     *              @OA\Property(property="profit_margin_rate", type="int", example="40"),
+     *              @OA\Property(property="selling_rate_discount", type="int", example="30"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function priceCalculation(Request $request)
+    {
+
+        $requestData = $request->only(['whole_sales_cost', 'booking_com_price', 'commission_rate', 'processing_fee_rate', 'sales_marketing_cost_rate', 'profit_margin_rate', 'selling_rate_discount']);
+        $wholesaleCost = $requestData['whole_sales_cost'] ?? null;
+        $bookingComPrice = $requestData['booking_com_price'] ?? null;
+
+        // Represented as a percentage
+        $commissionRate = $requestData['commission_rate'] ?? null;
+        $processingFeeRate = $requestData['processing_fee_rate'] ?? null;
+        $salesAndMarketingCostRate = $requestData['sales_marketing_cost_rate'] ?? null;
+        $profitMarginRate = $requestData['profit_margin_rate'] ?? null;
+        $sellingRateDiscount = $requestData['selling_rate_discount'] ?? null;;
+
+        // Calculations
+        $commission = $wholesaleCost * ($commissionRate / 100);
+        $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+        $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+        $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+        $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+
+        // Total price charged by OTA
+        $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+
+        $data['commission'] = $commission;
+        $data['processingFees'] = $processingFees;
+        $data['salesAndMarketingCost'] = $salesAndMarketingCost;
+        $data['profitMargin'] = $profitMargin;
+        $data['otaSellingPrice'] = $otaSellingPrice;
+
+        return ResultHelpers::success($data, 200, true);
+    }
 }

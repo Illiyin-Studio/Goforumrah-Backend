@@ -1496,6 +1496,8 @@ class CustomerController extends Controller
             $email = $data->email = $email;
             $phone = $data->phone = $phone;
             $data->status = 1;
+            $fsocial_ids && $data->type_login = 3;
+            $gsocial_ids && $data->type_login = 2;
         }
         if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
 
