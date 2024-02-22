@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
-use PHPMailer\PHPMailer\PHPMailer;  
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use Twilio\Rest\Client;
 
@@ -93,36 +93,35 @@ class CustomerController extends Controller
         $status = $requestData['status'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_customer != null){
+        if ($id_customer != null) {
             $data = Customer::find($id_customer);
             if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
-
-        }else{
+        } else {
             if (!$type_login) return ResultHelpers::errors('Type login must filled for new data.', 400, false);
 
             $data = new Customer();
-            if($type_login == 1) {
+            if ($type_login == 1) {
                 if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
 
                 $usedData = Customer::where('email', $email)
                     ->first();
                 if ($usedData) return ResultHelpers::errors('Email is already in use.', 400, false);
-
-            }else if($type_login == 2 || $type_login == 3){
+            } else if ($type_login == 2 || $type_login == 3) {
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
-                
-                $usedData = Customer::where(function($query) use($social_ids) {
-                        $query->where('gsocial_ids', $social_ids);
-                        $query->orwhere('fsocial_ids', $social_ids);
-                    })
+
+                $usedData = Customer::where(function ($query) use ($social_ids) {
+                    $query->where('gsocial_ids', $social_ids);
+                    $query->orwhere('fsocial_ids', $social_ids);
+                })
                     ->where('type_customer', 1)
                     ->first();
-                
-                if ($usedData) $data = $usedData;
-                else {if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);}
-                $data->status = $status;
 
-            }else{
+                if ($usedData) $data = $usedData;
+                else {
+                    if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
+                }
+                $data->status = $status;
+            } else {
                 if (!$phone) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
                 $usedData = Customer::where('phone', $phone)
@@ -131,13 +130,12 @@ class CustomerController extends Controller
 
                 if ($usedData) $data = $usedData;
             }
-            
         }
 
         $type_login && $data->type_login = $type_login;
-        if($social_ids){
-            if($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
-            else if($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
+        if ($social_ids) {
+            if ($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
+            else if ($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
         }
         $agency_name && $data->agency_name = $agency_name;
         $email && $data->email = $email;
@@ -149,68 +147,67 @@ class CustomerController extends Controller
         $data->type_customer = 1;
         $data->save();
 
-        if($data->status == 0 && $type_login == 1){
+        if ($data->status == 0 && $type_login == 1) {
             $email_code = Str::random(25);
             $data->email_code = $email_code;
             $data->save();
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($email);
                 $mail->addCC($email);
                 $mail->addBCC($email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/verif-account?type=customer&email='.$email.'&code='.$email_code.'</p>
+                    <p>' . env("CUSTOMER_URL") . '/verif-account?type=customer&email=' . $email . '&code=' . $email_code . '</p>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
                 else  return ResultHelpers::success('Email has been sent.', 200, true);
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-        }else if($data->status == 0 && $type_login == 4){
+        } else if ($data->status == 0 && $type_login == 4) {
             $phone_code = strtoupper(Str::random(6));
             $data->phone_code = $phone_code;
             $data->save();
 
             $receiverNumber = $data->phone;
-            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
-      
+            $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
+
             try {
                 $account_sid = env("TWILIO_SID");
                 $auth_token = env("TWILIO_TOKEN");
                 $twilio_number = env("TWILIO_FROM");
-      
+
                 $client = new Client($account_sid, $auth_token);
                 $client->messages->create($receiverNumber, [
-                    'from' => $twilio_number, 
-                    'body' => $message]);
-      
+                    'from' => $twilio_number,
+                    'body' => $message
+                ]);
+
                 return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-      
             } catch (Exception $e) {
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
@@ -270,7 +267,7 @@ class CustomerController extends Controller
         $data = CustomerPersonal::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) {
+        if (!$data) {
             $data = new CustomerPersonal();
             $data->id_customer = $id_customer;
             $data->email = $customer->email;
@@ -368,7 +365,7 @@ class CustomerController extends Controller
         $data = CustomerPersonal::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new CustomerPersonal();
+        if (!$data) $data = new CustomerPersonal();
 
         $id_customer && $data->id_customer = $id_customer;
         $title && $data->title = $title;
@@ -383,7 +380,7 @@ class CustomerController extends Controller
         $city && $data->city = $city;
         $postcode && $data->postcode = $postcode;
 
-        if($profile_photo !== null){
+        if ($profile_photo !== null) {
             try {
                 if ($data->profile_photo) Storage::disk('public')->delete($data->profile_photo);
                 $image_64 = $profile_photo; //your base64 encoded data
@@ -464,7 +461,7 @@ class CustomerController extends Controller
         $data = CustomerPayment::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) {
+        if (!$data) {
             $data = new CustomerPayment();
             $data->id_customer = $id_customer;
             $data->save();
@@ -539,7 +536,7 @@ class CustomerController extends Controller
         $data = CustomerPayment::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new CustomerPayment();
+        if (!$data) $data = new CustomerPayment();
 
         $id_customer && $data->id_customer = $id_customer;
         $card_name && $data->card_name = $card_name;
@@ -603,7 +600,7 @@ class CustomerController extends Controller
         $data = CustomerNotification::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) {
+        if (!$data) {
             $data = new CustomerNotification();
             $data->id_customer = $id_customer;
             $data->save();
@@ -718,7 +715,7 @@ class CustomerController extends Controller
         $data = CustomerNotification::where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new CustomerNotification();
+        if (!$data) $data = new CustomerNotification();
 
         $id_customer && $data->id_customer = $id_customer;
         $pad_deal != null && $data->pad_deal = $pad_deal;
@@ -792,58 +789,56 @@ class CustomerController extends Controller
             ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if ($data->status == 0) {
+            if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
                 $email_code = Str::random(25);
                 $data->email_code = $email_code;
 
                 require base_path("vendor/autoload.php");
                 $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-        
+
                 try {
                     $mail->SMTPDebug = 0;
                     $mail->isSMTP();
-                    $mail->Host = env('MAIL_HOST');             
+                    $mail->Host = env('MAIL_HOST');
                     $mail->SMTPAuth = true;
-                    $mail->Username = env('MAIL_USERNAME');   
-                    $mail->Password = env('MAIL_PASSWORD');       
-                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                    $mail->Port = env('MAIL_PORT');                          
-        
+                    $mail->Username = env('MAIL_USERNAME');
+                    $mail->Password = env('MAIL_PASSWORD');
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                    $mail->Port = env('MAIL_PORT');
+
                     $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                     $mail->addAddress($data->email);
                     $mail->addCC($data->email);
                     $mail->addBCC($data->email);
-        
-                    $mail->isHTML(true);               
-        
+
+                    $mail->isHTML(true);
+
                     $mail->Subject = 'GoforUmrah Mailer';
                     $mail->Body = '  
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("CUSTOMER_URL").'/verif-account?type=customer&email='.$data->email.'&code='.$email_code.'</p>
+                        <p>' . env("CUSTOMER_URL") . '/verif-account?type=customer&email=' . $data->email . '&code=' . $email_code . '</p>
                         </body>
                     ';
-        
+
                     // $mail->AltBody = plain text version of email body;
-        
-                    if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                    else  {
+
+                    if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                    else {
                         $data->save();
                         return ResultHelpers::success('Email has been sent.', 200, true);
                     }
-        
                 } catch (Exception $e) {
                     return ResultHelpers::errors('Message could not be sent.', 400, false);
                 }
-
-            }else{
+            } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+                return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
             }
-        }else{
+        } else {
             return ResultHelpers::errors('Can\'t resend email code, because account was verified.', 400, false);
         }
 
@@ -904,12 +899,12 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        if($data->email_code == $code) {
+        if ($data->email_code == $code) {
             $data->email_code = null;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Account has been activated.', 200, true);
     }
 
@@ -961,55 +956,53 @@ class CustomerController extends Controller
             ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
-        
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $forgot_code = Str::random(25);
             $data->forgot_password = $forgot_code;
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/reset-password?type=customer&email='.$data->email.'&code='.$forgot_code.'</p>
+                    <p>' . env("CUSTOMER_URL") . '/reset-password?type=customer&email=' . $data->email . '&code=' . $forgot_code . '</p>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->save();
                     return ResultHelpers::success('Email has been sent.', 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend forgot password email again.', 400, false);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -1073,16 +1066,16 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        if($data->forgot_password == $code) {
+        if ($data->forgot_password == $code) {
             $check_same_password = Hash::check($new_password, $data->password);
-            if($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
+            if ($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
 
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Password has been changed.', 200, true);
     }
 
@@ -1133,37 +1126,36 @@ class CustomerController extends Controller
             ->where('type_customer', 1)
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if ($data->status == 0) {
+            if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
                 $phone_code = strtoupper(Str::random(6));
                 $data->phone_code = $phone_code;
 
                 $receiverNumber = $data->phone;
-                $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+                $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
 
                 try {
                     $account_sid = env("TWILIO_SID");
                     $auth_token = env("TWILIO_TOKEN");
                     $twilio_number = env("TWILIO_FROM");
-          
+
                     $client = new Client($account_sid, $auth_token);
                     $client->messages->create($receiverNumber, [
-                        'from' => $twilio_number, 
-                        'body' => $message]);
-          
+                        'from' => $twilio_number,
+                        'body' => $message
+                    ]);
+
                     $data->save();
                     return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-          
                 } catch (Exception $e) {
                     return ResultHelpers::success('Error sent SMS.', 200, true);
                 }
-
-            }else{
+            } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+                return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
             }
-        }else{
+        } else {
             return ResultHelpers::errors('Can\'t resend phone code, because account was verified.', 400, false);
         }
 
@@ -1238,7 +1230,7 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        if($data->phone_code == $code) {
+        if ($data->phone_code == $code) {
             $data->phone_code = null;
             $data->status = 1;
             $data->save();
@@ -1248,7 +1240,7 @@ class CustomerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->user_auth = "customer-" . $data->id_customer;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -1260,7 +1252,7 @@ class CustomerController extends Controller
         $data['phone'] = $phone;
         $data['token'] = $str_token;
         unset($data['phone_code']);
-            
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -1310,10 +1302,10 @@ class CustomerController extends Controller
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
 
-        $data = Customer::where(function($query) use($email, $phone) {
-                $email && $query->where('email', $email);
-                $phone && $query->where('phone', $phone);
-            })
+        $data = Customer::where(function ($query) use ($email, $phone) {
+            $email && $query->where('email', $email);
+            $phone && $query->where('phone', $phone);
+        })
             ->select([
                 'id_customer',
                 'email',
@@ -1402,7 +1394,7 @@ class CustomerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "customer-".$data->id;
+        $auth_token->user_auth = "customer-" . $data->id;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -1480,10 +1472,12 @@ class CustomerController extends Controller
         $device_info = $requestData['device_info'] ?? null;
         $location_info = $requestData['location_info'] ?? null;
 
-        $data = Customer::where(function($query2) use($email, $phone) {
-                $email && $query2->where('email', $email);
-                $phone && $query2->orWhere('phone', $phone);
-            })
+        $data = Customer::where(function ($query2) use ($email, $phone, $fsocial_ids, $gsocial_ids) {
+            $email && $query2->where('email', $email);
+            $phone && $query2->orWhere('phone', $phone);
+            $gsocial_ids && $query2->where('gsocial_ids', $gsocial_ids);
+            $fsocial_ids && $query2->where('fsocial_ids', $fsocial_ids);
+        })
             ->where('type_customer', 1)
             ->select([
                 'id_customer',
@@ -1496,11 +1490,17 @@ class CustomerController extends Controller
             ])
             ->first();
 
-        if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
+        // if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
+        if (!$data) {
+            $data = new Customer();
+            $email = $data->email = $email;
+            $phone = $data->phone = $phone;
+            $data->status = 1;
+        }
         if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
 
-        if(!$data->gsocial_ids && $gsocial_ids) $data->gsocial_ids = $gsocial_ids;
-        if(!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
+        if (!$data->gsocial_ids && $gsocial_ids) $data->gsocial_ids = $gsocial_ids;
+        if (!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
         $data->save();
 
         if($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
@@ -1510,7 +1510,7 @@ class CustomerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "customer-".$data->id_customer;
+        $auth_token->user_auth = "customer-" . $data->id_customer;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -1576,33 +1576,32 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not registered.', 400, false);
 
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $phone_code = strtoupper(Str::random(6));
             $data->phone_code = $phone_code;
 
             $receiverNumber = $data->phone;
-            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+            $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
 
             try {
                 $account_sid = env("TWILIO_SID");
                 $auth_token = env("TWILIO_TOKEN");
                 $twilio_number = env("TWILIO_FROM");
-      
+
                 $client = new Client($account_sid, $auth_token);
                 $client->messages->create($receiverNumber, [
-                    'from' => $twilio_number, 
-                    'body' => $message]);
-      
+                    'from' => $twilio_number,
+                    'body' => $message
+                ]);
+
                 $data->save();
                 return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-      
             } catch (Exception $e) {
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
         }
     }
 
@@ -1662,7 +1661,7 @@ class CustomerController extends Controller
         $device_info = $requestData['device_info'] ?? null;
         $location_info = $requestData['location_info'] ?? null;
 
-        if($code) $code = strtoupper($code);
+        if ($code) $code = strtoupper($code);
         $data = Customer::where('phone', $phone)
             ->select([
                 'id_customer',
@@ -1672,12 +1671,12 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        if($code == $data->phone_code){
+        if ($code == $data->phone_code) {
             $str_token = Str::random(100);
             $expired = Carbon::now()->endOfDay();
 
             $auth_token = new AuthenticationToken();
-            $auth_token->user_auth = "customer-".$data->id_customer;
+            $auth_token->user_auth = "customer-" . $data->id_customer;
             $auth_token->token = $str_token;
             $auth_token->expired = $expired;
             $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -1693,7 +1692,7 @@ class CustomerController extends Controller
             unset($data['phone_code']);
 
             return ResultHelpers::success($data, 200, true);
-        }else{
+        } else {
             return ResultHelpers::errors('Wrong code.', 400, false);
         }
     }
@@ -1745,12 +1744,14 @@ class CustomerController extends Controller
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
 
-        AuthenticationToken::where('user_auth', 'customer-'.$id_customer)
+        AuthenticationToken::where('user_auth', 'customer-' . $id_customer)
             ->orderBy('id_authentication_token', 'DESC')
             ->skip(1)
             ->take(1000)
             ->get()
-            ->each(function($row){ $row->delete(); });
+            ->each(function ($row) {
+                $row->delete();
+            });
 
         return ResultHelpers::success('Remove active session from all device successfully.', 200, true);
     }
@@ -1816,5 +1817,4 @@ class CustomerController extends Controller
 
         return ResultHelpers::success('Customer is permanently deleted.', 200, true);
     }
-
 }

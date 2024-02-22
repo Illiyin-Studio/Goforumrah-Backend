@@ -8,6 +8,7 @@ use App\Models\CarBusiness;
 use App\Models\Customer;
 use App\Models\HotelBooking;
 use App\Models\FlightBooking;
+use App\Models\Hotel;
 use App\Models\HotelBusiness;
 use App\Models\TourBooking;
 use App\Models\Withdraw;
@@ -245,6 +246,7 @@ class WithdrawController extends Controller
      *              type="object",
      *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="type", type="int", example="1"),
+     *              @OA\Property(property="id_business", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -270,15 +272,19 @@ class WithdrawController extends Controller
      {
          $requestData = $request->only([
              'filter',
-             'type'
+             'type',
+             'id_business'
          ]);
  
          $filter = $requestData['filter'] ?? 3;
-         $type = $requestData['type'] ?? 3;
+         $type = $requestData['type'] ?? null;
+         $id_business = $requestData['id_business'] ?? null;
  
+         if(!$id_business) return ResultHelpers::errors('id_business is required', 400, false);
          if ($type === 1) {
-             $booking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4);
-             $partner = HotelBusiness::where('soft_delete', 0)->where('status', 1);
+             $partner = HotelBusiness::where('soft_delete', 0)->where('status', 1)->where('id_hotel_business', $id_business);
+             $hotel = Hotel::where('id_hotel_business', $id_business)->first();
+             $booking = HotelBooking::where('soft_delete', 0)->where('status', '<', 4)->where('id_hotel', $hotel->id_hotel);
          } else if ($type === 2) {
              $booking = FlightBooking::where('soft_delete', 0);
          } else if ($type === 3) {
@@ -404,8 +410,8 @@ class WithdrawController extends Controller
          $totalBooking =  $carBookingLast->count();
          $data['total_booking_percentage'] = $totalBooking !== 0 ? round((($data['total_booking'] - $totalBooking) / $totalBooking * 100), 2) : 0;
  
-         $totalCustomer = $customerLast->count();
-         $data['active_user_percentage'] =  $totalCustomer !== 0 ? round((($data['active_user'] - $totalCustomer) / $totalCustomer) * 100, 2) : 0;
+        //  $totalCustomer = $customerLast->count();
+        //  $data['active_user_percentage'] =  $totalCustomer !== 0 ? round((($data['active_user'] - $totalCustomer) / $totalCustomer) * 100, 2) : 0;
  
          if ($filter === 2) {
              $start_date_week = Carbon::now()->startOfWeek();
