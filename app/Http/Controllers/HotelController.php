@@ -1637,7 +1637,17 @@ class HotelController extends Controller
     public function priceCalculation(Request $request)
     {
 
-        $requestData = $request->only(['whole_sales_cost', 'booking_com_price', 'commission_rate', 'processing_fee_rate', 'sales_marketing_cost_rate', 'profit_margin_rate', 'selling_rate_discount']);
+        $requestData = $request->only(
+            [
+                'whole_sales_cost',
+                'booking_com_price',
+                'commission_rate',
+                'processing_fee_rate',
+                'sales_marketing_cost_rate',
+                'profit_margin_rate',
+                'selling_rate_discount'
+            ]
+        );
         $wholesaleCost = $requestData['whole_sales_cost'] ?? null;
         $bookingComPrice = $requestData['booking_com_price'] ?? null;
 

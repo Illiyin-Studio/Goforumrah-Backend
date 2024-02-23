@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ResultHelpers;
 use App\Models\CarBooking;
 use App\Models\CarBusiness;
+use App\Models\CarBusinessCompanyDetails;
 use App\Models\CarBusinessFleet;
 use App\Models\Customer;
 use App\Models\HotelBooking;
@@ -164,6 +165,7 @@ class WithdrawController extends Controller
             if ($item['business_type'] == 1) {
                 $carBusiness = CarBusiness::find($item['id_business']);
                 $item['business'] = $carBusiness;
+                $item['business']['company_detail'] = CarBusinessCompanyDetails::where('id_car_business', $item['id_business'])->first();
             }
             if ($item['business_type'] == 2) {
                 $hotelBusiness = HotelBusiness::find($item['id_business']);
