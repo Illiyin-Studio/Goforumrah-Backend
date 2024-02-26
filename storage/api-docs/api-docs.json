@@ -13455,6 +13455,112 @@
                 }
             }
         },
+        "/hotel-price-calculation/store": {
+            "post": {
+                "tags": [
+                    "Hotel Price Calculation"
+                ],
+                "summary": "Hotel Price Calculation Store",
+                "description": "return price calculation data",
+                "operationId": "hotelPriceCalculation",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> \n                - remove id_price_calculation to store new data <br>\n                - all value Represented as a percentage ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_price_calculation": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "commission_rate": {
+                                        "type": "integer",
+                                        "example": "15"
+                                    },
+                                    "processing_fee_rate": {
+                                        "type": "integer",
+                                        "example": "2.5"
+                                    },
+                                    "sales_marketing_cost_rate": {
+                                        "type": "integer",
+                                        "example": "15"
+                                    },
+                                    "profit_margin_rate": {
+                                        "type": "integer",
+                                        "example": "40"
+                                    },
+                                    "selling_rate_discount": {
+                                        "type": "integer",
+                                        "example": "30"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/hotel-price-calculation/show": {
+            "post": {
+                "tags": [
+                    "Hotel Price Calculation"
+                ],
+                "summary": "Hotel Price Calculation Store show",
+                "description": "return price calculation data show",
+                "operationId": "hotelPriceCalculationShow",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>  ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_price_calculation": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/withdraw/store": {
             "post": {
                 "tags": [

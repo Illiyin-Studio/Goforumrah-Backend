@@ -61,6 +61,7 @@ use App\Http\Controllers\tourPackageController;
 use App\Http\Controllers\mailchimpController;
 use App\Http\Controllers\BookingDotComController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\PriceCalculationController;
 use App\Http\Controllers\WithdrawController;
 
 /*
@@ -449,6 +450,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/withdraw/show', [WithdrawController::class, 'show'])->name('withdraw-show');
     Route::post('/withdraw/update-status', [WithdrawController::class, 'updateStatus'])->name('withdraw-update-status');
     Route::post('/admin-withdraw/overview', [WithdrawController::class, 'overview'])->name('admin-withdraw/overview');
+
+    Route::post('/hotel-price-calculation/store', [PriceCalculationController::class, 'store'])->name('hotel-price-calculation--store');
+    Route::post('/hotel-price-calculation/show', [PriceCalculationController::class, 'show'])->name('hotel-price-calculation--show');
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
