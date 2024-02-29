@@ -15,6 +15,7 @@ use App\Models\HotelBusiness;
 use App\Models\HotelBooking;
 use App\Models\HotelReview;
 use App\Models\AuthenticationToken;
+use App\Models\PriceCalculation;
 
 class AdminHotelBusinessController extends Controller
 {
@@ -208,6 +209,29 @@ class AdminHotelBusinessController extends Controller
 
             if (!$last_active) $value['last_active'] = Carbon::parse($value->updated_at)->diffForHumans();
             else $value['last_active'] = Carbon::parse($last_active->updated_at)->diffForHumans();
+
+            $wholesaleCost = $value->price ?? null;
+            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
+
+            $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
+            // Represented as a percentage
+            $commissionRate = $priceCalculation->commission_rate ?? null;
+            $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
+            $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
+            $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
+            $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
+
+            $commission = $wholesaleCost * ($commissionRate / 100);
+            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+
+            // Total price charged by OTA
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+
+            $value['bookingdotcom_price'] = round($otaSellingPrice, 2);
+            $value['price'] = round($totalPrice, 2);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -518,10 +542,10 @@ class AdminHotelBusinessController extends Controller
             for ($i = 0; $i < 7; $i++) {
 
                 $total_booking = HotelBooking::where('soft_delete', 0)
-                ->where('id_hotel', $hotel->id_hotel)
-                ->where('status', 2)
-                ->whereDate('created_at', $day_now)
-                ->count();
+                    ->where('id_hotel', $hotel->id_hotel)
+                    ->where('status', 2)
+                    ->whereDate('created_at', $day_now)
+                    ->count();
 
                 $revenue = HotelBooking::where('soft_delete', 0)
                     ->where('id_hotel', $hotel->id_hotel)

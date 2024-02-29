@@ -23,6 +23,7 @@ use App\Models\HotelReview;
 use App\Models\HotelTermsPayment;
 
 use App\Imports\HotelsImport;
+use App\Models\PriceCalculation;
 
 class HotelController extends Controller
 {
@@ -479,6 +480,8 @@ class HotelController extends Controller
         }
         $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
 
+        $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
+
         foreach ($data as $key => $value) {
             if ($value->hotel_id_bdc) {
                 try {
@@ -502,6 +505,28 @@ class HotelController extends Controller
             } else {
                 $value['bookingdotcom_price'] = null;
             }
+
+            $wholesaleCost = $value->price ?? null;
+            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
+
+            // Represented as a percentage
+            $commissionRate = $priceCalculation->commission_rate ?? null;
+            $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
+            $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
+            $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
+            $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
+
+            $commission = $wholesaleCost * ($commissionRate / 100);
+            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+
+            // Total price charged by OTA
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+
+            $value['bookingdotcom_price'] = round( $otaSellingPrice, 2);
+            $value['price'] = round($totalPrice,2);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -797,6 +822,7 @@ class HotelController extends Controller
             $value['available_room'] = $available_room;
             $value['booking_ready'] = $booking_ready;
 
+            $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
             if ($data->hotel_id_bdc) {
                 try {
                     $response = Http::withHeaders([
@@ -823,6 +849,28 @@ class HotelController extends Controller
                     $value['bookingdotcom_price'] = null;
                 }
             }
+
+            $wholesaleCost = $value->price ?? null;
+            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
+
+            // Represented as a percentage
+            $commissionRate = $priceCalculation->commission_rate ?? null;
+            $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
+            $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
+            $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
+            $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
+
+            $commission = $wholesaleCost * ($commissionRate / 100);
+            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+
+            // Total price charged by OTA
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+
+            $value['bookingdotcom_price'] = round( $otaSellingPrice, 2);
+            $value['price'] = round($totalPrice,2);
         }
 
         $hotel_facilities = HotelFacilities::where('id_hotel', $id_hotel)
