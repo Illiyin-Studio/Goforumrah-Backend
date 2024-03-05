@@ -231,7 +231,7 @@ class AdminHotelBusinessController extends Controller
             $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
             $value['bookingdotcom_price'] = round($otaSellingPrice, 2);
-            $value['price'] = round($totalPrice, 2);
+            $value['total_price_ota'] = round($totalPrice, 2);
         }
 
         return ResultHelpers::success($data, 200, true);
