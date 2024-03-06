@@ -199,20 +199,20 @@ class AdminHotelBookingController extends Controller
         if ($search) {
             $data->where(function ($query) use ($search) {
                 $query->where('hotel.property_name', 'LIKE', "%$search%")
-                    ->orWhere('customer.agency_name',  'LIKE', "%$search%")
+                    ->orWhere('customer_personal.fullname',  'LIKE', "%$search%")
                     ->orWhere('hotel_layout.room_type', 'LIKE', "%$search%")
                     ->orWhere('hotel.street_address', 'LIKE', "%$search%")
                     ->orWhere('hotel_booking.checkin', 'LIKE', "%$search%");
             });
         }
 
-        $data = $data->leftJoin('customer', 'hotel_booking.id_customer', '=', 'customer.id_customer')
+        $data = $data->leftJoin('customer_personal', 'hotel_booking.id_customer', '=', 'customer_personal.id_customer')
             ->leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
             ->leftJoin('hotel_layout', 'hotel_booking.id_hotel', '=', 'hotel_layout.id_hotel')
             ->select([
                 'hotel_booking.id_hotel_booking',
                 'hotel.id_hotel',
-                'customer.agency_name as customer_name',
+                'customer_personal.fullname as customer_name',
                 'hotel.property_name as hotel_name',
                 'hotel_layout.room_type',
                 'hotel.street_address',
