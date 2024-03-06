@@ -1875,6 +1875,10 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
+                                    "created_at": {
+                                        "type": "integer",
+                                        "example": "2023-11-28"
+                                    },
                                     "status": {
                                         "type": "integer",
                                         "example": "1"

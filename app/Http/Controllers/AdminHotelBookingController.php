@@ -183,12 +183,12 @@ class AdminHotelBookingController extends Controller
         $data = HotelBooking::where('hotel_booking.soft_delete', 0);
         if ($filter) {
             if ($filter === 1) {
-                $data->whereDate('hotel_booking.updated_at', now());
+                $data->whereDate('hotel_booking.created_at', now());
             } else if ($filter === 2) {
-                $data->whereBetween('hotel_booking.updated_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                $data->whereBetween('hotel_booking.created_at', [now()->startOfWeek(), now()->endOfWeek()]);
             } else if ($filter === 3) {
-                $data->whereYear('hotel_booking.updated_at', now()->year)
-                    ->whereMonth('hotel_booking.updated_at', now()->month);
+                $data->whereYear('hotel_booking.created_at', now()->year)
+                    ->whereMonth('hotel_booking.created_at', now()->month);
             }
         }
         if ($status) {
