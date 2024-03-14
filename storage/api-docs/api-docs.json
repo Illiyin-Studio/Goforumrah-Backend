@@ -1875,10 +1875,6 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
-                                    "created_at": {
-                                        "type": "integer",
-                                        "example": "2023-11-28"
-                                    },
                                     "status": {
                                         "type": "integer",
                                         "example": "1"
@@ -5004,6 +5000,14 @@
                                     "dropoff_date_time": {
                                         "type": "integer",
                                         "example": "2023-03-04 09:00:00"
+                                    },
+                                    "status": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "reservation_status": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"

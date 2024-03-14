@@ -1498,6 +1498,8 @@ class CarBusinessBookingController extends Controller
      *              @OA\Property(property="id_car_booking", type="int", example="1"),
      *              @OA\Property(property="pickup_date_time", type="int", example="2023-03-01 09:00:00"),
      *              @OA\Property(property="dropoff_date_time", type="int", example="2023-03-04 09:00:00"),
+     *              @OA\Property(property="status", type="int", example="1"),
+     *              @OA\Property(property="reservation_status", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -1525,11 +1527,15 @@ class CarBusinessBookingController extends Controller
             'id_car_booking',
             'pickup_date_time',
             'dropoff_date_time',
+            'status',
+            'reservation_status'
         ]);
 
         $id_car_booking = $requestData['id_car_booking'] ?? null;
         $pickup_date_time = $requestData['pickup_date_time'] ?? null;
         $dropoff_date_time = $requestData['dropoff_date_time'] ?? null;
+        $status = $requestData['status'] ?? null;
+        $reservation_status = $requestData['reservation_status'] ?? null;
 
         if (!$id_car_booking) return ResultHelpers::errors('id_car_booking is required', 400, false);
 
@@ -1539,6 +1545,8 @@ class CarBusinessBookingController extends Controller
 
         $pickup_date_time && $carBooking->pickup_date_time = $pickup_date_time;
         $dropoff_date_time && $carBooking->dropoff_date_time = $dropoff_date_time;
+        $status && $carBooking->status = $status;
+        $status && $carBooking->reservation_status = $reservation_status;
         $carBooking->save();
 
         return ResultHelpers::success($carBooking, 200, true);

@@ -116,86 +116,70 @@ class tourPackageController extends Controller
      */
 
     public function showAll(Request $request)
-    {
+{
+    $requestData = $request->only([
+        'destination',
+        'search',
+        'recomended',
+        'price',
+        'rating',
+    ]);
 
-        $requestData = $request->only([
-            'destination',
-            'search',
-            'all',
-            'tour',
-            'activities',
-            'recomended',
-            'price',
-            'rating',
-        ]);
+    $destination = $requestData['destination'] ?? null;
+    $search = $requestData['search'] ?? null;
+    $recomended = $requestData['recomended'] ?? null;
+    $price = $requestData['price'] ?? null;
+    $rating = $requestData['rating'] ?? null;
 
+    $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+        ->where(function ($query) use ($destination) {
+            $destination && $query->where('tour_package.city', $destination);
+        })
+        ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
+        ->rightJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package')
+        ->leftJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
 
-        $destination = $requestData['destination'] ?? null;
-        $search = $requestData['search'] ?? null;
-        $recomended = $requestData['recomended'] ?? null;
-        $price = $requestData['price'] ?? null;
-        $rating = $requestData['rating'] ?? null;
-
-        $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
-            ->where(function ($query) use ($destination) {
-                $destination && $query->where('tour_package.city', $destination);
-            })
-            ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
-            ->leftJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package');
-
-        if ($recomended) {
-            $tourPackages->rightJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
-        } else {
-            $tourPackages->leftJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
-        }
-
-        if ($search) {
-            $tourPackages->where(function ($query) use ($search) {
-                $query->where('tour_package.package_name', 'like', "%$search%")
-                    ->orWhere('tour_package.address', 'like', "%$search%")
-                    ->orWhere('tour_package.description', 'like', "%$search%");
-            });
-        }
-
-        if ($price) {
-            $price === 1 && $status = 'asc';
-            $price === 2 && $status = 'desc';
-            $tourPackages->orderBy('tour_package_plan.price', $status);
-        }
-
-        if ($rating) {
-            $rating === 1  && $ratingStatus = 'asc';
-            $rating === 2  && $ratingStatus = 'desc';
-            $tourPackages->orderBy('rating', $ratingStatus);
-        }
-
-        $tourPackages = $tourPackages->select([
-            'tour_package.id_tour_package',
-            'tour_package.package_name',
-            'tour_package.address',
-            'tour_package.description',
-            'tour_package_plan.total_day',
-            'tour_package.created_at',
-            DB::raw('MIN(tour_package_plan.price) as price'),
-            DB::raw('AVG(tour_review.star) as rating')
-        ])
-            ->groupBy('tour_package.id_tour_package')
-            ->get();
-
-        foreach ($tourPackages as $tour) {
-            if ((!empty($tour->tourPhotos) && !$tour->tourPhotos->isEmpty())) {
-                $photos = $tour->tourPhotos->first()->photo;
-                $tour->tour_photos = $photos;
-            } else {
-                $tour->tour_photos = null;
-            }
-            unset($tour->tourPhotos);
-        }
-
-
-
-        return ResultHelpers::success($tourPackages, 200, true);
+    if ($search) {
+        $tourPackages->where(function ($query) use ($search) {
+            $query->where('tour_package.package_name', 'like', "%$search%")
+                ->orWhere('tour_package.address', 'like', "%$search%")
+                ->orWhere('tour_package.description', 'like', "%$search%");
+        });
     }
+
+    if ($rating) {
+        $rating == 1  && $ratingStatus = 'asc';
+        $rating == 2  && $ratingStatus = 'desc';
+        $tourPackages->orderBy('rating', $ratingStatus);
+    }
+
+    if ($price) {
+        $price == 1 && $priceStatus = 'asc';
+        $price == 2 && $priceStatus = 'desc';
+        $tourPackages->orderBy('tour_package_plan.price', $priceStatus);
+    }
+
+    $tourPackages = $tourPackages->select([
+        'tour_package.id_tour_package',
+        'tour_package.package_name',
+        'tour_package.address',
+        'tour_package.description',
+        'tour_package_plan.total_day',
+        'tour_package.created_at',
+        DB::raw('tour_package_plan.price as price'),
+        DB::raw('AVG(tour_review.star) as rating')
+    ])
+    ->groupBy('tour_package.id_tour_package')
+    ->get();
+
+    foreach ($tourPackages as $tour) {
+        $tour->tour_photos = $tour->tourPhotos->isEmpty() ? null : $tour->tourPhotos->first()->photo;
+        unset($tour->tourPhotos);
+    }
+
+    return ResultHelpers::success($tourPackages, 200, true);
+}
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
