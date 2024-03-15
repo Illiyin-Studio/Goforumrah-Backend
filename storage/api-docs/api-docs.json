@@ -14525,6 +14525,10 @@
                                         "type": "integer",
                                         "example": "1"
                                     },
+                                    "id_tour_booking": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
                                     "id_tour_plan": {
                                         "type": "integer",
                                         "example": "1"
@@ -14568,6 +14572,10 @@
                                     "number_of_tickets": {
                                         "type": "integer",
                                         "example": "2"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"

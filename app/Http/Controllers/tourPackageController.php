@@ -116,69 +116,69 @@ class tourPackageController extends Controller
      */
 
     public function showAll(Request $request)
-{
-    $requestData = $request->only([
-        'destination',
-        'search',
-        'recomended',
-        'price',
-        'rating',
-    ]);
+    {
+        $requestData = $request->only([
+            'destination',
+            'search',
+            'recomended',
+            'price',
+            'rating',
+        ]);
 
-    $destination = $requestData['destination'] ?? null;
-    $search = $requestData['search'] ?? null;
-    $recomended = $requestData['recomended'] ?? null;
-    $price = $requestData['price'] ?? null;
-    $rating = $requestData['rating'] ?? null;
+        $destination = $requestData['destination'] ?? null;
+        $search = $requestData['search'] ?? null;
+        $recomended = $requestData['recomended'] ?? null;
+        $price = $requestData['price'] ?? null;
+        $rating = $requestData['rating'] ?? null;
 
-    $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
-        ->where(function ($query) use ($destination) {
-            $destination && $query->where('tour_package.city', $destination);
-        })
-        ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
-        ->rightJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package')
-        ->leftJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
+        $tourPackages = TourPackage::where('tour_package.soft_delete', 0)
+            ->where(function ($query) use ($destination) {
+                $destination && $query->where('tour_package.city', $destination);
+            })
+            ->leftJoin('tour_booking', 'tour_package.id_tour_package', '=', 'tour_booking.id_tour_package')
+            ->rightJoin('tour_package_plan', 'tour_package.id_tour_package', '=', 'tour_package_plan.id_tour_package')
+            ->leftJoin('tour_review', 'tour_booking.id_tour_booking', '=', 'tour_review.id_tour_booking');
 
-    if ($search) {
-        $tourPackages->where(function ($query) use ($search) {
-            $query->where('tour_package.package_name', 'like', "%$search%")
-                ->orWhere('tour_package.address', 'like', "%$search%")
-                ->orWhere('tour_package.description', 'like', "%$search%");
-        });
+        if ($search) {
+            $tourPackages->where(function ($query) use ($search) {
+                $query->where('tour_package.package_name', 'like', "%$search%")
+                    ->orWhere('tour_package.address', 'like', "%$search%")
+                    ->orWhere('tour_package.description', 'like', "%$search%");
+            });
+        }
+
+        if ($rating) {
+            $rating == 1  && $ratingStatus = 'asc';
+            $rating == 2  && $ratingStatus = 'desc';
+            $tourPackages->orderBy('rating', $ratingStatus);
+        }
+
+        if ($price) {
+            $price == 1 && $priceStatus = 'asc';
+            $price == 2 && $priceStatus = 'desc';
+            $tourPackages->orderBy('tour_package_plan.price', $priceStatus);
+        }
+
+        $tourPackages = $tourPackages->select([
+            'tour_package.id_tour_package',
+            'tour_package.package_name',
+            'tour_package.address',
+            'tour_package.description',
+            'tour_package_plan.total_day',
+            'tour_package.created_at',
+            DB::raw('tour_package_plan.price as price'),
+            DB::raw('AVG(tour_review.star) as rating')
+        ])
+            ->groupBy('tour_package.id_tour_package')
+            ->get();
+
+        foreach ($tourPackages as $tour) {
+            $tour->tour_photos = $tour->tourPhotos->isEmpty() ? null : $tour->tourPhotos->first()->photo;
+            unset($tour->tourPhotos);
+        }
+
+        return ResultHelpers::success($tourPackages, 200, true);
     }
-
-    if ($rating) {
-        $rating == 1  && $ratingStatus = 'asc';
-        $rating == 2  && $ratingStatus = 'desc';
-        $tourPackages->orderBy('rating', $ratingStatus);
-    }
-
-    if ($price) {
-        $price == 1 && $priceStatus = 'asc';
-        $price == 2 && $priceStatus = 'desc';
-        $tourPackages->orderBy('tour_package_plan.price', $priceStatus);
-    }
-
-    $tourPackages = $tourPackages->select([
-        'tour_package.id_tour_package',
-        'tour_package.package_name',
-        'tour_package.address',
-        'tour_package.description',
-        'tour_package_plan.total_day',
-        'tour_package.created_at',
-        DB::raw('tour_package_plan.price as price'),
-        DB::raw('AVG(tour_review.star) as rating')
-    ])
-    ->groupBy('tour_package.id_tour_package')
-    ->get();
-
-    foreach ($tourPackages as $tour) {
-        $tour->tour_photos = $tour->tourPhotos->isEmpty() ? null : $tour->tourPhotos->first()->photo;
-        unset($tour->tourPhotos);
-    }
-
-    return ResultHelpers::success($tourPackages, 200, true);
-}
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -858,6 +858,7 @@ class tourPackageController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_tour_package", type="int", example="1"),
+     *              @OA\Property(property="id_tour_booking", type="int", example="1"),
      *              @OA\Property(property="id_tour_plan", type="int", example="1"),
      *              @OA\Property(property="id_customer", type="int", example="1"),
      *              @OA\Property(property="fullname", type="string", example="rifal ganteng"),
@@ -869,6 +870,7 @@ class tourPackageController extends Controller
      *              @OA\Property(property="special_requirement", type="string", example="don't stop on the road"),
      *              @OA\Property(property="start_date", type="string", example="2023-03-01 09:00"),
      *              @OA\Property(property="number_of_tickets", type="int", example="2"),
+     *              @OA\Property(property="soft_delete", type="int", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -895,6 +897,7 @@ class tourPackageController extends Controller
         $requestData = $request->only([
             'id_tour_package',
             'id_tour_plan',
+            'id_tour_booking',
             'id_customer',
             'fullname',
             'firstname',
@@ -905,10 +908,12 @@ class tourPackageController extends Controller
             'special_requirement',
             'start_date',
             'number_of_tickets',
+            'soft_delete'
         ]);
 
         $id_tour_package = $requestData['id_tour_package'] ?? null;
         $id_tour_plan = $requestData['id_tour_plan'] ?? null;
+        $id_tour_booking = $requestData['id_tour_booking'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
         $fullname = $requestData['fullname'] ?? null;
         $firstname = $requestData['firstname'] ?? null;
@@ -919,34 +924,44 @@ class tourPackageController extends Controller
         $special_requirement = $requestData['special_requirement'] ?? null;
         $start_date = $requestData['start_date'] ?? null;
         $number_of_tickets = $requestData['number_of_tickets'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if (!$id_tour_package) return ResultHelpers::errors('id_tour_package required', 400, false);
-        $tourPackage = TourPackage::find($id_tour_package);
-        if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
+        if ($id_tour_package) {
+            $tourPackage = TourPackage::find($id_tour_package);
+            if (!$tourPackage) return ResultHelpers::errors('tour package not found', 400, false);
+        }
 
-        if (!$id_tour_plan) return ResultHelpers::errors('id_tour_plan required', 400, false);
-        $tourPlan = TourPackagePlan::where('id_tour_package', $id_tour_package)->find($id_tour_plan);
-        if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
+        if ($id_tour_plan) {
+            $tourPlan = TourPackagePlan::where('id_tour_package', $id_tour_package)->find($id_tour_plan);
+            if (!$tourPlan) return ResultHelpers::errors('tour plan not found', 400, false);
+        }
 
-        $customer = Customer::find($id_customer);
-        if (!$customer) return ResultHelpers::errors('customer not found', 400, false);
+        if($id_customer){
+            $customer = Customer::find($id_customer);
+            if (!$customer) return ResultHelpers::errors('customer not found', 400, false);
+        }
 
-        $tourBooking = new TourBooking();
-        $tourBooking->id_tour_package = $id_tour_package;
-        $tourBooking->id_tour_plan = $id_tour_plan;
-        $tourBooking->id_customer = $id_customer;
-        $tourBooking->fullname = $fullname;
-        $tourBooking->firstname = $firstname;
-        $tourBooking->lastname = $lastname;
-        $tourBooking->phone_number = $phone_number;
-        $tourBooking->email_address = $email_address;
-        $tourBooking->region = $region;
-        $special_requirement && $tourBooking->special_requirement = $special_requirement;
-        $tourBooking->number_of_tickets = $number_of_tickets;
+        if (!$id_tour_booking) {
+            $tourBooking = new TourBooking();
+        } else {
+            $tourBooking = TourBooking::find($id_tour_booking);
+        }
+        $id_tour_package && $tourBooking->id_tour_package = $id_tour_package;
+        $id_tour_plan && $tourBooking->id_tour_plan = $id_tour_plan;
+        $id_customer && $tourBooking->id_customer = $id_customer;
+        $fullname && $tourBooking->fullname = $fullname;
+        $firstname && $tourBooking->firstname = $firstname;
+        $lastname && $tourBooking->lastname = $lastname;
+        $phone_number && $tourBooking->phone_number = $phone_number;
+        $email_address && $tourBooking->email_address = $email_address;
+        $region && $tourBooking->region = $region;
+        $special_requirement && $special_requirement && $tourBooking->special_requirement = $special_requirement;
+        $number_of_tickets && $tourBooking->number_of_tickets = $number_of_tickets;
         $tourBooking->status = 0;
-        $tourBooking->start_date = $start_date;
-        $tourBooking->end_date = Carbon::parse($start_date)->addDays($tourPlan->total_day)->format('Y-m-d H:i:s');
-        $tourBooking->total_price = $tourPlan->price * $number_of_tickets;
+        $start_date && $tourBooking->start_date = $start_date;
+        $id_tour_plan && $tourBooking->end_date = Carbon::parse($start_date)->addDays($tourPlan->total_day)->format('Y-m-d H:i:s');
+        $number_of_tickets && $tourBooking->total_price = $tourPlan->price * $number_of_tickets;
+        $soft_delete !== null && $tourBooking->soft_delete = $soft_delete;
         $tourBooking->save();
 
         return ResultHelpers::success(TourBooking::find($tourBooking->id_tour_booking), 200, true);
@@ -1506,7 +1521,7 @@ class tourPackageController extends Controller
             ->orderBy('tour_review.created_at', $sort)
             ->avg('tour_review.star');
 
-            $data['tour_review_avarage'] = $tourReviewAvarage;
+        $data['tour_review_avarage'] = $tourReviewAvarage;
         $data['tour_review'] = $tourReview;
         return ResultHelpers::success($data, 200, true);
     }
