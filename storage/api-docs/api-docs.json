@@ -2439,6 +2439,92 @@
                 }
             }
         },
+        "/agent-home/summary": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "agent home summary data",
+                "description": "Returns agent summary data",
+                "operationId": "HomeAgentSummary",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_agent required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent-home/sales-overview": {
+            "post": {
+                "tags": [
+                    "Agent"
+                ],
+                "summary": "home agent sales overview by yearly data",
+                "description": "Returns agent data",
+                "operationId": "homeAgentSalesOverview",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_agent required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": "2024"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/agent/store": {
             "post": {
                 "tags": [
