@@ -124,6 +124,8 @@ Route::post('/customer/phone-verification/resend', [CustomerController::class, '
 Route::post('/customer/phone-verification/verify', [CustomerController::class, 'phoneVerificationVerify'])->name('customer--phone-verification-verify');
 Route::post('/customer/check-account', [CustomerController::class, 'checkAccount'])->name('customer--check-account');
 
+Route::post('/agent-home/summary', [AgentController::class, 'homeSummary'])->name('agent-home--summary');
+Route::post('/agent-home/sales-overview', [AgentController::class, 'homeSalesOverview'])->name('agent-home--sales-overview');
 Route::post('/agent/store', [AgentController::class, 'store'])->name('agent--store');
 Route::post('/agent/login', [AgentController::class, 'login'])->name('agent--login');
 Route::post('/agent/social-login', [AgentController::class, 'socialLogin'])->name('agent--social-login');

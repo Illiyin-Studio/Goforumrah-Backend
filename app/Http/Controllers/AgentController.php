@@ -8,15 +8,164 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
-use PHPMailer\PHPMailer\PHPMailer;  
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use Twilio\Rest\Client;
 
 use App\Models\Customer;
 use App\Models\AuthenticationToken;
+use App\Models\CarBooking;
+use App\Models\HotelBooking;
+use App\Models\TourBooking;
 
 class AgentController extends Controller
 {
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-home/summary",
+     *      operationId="HomeAgentSummary",
+     *      tags={"Agent"},
+     *      summary="agent home summary data",
+     *      description="Returns agent summary data",
+     *    *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_agent required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function HomeSummary(Request $request)
+    {
+        $requestData = $request->only(['id_agent']);
+        $id_agent = $requestData['id_agent'] ?? null;
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
+        if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+        $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent);
+        $carBooking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent);
+        $hotelBooking = HotelBooking::where('soft_delete', 0)->where('id_customer', $id_agent);
+
+        $data['total_transaction'] = $tourBooking->sum('total_price') + $carBooking->sum('total_price') + $hotelBooking->sum('price_amount');
+        $data['total_booking'] = count($tourBooking->get()) + count($carBooking->get()) + count($hotelBooking->get());
+        $data['complete_booking'] = count($tourBooking->where('status', 5)->get()) + count($carBooking->where('dropoff_date_time', '<', now()->format('Y-m-d H:i:s'))->get()) + count($hotelBooking->where('reservation_status', 2)->get());
+
+        return resultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-home/sales-overview",
+     *      operationId="homeAgentSalesOverview",
+     *      tags={"Agent"},
+     *      summary="home agent sales overview by yearly data",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_agent required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1"),
+     *              @OA\Property(property="year", type="int", example="2024"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function HomeSalesOverview(Request $request)
+    {
+        $requestData = $request->only(['id_agent', 'year']);
+        $id_agent = $requestData['id_agent'] ?? null;
+        $year = $requestData['year'] ?? null;
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
+        if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+
+        $sales_overview = [
+            'January' =>  '',
+            'February' => '',
+            'March' => '',
+            'April' => '',
+            'May' => '',
+            'June' => '',
+            'July' => '',
+            'August' => '',
+            'September' => '',
+            'October' => '',
+            'November' => '',
+            'December' => ''
+        ];
+
+
+        foreach ($sales_overview as $month => $value) {
+            $monthNumber = array_search($month, array_keys($sales_overview)) + 1;
+
+            $total_booking_hotel = HotelBooking::where('soft_delete', 0)
+                ->where('status', '!=', 4)
+                ->where('id_customer', $id_agent)
+                ->whereYear('created_at', $year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $total_booking_car = CarBooking::where('soft_delete', 0)
+                ->where('status', '!=', 4)
+                ->where('id_customer', $id_agent)
+                ->whereYear('created_at', $year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $total_booking_tour = TourBooking::where('soft_delete', 0)
+                ->where('status', '!=', 4)
+                ->where('id_customer', $id_agent)
+                ->whereYear('created_at', $year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $sales_overview[$month] = $total_booking_hotel + $total_booking_car + $total_booking_tour;
+        }
+
+        return ResultHelpers::success($sales_overview, 200, true);
+    }
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -89,35 +238,32 @@ class AgentController extends Controller
         $status = $requestData['status'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_agent != null){
+        if ($id_agent != null) {
             $data = Customer::find($id_agent);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        }else{
+        } else {
             if (!$type_login) return ResultHelpers::errors('Type login must filled for new data.', 400, false);
 
             $data = new Customer();
-            if($type_login == 1) {
+            if ($type_login == 1) {
                 if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
 
                 $usedData = Customer::where('email', $email)
                     ->first();
                 if ($usedData) return ResultHelpers::errors('Email is already in use.', 400, false);
-
-            }else if($type_login == 2 || $type_login == 3){
+            } else if ($type_login == 2 || $type_login == 3) {
                 if (!$social_ids) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
-                $usedData = Customer::where(function($query) use($social_ids) {
-                        $query->where('gsocial_ids', $social_ids);
-                        $query->orwhere('fsocial_ids', $social_ids);
-                    })
+                $usedData = Customer::where(function ($query) use ($social_ids) {
+                    $query->where('gsocial_ids', $social_ids);
+                    $query->orwhere('fsocial_ids', $social_ids);
+                })
                     ->where('type_customer', 2)
                     ->first();
 
                 if ($usedData) $data = $usedData;
                 $data->status = $status;
-
-            }else{
+            } else {
                 if (!$phone) return ResultHelpers::errors('Social IDS must filled for new data.', 400, false);
 
                 $usedData = Customer::where('phone', $phone)
@@ -126,13 +272,12 @@ class AgentController extends Controller
 
                 if ($usedData) $data = $usedData;
             }
-            
         }
 
         $type_login && $data->type_login = $type_login;
-        if($social_ids){
-            if($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
-            else if($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
+        if ($social_ids) {
+            if ($type_login == 2) $social_ids && $data->gsocial_ids = $social_ids;
+            else if ($type_login == 3) $social_ids && $data->fsocial_ids = $social_ids;
         }
         $agency_name && $data->agency_name = $agency_name;
         $email && $data->email = $email;
@@ -144,68 +289,67 @@ class AgentController extends Controller
         $data->type_customer = 2;
         $data->save();
 
-        if($data->status == 0 && $type_login == 1){
+        if ($data->status == 0 && $type_login == 1) {
             $email_code = Str::random(25);
             $data->email_code = $email_code;
             $data->save();
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($email);
                 $mail->addCC($email);
                 $mail->addBCC($email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Click link below to verif your account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/verif-account?type=agent&email='.$email.'&code='.$email_code.'</p>
+                    <p>' . env("CUSTOMER_URL") . '/verif-account?type=agent&email=' . $email . '&code=' . $email_code . '</p>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
                 else  return ResultHelpers::success('Email has been sent.', 200, true);
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-        }else if($data->status == 0 && $type_login == 4){
+        } else if ($data->status == 0 && $type_login == 4) {
             $phone_code = strtoupper(Str::random(6));
             $data->phone_code = $phone_code;
             $data->save();
 
             $receiverNumber = "+6289687058734";
-            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
-      
+            $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
+
             try {
                 $account_sid = env("TWILIO_SID");
                 $auth_token = env("TWILIO_TOKEN");
                 $twilio_number = env("TWILIO_FROM");
-      
+
                 $client = new Client($account_sid, $auth_token);
                 $client->messages->create($receiverNumber, [
-                    'from' => $twilio_number, 
-                    'body' => $message]);
-      
+                    'from' => $twilio_number,
+                    'body' => $message
+                ]);
+
                 return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-      
             } catch (Exception $e) {
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
@@ -262,58 +406,56 @@ class AgentController extends Controller
             ->where('type_customer', 2)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if ($data->status == 0) {
+            if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
                 $email_code = Str::random(25);
                 $data->email_code = $email_code;
 
                 require base_path("vendor/autoload.php");
                 $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-        
+
                 try {
                     $mail->SMTPDebug = 0;
                     $mail->isSMTP();
-                    $mail->Host = env('MAIL_HOST');             
+                    $mail->Host = env('MAIL_HOST');
                     $mail->SMTPAuth = true;
-                    $mail->Username = env('MAIL_USERNAME');   
-                    $mail->Password = env('MAIL_PASSWORD');       
-                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                    $mail->Port = env('MAIL_PORT');                          
-        
+                    $mail->Username = env('MAIL_USERNAME');
+                    $mail->Password = env('MAIL_PASSWORD');
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                    $mail->Port = env('MAIL_PORT');
+
                     $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                     $mail->addAddress($data->email);
                     $mail->addCC($data->email);
                     $mail->addBCC($data->email);
-        
-                    $mail->isHTML(true);               
-        
+
+                    $mail->isHTML(true);
+
                     $mail->Subject = 'GoforUmrah Mailer';
                     $mail->Body = '  
                         <body>
                         <h1>Click link below to verif your account</h1>
                         <p>--------------------------------------------------------------</p>
-                        <p>'.env("CUSTOMER_URL").'/verif-account?type=agent&email='.$data->email.'&code='.$email_code.'</p>
+                        <p>' . env("CUSTOMER_URL") . '/verif-account?type=agent&email=' . $data->email . '&code=' . $email_code . '</p>
                         </body>
                     ';
-        
+
                     // $mail->AltBody = plain text version of email body;
-        
-                    if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                    else  {
+
+                    if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                    else {
                         $data->save();
                         return ResultHelpers::success('Email has been sent.', 200, true);
                     }
-        
                 } catch (Exception $e) {
                     return ResultHelpers::errors('Message could not be sent.', 400, false);
                 }
-
-            }else{
+            } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+                return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
             }
-        }else{
+        } else {
             return ResultHelpers::errors('Can\'t resend email code, because account was verified.', 400, false);
         }
 
@@ -374,12 +516,12 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->email_code == $code) {
+        if ($data->email_code == $code) {
             $data->email_code = null;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Account has been activated.', 200, true);
     }
 
@@ -431,55 +573,53 @@ class AgentController extends Controller
             ->where('type_customer', 2)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $forgot_code = Str::random(25);
             $data->forgot_password = $forgot_code;
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/reset-password?type=agent&email='.$data->email.'&code='.$forgot_code.'</p>
+                    <p>' . env("CUSTOMER_URL") . '/reset-password?type=agent&email=' . $data->email . '&code=' . $forgot_code . '</p>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->save();
                     return ResultHelpers::success('Email has been sent.', 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend forgot password email again.', 400, false);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -543,16 +683,16 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->forgot_password == $code) {
+        if ($data->forgot_password == $code) {
             $check_same_password = Hash::check($new_password, $data->password);
-            if($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
-            
+            if ($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
+
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Password has been changed.', 200, true);
     }
 
@@ -603,37 +743,36 @@ class AgentController extends Controller
             ->where('type_customer', 2)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if ($data->status == 0) {
+            if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
                 $phone_code = strtoupper(Str::random(6));
                 $data->phone_code = $phone_code;
 
                 $receiverNumber = "+6289687058734";
-                $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+                $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
 
                 try {
                     $account_sid = env("TWILIO_SID");
                     $auth_token = env("TWILIO_TOKEN");
                     $twilio_number = env("TWILIO_FROM");
-          
+
                     $client = new Client($account_sid, $auth_token);
                     $client->messages->create($receiverNumber, [
-                        'from' => $twilio_number, 
-                        'body' => $message]);
-          
+                        'from' => $twilio_number,
+                        'body' => $message
+                    ]);
+
                     $data->save();
                     return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-          
                 } catch (Exception $e) {
                     return ResultHelpers::success('Error sent SMS.', 200, true);
                 }
-
-            }else{
+            } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+                return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
             }
-        }else{
+        } else {
             return ResultHelpers::errors('Can\'t resend phone code, because account was verified.', 400, false);
         }
 
@@ -708,7 +847,7 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->phone_code == $code) {
+        if ($data->phone_code == $code) {
             $data->phone_code = null;
             $data->status = 1;
             $data->save();
@@ -719,7 +858,7 @@ class AgentController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "agent-".$data->id_customer;
+        $auth_token->user_auth = "agent-" . $data->id_customer;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -731,7 +870,7 @@ class AgentController extends Controller
         $data['phone'] = $phone;
         $data['token'] = $str_token;
         unset($data['phone_code']);
-            
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -781,10 +920,10 @@ class AgentController extends Controller
         $email = $requestData['email'] ?? null;
         $phone = $requestData['phone'] ?? null;
 
-        $data = Customer::where(function($query) use($email, $phone) {
-                $email && $query->where('email', $email);
-                $phone && $query->where('phone', $phone);
-            })
+        $data = Customer::where(function ($query) use ($email, $phone) {
+            $email && $query->where('email', $email);
+            $phone && $query->where('phone', $phone);
+        })
             ->select([
                 'id_customer',
                 'email',
@@ -873,7 +1012,7 @@ class AgentController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "agent-".$data->id;
+        $auth_token->user_auth = "agent-" . $data->id;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -951,12 +1090,12 @@ class AgentController extends Controller
         $device_info = $requestData['device_info'] ?? null;
         $location_info = $requestData['location_info'] ?? null;
 
-        $data = Customer::where(function($query2) use($email, $phone, $gsocial_ids, $fsocial_ids) {
-                $email && $query2->where('email', $email);
-                $phone && $query2->where('phone', $phone);
-                $gsocial_ids && $query2->where('gsocial_ids', $gsocial_ids);
-                $fsocial_ids && $query2->where('fsocial_ids', $fsocial_ids);
-            })
+        $data = Customer::where(function ($query2) use ($email, $phone, $gsocial_ids, $fsocial_ids) {
+            $email && $query2->where('email', $email);
+            $phone && $query2->where('phone', $phone);
+            $gsocial_ids && $query2->where('gsocial_ids', $gsocial_ids);
+            $fsocial_ids && $query2->where('fsocial_ids', $fsocial_ids);
+        })
             ->where('type_customer', 2)
             ->select([
                 'id_customer',
@@ -969,34 +1108,34 @@ class AgentController extends Controller
             ])
             ->first();
 
-            if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
-            if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
-    
-            if(!$data->gsocial_ids && $gsocial_ids) $data->gsocial_ids = $gsocial_ids;
-            if(!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
-            $data->save();
-    
-            if($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
-            if($fsocial_ids && $data->fsocial_ids != $fsocial_ids) return ResultHelpers::errors('Wrong facebook social ids.', 400, false);
-    
-            $str_token = Str::random(100);
-            $expired = Carbon::now()->endOfDay();
-    
-            $auth_token = new AuthenticationToken();
-            $auth_token->user_auth = "agent-".$data->id_customer;
-            $auth_token->token = $str_token;
-            $auth_token->expired = $expired;
-            $useragent_info && $auth_token->useragent_info = $useragent_info;
-            $device_info && $auth_token->device_info = $device_info;
-            $location_info && $auth_token->location_info = $location_info;
-            $auth_token->online = 1;
-            $auth_token->save();
-    
-            $data['token'] = $str_token;
-            unset($data['password']);
-            unset($data['status']);
-            unset($data['gsocial_ids']);
-            unset($data['fsocial_ids']);
+        if (!$data) return ResultHelpers::errors('Data account not found.', 400, false);
+        if ($data->status == 0) return ResultHelpers::errors('Account has not been verified.', 400, false);
+
+        if (!$data->gsocial_ids && $gsocial_ids) $data->gsocial_ids = $gsocial_ids;
+        if (!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
+        $data->save();
+
+        if ($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
+        if ($fsocial_ids && $data->fsocial_ids != $fsocial_ids) return ResultHelpers::errors('Wrong facebook social ids.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "agent-" . $data->id_customer;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $useragent_info && $auth_token->useragent_info = $useragent_info;
+        $device_info && $auth_token->device_info = $device_info;
+        $location_info && $auth_token->location_info = $location_info;
+        $auth_token->online = 1;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+        unset($data['gsocial_ids']);
+        unset($data['fsocial_ids']);
 
         return ResultHelpers::success($data, 200, true);
     }
@@ -1049,33 +1188,32 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data agent not registered.', 400, false);
 
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $phone_code = strtoupper(Str::random(6));
             $data->phone_code = $phone_code;
 
             $receiverNumber = $data->phone;
-            $message = "This is testing Code: ".$phone_code.", from CodeSolikin.com";
+            $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
 
             try {
                 $account_sid = env("TWILIO_SID");
                 $auth_token = env("TWILIO_TOKEN");
                 $twilio_number = env("TWILIO_FROM");
-      
+
                 $client = new Client($account_sid, $auth_token);
                 $client->messages->create($receiverNumber, [
-                    'from' => $twilio_number, 
-                    'body' => $message]);
-      
+                    'from' => $twilio_number,
+                    'body' => $message
+                ]);
+
                 $data->save();
                 return ResultHelpers::success('SMS Sent Successfully.', 200, true);
-      
             } catch (Exception $e) {
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
         }
     }
 
@@ -1135,7 +1273,7 @@ class AgentController extends Controller
         $device_info = $requestData['device_info'] ?? null;
         $location_info = $requestData['location_info'] ?? null;
 
-        if($code) $code = strtoupper($code);
+        if ($code) $code = strtoupper($code);
         $data = Customer::where('phone', $phone)
             ->select([
                 'id_customer',
@@ -1145,12 +1283,12 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data agent not found.', 400, false);
 
-        if($code == $data->phone_code){
+        if ($code == $data->phone_code) {
             $str_token = Str::random(100);
             $expired = Carbon::now()->endOfDay();
 
             $auth_token = new AuthenticationToken();
-            $auth_token->user_auth = "agent-".$data->id_customer;
+            $auth_token->user_auth = "agent-" . $data->id_customer;
             $auth_token->token = $str_token;
             $auth_token->expired = $expired;
             $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -1166,7 +1304,7 @@ class AgentController extends Controller
             unset($data['phone_code']);
 
             return ResultHelpers::success($data, 200, true);
-        }else{
+        } else {
             return ResultHelpers::errors('Wrong code.', 400, false);
         }
     }

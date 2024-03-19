@@ -81,7 +81,7 @@ class AdminTourPackageController extends Controller
 
         if ($booking_status) {
             if ($booking_status === 1) {
-                $tourPackageBooking->whereDate('tour_booking.start_date', '>', now())->where('status', '<=' ,2);
+                $tourPackageBooking->where('status', '<=', 2);
             } else if ($booking_status === 2) {
                 $tourPackageBooking->where('tour_booking.status', 5);
             } else if ($booking_status === 3) {
@@ -107,8 +107,10 @@ class AdminTourPackageController extends Controller
             'tour_package_plan.total_day',
             'tour_booking.start_date',
             'tour_booking.status',
-            'tour_booking.payment_intent'
-        ])->paginate($show_per_page);
+            'tour_booking.payment_intent',
+            'tour_booking.created_at'
+        ])->orderBy('tour_booking.id_tour_booking', 'desc')
+            ->paginate($show_per_page);
 
         return ResultHelpers::success($tourPackageBooking, 200, true);
     }
