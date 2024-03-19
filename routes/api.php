@@ -126,6 +126,8 @@ Route::post('/customer/check-account', [CustomerController::class, 'checkAccount
 
 Route::post('/agent-home/summary', [AgentController::class, 'homeSummary'])->name('agent-home--summary');
 Route::post('/agent-home/sales-overview', [AgentController::class, 'homeSalesOverview'])->name('agent-home--sales-overview');
+Route::post('/agent-home/booking-type', [AgentController::class, 'HomeBookingType'])->name('agent-home--booking-type');
+Route::post('/agent-home/booking-list', [AgentController::class, 'HomeBookingList'])->name('agent-home--booking-list');
 Route::post('/agent/store', [AgentController::class, 'store'])->name('agent--store');
 Route::post('/agent/login', [AgentController::class, 'login'])->name('agent--login');
 Route::post('/agent/social-login', [AgentController::class, 'socialLogin'])->name('agent--social-login');

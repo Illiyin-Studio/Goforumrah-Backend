@@ -2442,7 +2442,7 @@
         "/agent-home/summary": {
             "post": {
                 "tags": [
-                    "Agent"
+                    "Agent Home"
                 ],
                 "summary": "agent home summary data",
                 "description": "Returns agent summary data",
@@ -2483,7 +2483,7 @@
         "/agent-home/sales-overview": {
             "post": {
                 "tags": [
-                    "Agent"
+                    "Agent Home"
                 ],
                 "summary": "home agent sales overview by yearly data",
                 "description": "Returns agent data",
@@ -2502,6 +2502,92 @@
                                     "year": {
                                         "type": "integer",
                                         "example": "2024"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent-home/booking-type": {
+            "post": {
+                "tags": [
+                    "Agent Home"
+                ],
+                "summary": "home agent booking data by type",
+                "description": "Returns agent data",
+                "operationId": "homeAgentBookingType",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_agent required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "year": {
+                                        "type": "integer",
+                                        "example": "2024"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/agent-home/booking-list": {
+            "post": {
+                "tags": [
+                    "Agent Home"
+                ],
+                "summary": "home agent booking data list table",
+                "description": "Returns agent data",
+                "operationId": "homeAgentBookingList",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_agent required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_agent": {
+                                        "type": "integer",
+                                        "example": "1"
                                     }
                                 },
                                 "type": "object"
@@ -13558,7 +13644,7 @@
                 "description": "return price calculation data",
                 "operationId": "hotelPriceCalculation",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> \n                - remove id_price_calculation to store new data <br>\n                - all value Represented as a percentage ",
+                    "description": "<b>Note:</b><br> \r\n                - remove id_price_calculation to store new data <br>\r\n                - all value Represented as a percentage ",
                     "required": true,
                     "content": {
                         "application/json": {

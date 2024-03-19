@@ -17,6 +17,7 @@ use App\Models\AuthenticationToken;
 use App\Models\CarBooking;
 use App\Models\HotelBooking;
 use App\Models\TourBooking;
+use Illuminate\Support\Facades\DB;
 
 class AgentController extends Controller
 {
@@ -26,7 +27,7 @@ class AgentController extends Controller
      * @OA\Post(
      *      path="/agent-home/summary",
      *      operationId="HomeAgentSummary",
-     *      tags={"Agent"},
+     *      tags={"Agent Home"},
      *      summary="agent home summary data",
      *      description="Returns agent summary data",
      *    *      @OA\RequestBody(
@@ -79,7 +80,7 @@ class AgentController extends Controller
      * @OA\Post(
      *      path="/agent-home/sales-overview",
      *      operationId="homeAgentSalesOverview",
-     *      tags={"Agent"},
+     *      tags={"Agent Home"},
      *      summary="home agent sales overview by yearly data",
      *      description="Returns agent data",
      *      @OA\RequestBody(
@@ -164,6 +165,154 @@ class AgentController extends Controller
         }
 
         return ResultHelpers::success($sales_overview, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-home/booking-type",
+     *      operationId="homeAgentBookingType",
+     *      tags={"Agent Home"},
+     *      summary="home agent booking data by type",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_agent required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1"),
+     *              @OA\Property(property="year", type="int", example="2024"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function HomeBookingType(Request $request)
+    {
+        $requestData = $request->only(['id_agent', 'year']);
+        $id_agent = $requestData['id_agent'] ?? null;
+        $year = $requestData['year'] ?? null;
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
+        if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+
+        $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
+        $carBooking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
+        $hotelBooking = HotelBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
+
+        $data['tour_booking'] = $tourBooking->count();
+        $data['car_booking'] = $carBooking->count();
+        $data['hotel_booking'] = $hotelBooking->count();
+        $data['total_booking'] =  $data['tour_booking'] + $data['car_booking'] + $data['hotel_booking'];
+
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-home/booking-list",
+     *      operationId="homeAgentBookingList",
+     *      tags={"Agent Home"},
+     *      summary="home agent booking data list table",
+     *      description="Returns agent data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_agent required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function HomeBookingList(Request $request)
+    {
+        $requestData = $request->only(['id_agent', 'year']);
+        $id_agent = $requestData['id_agent'] ?? null;
+        $year = $requestData['year'] ?? null;
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
+        if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+
+        $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
+            ->select([
+                'id_tour_booking as id',
+                'start_date as date',
+                DB::raw('"Tour Package" as booking_type'),
+                'total_price',
+                'status',
+                DB::raw('"NULL" as reservation_status'),
+                'created_at'
+            ])
+            ->get();
+
+
+        $carBooking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
+            ->select([
+                'id_car_booking as id',
+                'pickup_date_time as date',
+                DB::raw('"car" as booking_type'),
+                'total_price',
+                'status',
+                'reservation_status',
+                'created_at'
+            ])
+            ->get();
+
+        $hotelBooking = HotelBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
+            ->select([
+                'id_hotel_booking as id',
+                'checkin as date',
+                DB::raw('"Hotel" as booking_type'),
+                'price_amount as total_price',
+                'status',
+                'reservation_status',
+                'created_at'
+            ])
+            ->get();
+
+        $mergedBookings = $tourBooking->merge($carBooking)->merge($hotelBooking);
+
+        $mergedBookings = $mergedBookings->sortBy('date');
+
+        return ResultHelpers::success($mergedBookings, 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
