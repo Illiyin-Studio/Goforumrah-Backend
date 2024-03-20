@@ -16,6 +16,7 @@ use App\Models\Customer;
 use App\Models\AuthenticationToken;
 use App\Models\CarBooking;
 use App\Models\CustomerPersonal;
+use App\Models\FlightBooking;
 use App\Models\HotelBooking;
 use App\Models\TourBooking;
 use Illuminate\Support\Facades\DB;
@@ -162,7 +163,13 @@ class AgentController extends Controller
                 ->whereMonth('created_at', $monthNumber)
                 ->count();
 
-            $sales_overview[$month] = $total_booking_hotel + $total_booking_car + $total_booking_tour;
+            $total_booking_flight = FlightBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
+                ->whereYear('created_at', $year)
+                ->whereMonth('created_at', $monthNumber)
+                ->count();
+
+            $sales_overview[$month] = $total_booking_hotel + $total_booking_car + $total_booking_tour + $total_booking_flight;
         }
 
         return ResultHelpers::success($sales_overview, 200, true);
@@ -217,11 +224,13 @@ class AgentController extends Controller
         $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
         $carBooking = CarBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
         $hotelBooking = HotelBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
+        $flightBooking = FlightBooking::where('soft_delete', 0)->where('id_customer', $id_agent)->whereYear('created_at', $year);
 
         $data['tour_booking'] = $tourBooking->count();
         $data['car_booking'] = $carBooking->count();
         $data['hotel_booking'] = $hotelBooking->count();
-        $data['total_booking'] =  $data['tour_booking'] + $data['car_booking'] + $data['hotel_booking'];
+        $data['flight_booking'] = $flightBooking->count();
+        $data['total_booking'] =  $data['tour_booking'] + $data['car_booking'] + $data['hotel_booking'] + $data['flight_booking'];
 
 
         return ResultHelpers::success($data, 200, true);
