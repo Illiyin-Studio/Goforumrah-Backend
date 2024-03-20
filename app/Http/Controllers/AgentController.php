@@ -15,6 +15,7 @@ use Twilio\Rest\Client;
 use App\Models\Customer;
 use App\Models\AuthenticationToken;
 use App\Models\CarBooking;
+use App\Models\CustomerPersonal;
 use App\Models\HotelBooking;
 use App\Models\TourBooking;
 use Illuminate\Support\Facades\DB;
@@ -270,6 +271,7 @@ class AgentController extends Controller
         if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
         else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
         if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+        $agentDetail = CustomerPersonal::where('id_customer',$id_agent)->first();
 
         $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
             ->select([
@@ -308,11 +310,25 @@ class AgentController extends Controller
             ])
             ->get();
 
-        $mergedBookings = $tourBooking->merge($carBooking)->merge($hotelBooking);
 
-        $mergedBookings = $mergedBookings->sortBy('date');
+        $data = [];
+        foreach ($tourBooking as $tour) {
+            $tour->agent_name = $agentDetail ? $agentDetail->fullname : $agent->name;
+            $tour->agent_address = $agentDetail ? $agentDetail->address : 'null';
+            array_push($data, $tour);
+        }
+        foreach ($carBooking as $car) {
+            $car->agent_name = $agentDetail ? $agentDetail->fullname : $agent->name;
+            $car->agent_address = $agentDetail ? $agentDetail->address : 'null';
+            array_push($data, $car);
+        }
+        foreach ($hotelBooking as $hotel) {
+            $hotel->agent_name = $agentDetail ? $agentDetail->fullname : $agent->name;
+            $hotel->agent_address = $agentDetail ? $agentDetail->address : 'null';
+            array_push($data, $hotel);
+        }
 
-        return ResultHelpers::success($mergedBookings, 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
