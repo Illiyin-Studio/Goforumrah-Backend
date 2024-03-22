@@ -2620,11 +2620,7 @@
                 "description": "Returns booking data",
                 "operationId": "agentReportData",
                 "requestBody": {
-<<<<<<< HEAD
                     "description": "<b>Note:</b><br> - id_agent required <br>\n                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) <br>\n                - booking_status : (1 = all, 2 = ongoing, 3 = completed, 4 = canceled) <br>\n                - filter : (1 = today, 2 = this week, 3 = this month, 4 = this year)",
-=======
-                    "description": "<b>Note:</b><br> - id_agent required <br>\r\n                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) <br>\r\n                - booking_status : (1 = all, 2 = ongoing, 3 = completed, 4 = canceled) <br>\r\n                - filter : (1 = today, 2 = this week, 3 = this month, 4 = this year)",
->>>>>>> c4ea7184a29581c79d2f5d18f6c8691f41c2ab28
                     "required": true,
                     "content": {
                         "application/json": {
