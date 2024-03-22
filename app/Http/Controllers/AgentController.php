@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
+use Illuminate\Support\Facades\Storage;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use Twilio\Rest\Client;
@@ -15,12 +16,15 @@ use Twilio\Rest\Client;
 use App\Models\Customer;
 use App\Models\AuthenticationToken;
 use App\Models\CarBooking;
+use App\Models\CarBusiness;
+use App\Models\CarBusinessFleet;
 use App\Models\CustomerPersonal;
 use App\Models\FlightBooking;
 use App\Models\Hotel;
 use App\Models\HotelBooking;
 use App\Models\HotelFacilities;
 use App\Models\HotelLayout;
+use App\Models\HotelLayoutPhoto;
 use App\Models\TourBooking;
 use Illuminate\Support\Facades\DB;
 
@@ -554,16 +558,98 @@ class AgentController extends Controller
         if (!$booking_type) return ResultHelpers::errors('booking_type required', 400, false);
         if ($booking_type == 1) {
             $booking = HotelBooking::find($id_booking);
-            if (!$booking) return ResultHelpers::errors('booking hotel not found', 400, false);
+            if (!$booking) return ResultHelpers::errors('hotel booking not found', 400, false);
 
             $hotel = Hotel::find($booking->id_hotel);
             $hotel_layout = HotelLayout::find($booking->id_hotel_layout);
+            $hotel_layout_photo = HotelLayoutPhoto::where('soft_delete', 0)->where($booking->id_hotel_layout)->get();
             $hotel_facilities = HotelFacilities::where('soft_delete', 0)->where('id_hotel', $booking->id_hotel)->first();
 
             $booking->hotel = $hotel;
             $booking->hotel_layout = $hotel_layout;
             $booking->hotel_facilities = $hotel_facilities;
         }
+
+        if ($booking_type == 2) {
+            $booking = FlightBooking::find($id_booking);
+            if (!$booking) return ResultHelpers::errors('flight booking not found', 400, false);
+        }
+
+        if ($booking_type == 3) {
+            $booking = CarBooking::where('car_booking.soft_delete', 0)
+                ->leftJoin('car_business_fleet_photo', function ($join) {
+                    $join->on('car_booking.id_car_business_fleet', '=', 'car_business_fleet_photo.id_car_business_fleet')
+                        ->where('car_business_fleet_photo.soft_delete', 0);
+                })
+                ->rightJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet')
+                ->rightJoin('car_business_location', 'car_business_fleet.id_car_business', '=', 'car_business_location.id_car_business')
+                ->select([
+                    'car_booking.id_car_booking',
+                    'car_booking.id_customer',
+                    'car_business_fleet.id_car_business',
+                    'car_business_fleet_photo.photo',
+                    'car_business_fleet.car_brand',
+                    'car_business_fleet.model',
+                    'car_business_fleet.edition',
+                    'car_booking.total_day_for_rent',
+                    'car_business_fleet.quantity',
+                    'car_booking.pickup',
+                    'car_booking.pickup_date_time',
+                    'car_booking.dropoff',
+                    'car_booking.dropoff_date_time',
+                    'car_booking.note',
+                    'car_booking.admin_note',
+                    'car_business_location.location_name',
+                    'car_business_location.address_line',
+                    'car_booking.total_price',
+                    'car_booking.status'
+                ])
+                ->find($id_booking);
+
+            if (!$booking) return ResultHelpers::errors('car booking not found', 400, false);
+
+            if ($booking->photo) {
+                $booking->photo = $booking->photo && strpos($booking->photo, 'http') === 0
+                    ? $booking->photo
+                    : ($booking->photo !== null ? Storage::disk('public')->url($booking->photo) : null);
+            }
+
+            $customer = CustomerPersonal::where('soft_delete', 0)
+                ->select([
+                    'profile_photo',
+                    'fullname',
+                    'email',
+                    'phone'
+                ])
+                ->where('id_customer', $booking->id_customer)
+                ->first();
+
+            $carBusiness = CarBusiness::where('car_business.soft_delete', 0)
+                ->rightJoin('car_business_company_details', 'car_business.id_car_business', '=', 'car_business_company_details.id_car_business')
+                ->select([
+                    'car_business.profile_photo as profile_icon',
+                    'car_business_company_details.company_name',
+                    'car_business.firstname',
+                    'car_business.lastname',
+                    'car_business.email',
+                    'car_business.phone'
+                ])
+                ->find($booking->id_car_business);
+
+            if ($carBusiness->profile_icon) {
+                $url_photo = Storage::disk('public')->url($carBusiness->profile_icon);
+                $carBusiness->profile_icon = $url_photo;
+            }
+
+            $booking->customer = $customer;
+            $booking->car_business = $carBusiness;
+        }
+
+        if ($booking_type == 4) {
+            $booking = TourBooking::with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer', 'tourReview'])->find($id_booking);
+            if (!$booking) return ResultHelpers::errors('tour booking not found', 400, false);
+        }
+
 
         return ResultHelpers::success($booking, 200, true);
     }
