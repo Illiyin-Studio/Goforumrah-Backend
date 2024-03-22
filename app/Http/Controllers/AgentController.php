@@ -458,7 +458,7 @@ class AgentController extends Controller
 
         if ($booking_type == 4) {
             $booking = TourBooking::where('tour_booking.soft_delete', 0)
-            ->rightJoin('tour_package', 'tour_booking.id_tour_package', '=', 'tour_package.id_tour_package')
+                ->rightJoin('tour_package', 'tour_booking.id_tour_package', '=', 'tour_package.id_tour_package')
                 ->where('tour_booking.id_customer', $id_agent)
                 ->where(function ($query) use ($booking_status) {
                     $booking_status == 2 && $query->whereIn('tour_booking.status', [0, 1, 2]);
@@ -476,7 +476,7 @@ class AgentController extends Controller
                         ->orWhere('tour_booking.total_price', 'like', "%$search%");
                 });
 
-                $bookingModel = 'tour_booking';
+            $bookingModel = 'tour_booking';
         }
 
         if ($filter) {
@@ -492,6 +492,11 @@ class AgentController extends Controller
 
         $booking = $booking->get();
 
+        if ($booking_type == 2) {
+            foreach($booking as $book){
+                $book->customer = $agent;
+            }
+        }
         return ResultHelpers::success($booking, 200, true);
     }
 
