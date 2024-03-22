@@ -2620,7 +2620,7 @@
                 "description": "Returns booking data",
                 "operationId": "agentReportData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - id_agent required <br>\r\n                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) <br>\r\n                - booking_status : (1 = all, 2 = ongoing, 3 = completed, 4 = canceled)\r\n                - filter : (1 = today, 2 = this week, 3 = this month, 4 = this year)",
+                    "description": "<b>Note:</b><br> - id_agent required <br>\r\n                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) <br>\r\n                - booking_status : (1 = all, 2 = ongoing, 3 = completed, 4 = canceled) <br>\r\n                - filter : (1 = today, 2 = this week, 3 = this month, 4 = this year)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2641,6 +2641,10 @@
                                     "filter": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "rifaldi tour"
                                     }
                                 },
                                 "type": "object"

@@ -359,7 +359,7 @@ class AgentController extends Controller
      *              @OA\Property(property="id_agent", type="int", example="1"),
      *              @OA\Property(property="booking_type", type="int", example="1"),
      *              @OA\Property(property="booking_status", type="int", example="1"),
-     *              @OA\Property(property="filter", type="int", example="1")
+     *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="search", type="string", example="rifaldi tour")
      *          )
      *      ),
