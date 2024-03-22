@@ -359,7 +359,7 @@ class AgentController extends Controller
      *              @OA\Property(property="id_agent", type="int", example="1"),
      *              @OA\Property(property="booking_type", type="int", example="1"),
      *              @OA\Property(property="booking_status", type="int", example="1"),
-     *              @OA\Property(property="filter", type="int", example="1")
+     *              @OA\Property(property="filter", type="int", example="1"),
      *              @OA\Property(property="search", type="string", example="rifaldi tour")
      *          )
      *      ),
@@ -404,22 +404,25 @@ class AgentController extends Controller
         $agentDetail = CustomerPersonal::where('id_customer', $id_agent)->first();
 
         if ($booking_type == 1) {
-            $booking = HotelBooking::where('soft_delete', 0)
-                ->where('id_customer', $id_agent)
+            $booking = HotelBooking::where('hotel_booking.soft_delete', 0)
+                ->rightJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
+                ->where('hotel_booking.id_customer', $id_agent)
                 ->where(function ($query) use ($booking_status) {
-                    $booking_status == 2 && $query->whereIn('status', [0, 1])->whereIn('reservation_status', [0, 1]);
-                    $booking_status == 3 && $query->whereIn('status', [2, 6])->orWhere('reservation_status', 2);
-                    $booking_status == 4 && $query->orWhereIn('status', [3, 4])->orWhere('reservation_status', 3);
+                    $booking_status == 2 && $query->whereIn('hotel_booking.status', [0, 1])->whereIn('hotel_booking.reservation_status', [0, 1]);
+                    $booking_status == 3 && $query->whereIn('hotel_booking.status', [2, 6])->orWhere('hotel_booking.reservation_status', 2);
+                    $booking_status == 4 && $query->orWhereIn('hotel_booking.status', [3, 4])->orWhere('hotel_booking.reservation_status', 3);
                 })
                 ->where(function ($query) use ($search) {
-                    $search && $query->where('fullname', 'like', "%$search%")
-                        ->orWhere('email', 'like', "%$search%")
-                        ->orWhere('guest_fullname', 'like', "%$search%")
-                        ->orWhere('checkin', 'like', "%$search%")
-                        ->orWhere('checkout', 'like', "%$search%")
-                        ->orWhere('phone', 'like', "%$search%")
-                        ->orWhere('price_amount', 'like', "%$search%");
+                    $search && $query->where('hotel_booking.fullname', 'like', "%$search%")
+                        ->orWhere('hotel_booking.email', 'like', "%$search%")
+                        ->orWhere('hotel_booking.guest_fullname', 'like', "%$search%")
+                        ->orWhere('hotel_booking.checkin', 'like', "%$search%")
+                        ->orWhere('hotel_booking.checkout', 'like', "%$search%")
+                        ->orWhere('hotel_booking.phone', 'like', "%$search%")
+                        ->orWhere('hotel_booking.price_amount', 'like', "%$search%");
                 });
+
+            $bookingModel = 'hotel_booking';
         }
 
         if ($booking_type == 2) {
@@ -428,56 +431,62 @@ class AgentController extends Controller
         }
 
         if ($booking_type == 3) {
-            $booking = CarBooking::where('soft_delete', 0)
-                ->where('id_customer', $id_agent)
+            $booking = CarBooking::where('car_booking.soft_delete', 0)
+                ->rightJoin('car_business_fleet', 'car_booking.id_car_business_fleet', '=', 'car_business_fleet.id_car_business_fleet')
+                ->where('car_booking.id_customer', $id_agent)
                 ->where(function ($query) use ($booking_status) {
-                    $booking_status == 2 && $query->whereIn('status', [0, 1])->whereDate('pickup_date_time', '>=', now());
-                    $booking_status == 3 && $query->where('status', 2)->whereDate('dropoff_date_time', '<=', now());
-                    $booking_status == 4 && $query->where('status', 4);
+                    $booking_status == 2 && $query->whereIn('car_booking.status', [0, 1])->whereDate('car_booking.pickup_date_time', '>=', now());
+                    $booking_status == 3 && $query->where('car_booking.status', 2)->whereDate('car_booking.dropoff_date_time', '<=', now());
+                    $booking_status == 4 && $query->where('car_booking.status', 4);
                 })->where(function ($query) use ($search) {
-                    $search && $query->where('fullname', 'like', "%$search%")
-                        ->orWhere('email', 'like', "%$search%")
-                        ->orWhere('phone', 'like', "%$search%")
-                        ->orWhere('pickup', 'like', "%$search%")
-                        ->orWhere('pickup_date_time', 'like', "%$search%")
-                        ->orWhere('dropoff', 'like', "%$search%")
-                        ->orWhere('dropoff_date_time', 'like', "%$search%")
-                        ->orWhere('total_price', 'like', "%$search%")
-                        ->orWhere('passenger_title', 'like', "%$search%")
-                        ->orWhere('passenger_firstname', 'like', "%$search%")
-                        ->orWhere('passenger_lastname', 'like', "%$search%")
-                        ->orWhere('personal_request', 'like', "%$search%");
+                    $search && $query->where('car_booking.fullname', 'like', "%$search%")
+                        ->orWhere('car_booking.email', 'like', "%$search%")
+                        ->orWhere('car_booking.phone', 'like', "%$search%")
+                        ->orWhere('car_booking.pickup', 'like', "%$search%")
+                        ->orWhere('car_booking.pickup_date_time', 'like', "%$search%")
+                        ->orWhere('car_booking.dropoff', 'like', "%$search%")
+                        ->orWhere('car_booking.dropoff_date_time', 'like', "%$search%")
+                        ->orWhere('car_booking.total_price', 'like', "%$search%")
+                        ->orWhere('car_booking.passenger_title', 'like', "%$search%")
+                        ->orWhere('car_booking.passenger_firstname', 'like', "%$search%")
+                        ->orWhere('car_booking.passenger_lastname', 'like', "%$search%")
+                        ->orWhere('car_booking.personal_request', 'like', "%$search%");
                 });
+
+            $bookingModel = 'car_booking';
         }
 
         if ($booking_type == 4) {
-            $booking = TourBooking::where('soft_delete', 0)
-                ->where('id_customer', $id_agent)
+            $booking = TourBooking::where('tour_booking.soft_delete', 0)
+            ->rightJoin('tour_package', 'tour_booking.id_tour_package', '=', 'tour_package.id_tour_package')
+                ->where('tour_booking.id_customer', $id_agent)
                 ->where(function ($query) use ($booking_status) {
-                    $booking_status == 2 && $query->whereIn('status', [0, 1, 2]);
-                    $booking_status == 3 && $query->where('status', 5);
-                    $booking_status == 4 && $query->whereIn('status', [3, 4]);
+                    $booking_status == 2 && $query->whereIn('tour_booking.status', [0, 1, 2]);
+                    $booking_status == 3 && $query->where('tour_booking.status', 5);
+                    $booking_status == 4 && $query->whereIn('tour_booking.status', [3, 4]);
                 })->where(function ($query) use ($search) {
-                    $search && $query->where('fullname', 'like', "%$search%")
-                        ->orWhere('email_address', 'like', "%$search%")
-                        ->orWhere('firstname', 'like', "%$search%")
-                        ->orWhere('lastname', 'like', "%$search%")
-                        ->orWhere('phone_number', 'like', "%$search%")
-                        ->orWhere('special_requirement', 'like', "%$search%")
-                        ->orWhere('start_date', 'like', "%$search%")
-                        ->orWhere('end_date', 'like', "%$search%")
-                        ->orWhere('total_price', 'like', "%$search%");
+                    $search && $query->where('tour_booking.fullname', 'like', "%$search%")
+                        ->orWhere('tour_booking.email_address', 'like', "%$search%")
+                        ->orWhere('tour_booking.firstname', 'like', "%$search%")
+                        ->orWhere('tour_booking.lastname', 'like', "%$search%")
+                        ->orWhere('tour_booking.phone_number', 'like', "%$search%")
+                        ->orWhere('tour_booking.special_requirement', 'like', "%$search%")
+                        ->orWhere('tour_booking.start_date', 'like', "%$search%")
+                        ->orWhere('tour_booking.end_date', 'like', "%$search%")
+                        ->orWhere('tour_booking.total_price', 'like', "%$search%");
                 });
+
+                $bookingModel = 'tour_booking';
         }
 
         if ($filter) {
             if ($filter === 1) {
-                $booking->whereDate('created_at', now());
+                $booking->whereDate("$bookingModel.created_at", now());
             } else if ($filter === 2) {
-                $booking->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+                $booking->whereBetween("$bookingModel.created_at", [now()->startOfWeek(), now()->endOfWeek()]);
             } else if ($filter === 3) {
-                $booking->whereYear('created_at', now()->year)
-                    ->whereMonth('created_at', now()->month);
+                $booking->whereYear("$bookingModel.created_at", now()->year)
+                    ->whereMonth("$bookingModel.created_at", now()->month);
             }
         }
 
