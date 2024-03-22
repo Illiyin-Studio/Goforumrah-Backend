@@ -17,7 +17,10 @@ use App\Models\AuthenticationToken;
 use App\Models\CarBooking;
 use App\Models\CustomerPersonal;
 use App\Models\FlightBooking;
+use App\Models\Hotel;
 use App\Models\HotelBooking;
+use App\Models\HotelFacilities;
+use App\Models\HotelLayout;
 use App\Models\TourBooking;
 use Illuminate\Support\Facades\DB;
 
@@ -493,10 +496,75 @@ class AgentController extends Controller
         $booking = $booking->get();
 
         if ($booking_type == 2) {
-            foreach($booking as $book){
+            foreach ($booking as $book) {
                 $book->customer = $agent;
             }
         }
+        return ResultHelpers::success($booking, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-report/detail",
+     *      operationId="agentReportDetail",
+     *      tags={"Agent"},
+     *      summary="agent report detail data",
+     *      description="Returns booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_booking required <br>
+                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) = ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="int", example="1"),
+     *              @OA\Property(property="booking_type", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function ReportBookingDetail(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+            'booking_type'
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+        $booking_type = $requestData['booking_type'] ?? null;
+
+        if (!$id_booking) return ResultHelpers::errors('id_booking required', 400, false);
+        if (!$booking_type) return ResultHelpers::errors('booking_type required', 400, false);
+        if ($booking_type == 1) {
+            $booking = HotelBooking::find($id_booking);
+            if (!$booking) return ResultHelpers::errors('booking hotel not found', 400, false);
+
+            $hotel = Hotel::find($booking->id_hotel);
+            $hotel_layout = HotelLayout::find($booking->id_hotel_layout);
+            $hotel_facilities = HotelFacilities::where('soft_delete', 0)->where('id_hotel', $booking->id_hotel)->first();
+
+            $booking->hotel = $hotel;
+            $booking->hotel_layout = $hotel_layout;
+            $booking->hotel_facilities = $hotel_facilities;
+        }
+
         return ResultHelpers::success($booking, 200, true);
     }
 

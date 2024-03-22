@@ -129,6 +129,7 @@ Route::post('/agent-home/sales-overview', [AgentController::class, 'homeSalesOve
 Route::post('/agent-home/booking-type', [AgentController::class, 'HomeBookingType'])->name('agent-home--booking-type');
 Route::post('/agent-home/booking-list', [AgentController::class, 'HomeBookingList'])->name('agent-home--booking-list');
 Route::post('/agent-report/data', [AgentController::class, 'ReportData'])->name('agent-home--report-data');
+Route::post('/agent-report/detail', [AgentController::class, 'ReportBookingDetail'])->name('agent-home--report-booking-detail');
 Route::post('/agent/store', [AgentController::class, 'store'])->name('agent--store');
 Route::post('/agent/login', [AgentController::class, 'login'])->name('agent--login');
 Route::post('/agent/social-login', [AgentController::class, 'socialLogin'])->name('agent--social-login');
