@@ -280,7 +280,7 @@ class AgentController extends Controller
         if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
         else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
         if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
-        $agentDetail = CustomerPersonal::where('id_customer',$id_agent)->first();
+        $agentDetail = CustomerPersonal::where('id_customer', $id_agent)->first();
 
         $tourBooking = TourBooking::where('soft_delete', 0)->where('id_customer', $id_agent)
             ->select([
@@ -338,6 +338,152 @@ class AgentController extends Controller
         }
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/agent-report/data",
+     *      operationId="agentReportData",
+     *      tags={"Agent"},
+     *      summary="agent report data by booking type",
+     *      description="Returns booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_agent required <br>
+                - booking_type : (1 = hotel, 2 = flight, 3 = car, 4 = tour) <br>
+                - booking_status : (1 = all, 2 = ongoing, 3 = completed, 4 = canceled) <br>
+                - filter : (1 = today, 2 = this week, 3 = this month, 4 = this year)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_agent", type="int", example="1"),
+     *              @OA\Property(property="booking_type", type="int", example="1"),
+     *              @OA\Property(property="booking_status", type="int", example="1"),
+     *              @OA\Property(property="filter", type="int", example="1")
+     *              @OA\Property(property="search", type="string", example="rifaldi tour")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function ReportData(Request $request)
+    {
+        $requestData = $request->only([
+            'id_agent',
+            'booking_type',
+            'booking_status',
+            'filter',
+            'search'
+        ]);
+
+        $id_agent = $requestData['id_agent'] ?? null;
+        $booking_type = $requestData['booking_type'] ?? null;
+        $booking_status = $requestData['booking_status'] ?? null;
+        $filter = $requestData['filter'] ?? null;
+        $search = $requestData['search'] ?? null;
+
+        if (!$id_agent) return ResultHelpers::errors('id_agent required', 400, false);
+        else $agent = Customer::where('type_customer', 2)->where('soft_delete', 0)->find($id_agent);
+        if (!$agent) return ResultHelpers::errors('agent not found', 400, false);
+        $agentDetail = CustomerPersonal::where('id_customer', $id_agent)->first();
+
+        if ($booking_type == 1) {
+            $booking = HotelBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
+                ->where(function ($query) use ($booking_status) {
+                    $booking_status == 2 && $query->whereIn('status', [0, 1])->whereIn('reservation_status', [0, 1]);
+                    $booking_status == 3 && $query->whereIn('status', [2, 6])->orWhere('reservation_status', 2);
+                    $booking_status == 4 && $query->orWhereIn('status', [3, 4])->orWhere('reservation_status', 3);
+                })
+                ->where(function ($query) use ($search) {
+                    $search && $query->where('fullname', 'like', "%$search%")
+                        ->orWhere('email', 'like', "%$search%")
+                        ->orWhere('guest_fullname', 'like', "%$search%")
+                        ->orWhere('checkin', 'like', "%$search%")
+                        ->orWhere('checkout', 'like', "%$search%")
+                        ->orWhere('phone', 'like', "%$search%")
+                        ->orWhere('price_amount', 'like', "%$search%");
+                });
+        }
+
+        if ($booking_type == 2) {
+            $booking = FlightBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent);
+        }
+
+        if ($booking_type == 3) {
+            $booking = CarBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
+                ->where(function ($query) use ($booking_status) {
+                    $booking_status == 2 && $query->whereIn('status', [0, 1])->whereDate('pickup_date_time', '>=', now());
+                    $booking_status == 3 && $query->where('status', 2)->whereDate('dropoff_date_time', '<=', now());
+                    $booking_status == 4 && $query->where('status', 4);
+                })->where(function ($query) use ($search) {
+                    $search && $query->where('fullname', 'like', "%$search%")
+                        ->orWhere('email', 'like', "%$search%")
+                        ->orWhere('phone', 'like', "%$search%")
+                        ->orWhere('pickup', 'like', "%$search%")
+                        ->orWhere('pickup_date_time', 'like', "%$search%")
+                        ->orWhere('dropoff', 'like', "%$search%")
+                        ->orWhere('dropoff_date_time', 'like', "%$search%")
+                        ->orWhere('total_price', 'like', "%$search%")
+                        ->orWhere('passenger_title', 'like', "%$search%")
+                        ->orWhere('passenger_firstname', 'like', "%$search%")
+                        ->orWhere('passenger_lastname', 'like', "%$search%")
+                        ->orWhere('personal_request', 'like', "%$search%");
+                });
+        }
+
+        if ($booking_type == 4) {
+            $booking = TourBooking::where('soft_delete', 0)
+                ->where('id_customer', $id_agent)
+                ->where(function ($query) use ($booking_status) {
+                    $booking_status == 2 && $query->whereIn('status', [0, 1, 2]);
+                    $booking_status == 3 && $query->where('status', 5);
+                    $booking_status == 4 && $query->whereIn('status', [3, 4]);
+                })->where(function ($query) use ($search) {
+                    $search && $query->where('fullname', 'like', "%$search%")
+                        ->orWhere('email_address', 'like', "%$search%")
+                        ->orWhere('firstname', 'like', "%$search%")
+                        ->orWhere('lastname', 'like', "%$search%")
+                        ->orWhere('phone_number', 'like', "%$search%")
+                        ->orWhere('special_requirement', 'like', "%$search%")
+                        ->orWhere('start_date', 'like', "%$search%")
+                        ->orWhere('end_date', 'like', "%$search%")
+                        ->orWhere('total_price', 'like', "%$search%");
+                });
+        }
+
+        if ($filter) {
+            if ($filter === 1) {
+                $booking->whereDate('created_at', now());
+            } else if ($filter === 2) {
+                $booking->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            } else if ($filter === 3) {
+                $booking->whereYear('created_at', now()->year)
+                    ->whereMonth('created_at', now()->month);
+            }
+        }
+
+        $booking = $booking->get();
+
+        return ResultHelpers::success($booking, 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
