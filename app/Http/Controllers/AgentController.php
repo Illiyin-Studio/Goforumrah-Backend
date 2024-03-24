@@ -646,7 +646,7 @@ class AgentController extends Controller
         }
 
         if ($booking_type == 4) {
-            $booking = TourBooking::with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer', 'tourReview'])->find($id_booking);
+            $booking = TourBooking::where('soft_delete', 0)->with(['tourPackage', 'Information', 'Photos', 'Facilities', 'tourPlan', 'tourPlanLocation', 'customer', 'tourReview'])->find($id_booking);
             if (!$booking) return ResultHelpers::errors('tour booking not found', 400, false);
         }
 
