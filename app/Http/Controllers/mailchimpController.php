@@ -97,11 +97,10 @@ class mailchimpController extends Controller
         $firstname = $requestData['firstname'] ?? null;
         $lastname = $requestData['lastname'] ?? null;
         if (!$email) return ResultHelpers::errors('email field required', 400, false);
-        if (!$firstname) return ResultHelpers::errors('firs$firstname field required', 400, false);
-        if (!$lastname) return ResultHelpers::errors('firs$lastname field required', 400, false);
+        if (!$firstname) return ResultHelpers::errors('firstname field required', 400, false);
+        if (!$lastname) return ResultHelpers::errors('lastname field required', 400, false);
 
         $mailchimp = new \MailchimpMarketing\ApiClient();
-
         $mailchimp->setConfig([
             'apiKey' => '628d29b17089d716ef6e3b16288a70d3-us21',
             'server' => 'us21'
@@ -114,8 +113,16 @@ class mailchimpController extends Controller
         try {
             $response = $mailchimp->lists->getListMember($list_id, $subscriber_hash);
             return ResultHelpers::errors('email already subscribed', 400, false);
+        } catch (\GuzzleHttp\Exception\ClientException $e) {
+            $response = $e->getResponse();
+            $statusCode = $response->getStatusCode();
+
+            if ($statusCode === 404) {
+            } else {
+                return ResultHelpers::errors('Unexpected client error occurred', $statusCode, false);
+            }
         } catch (\MailchimpMarketing\ApiException $e) {
-            return $e->getResponseHeaders();
+            return ResultHelpers::errors($e->getMessage(), $e->getCode(), false);
         }
 
         try {
@@ -129,8 +136,11 @@ class mailchimpController extends Controller
             ]);
 
             return ResultHelpers::success($response, 200, true);
+        } catch (\GuzzleHttp\Exception\ClientException $e) {
+            $response = $e->getResponse();
+            $statusCode = $response->getStatusCode();
+            return ResultHelpers::errors('Unexpected client error occurred Or Email was permanent deleted', $statusCode, false);
         } catch (\MailchimpMarketing\ApiException $e) {
-            return 'ooo';
             return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
