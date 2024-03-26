@@ -177,6 +177,7 @@ Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingContr
  Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
  Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
 
+ Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -383,7 +384,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-booking/booking-details', [AdminCarBookingController::class, 'bookingDetails'])->name('admin-car-booking--booking-details');
     Route::post('/admin-car-booking/update-status', [AdminCarBookingController::class, 'updateStatus'])->name('admin-car-booking--update-status');
 
-    Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
+    
     Route::post('admin-email/create-email', [AdminEmailController::class, 'createEmail'])->name('admin-email--create-email');
     Route::post('admin-email/show-all', [AdminEmailController::class, 'showAll'])->name('admin-email--show-all');
     Route::post('admin-email/show', [AdminEmailController::class, 'show'])->name('admin-email--show');

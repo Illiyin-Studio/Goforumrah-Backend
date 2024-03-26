@@ -854,24 +854,23 @@ class HotelController extends Controller
             $wholesaleCost = $value->price ?? null;
             $bookingComPrice = $value['bookingdotcom_price'] ?? null;
 
-            // Represented as a percentage
             $commissionRate = $priceCalculation->commission_rate ?? null;
             $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
             $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
             $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
             $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
 
-            $commission = $wholesaleCost * ($commissionRate / 100);
-            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
-            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
-            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            $commission = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice)  * ($commissionRate / 100);
+            $processingFees =  ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($processingFeeRate / 100);
+            $salesAndMarketingCost = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($salesAndMarketingCostRate / 100);
+            $profitMargin = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($profitMarginRate / 100);
             $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
 
             // Total price charged by OTA
-            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+            $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
-            $value['bookingdotcom_price'] = round($otaSellingPrice, 2);
-            $value['total_price_ota'] = round($totalPrice, 2);
+            $value['goforumrah_price'] = $value->price;
+            $value['price'] = round($totalPrice, 2);
         }
 
         $hotel_facilities = HotelFacilities::where('id_hotel', $id_hotel)
