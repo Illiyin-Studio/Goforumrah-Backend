@@ -525,7 +525,8 @@ class HotelController extends Controller
             // Total price charged by OTA
             $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
-            $value['total_price_ota'] = round($totalPrice, 2);
+            $value['goforumrah_price'] = $value->price;
+            $value['price'] = round($totalPrice, 2);
         
         }
 
