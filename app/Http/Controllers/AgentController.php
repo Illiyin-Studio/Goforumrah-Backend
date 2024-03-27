@@ -565,12 +565,14 @@ class AgentController extends Controller
             $hotel_layout_photo = HotelLayoutPhoto::where('soft_delete', 0)->where( 'id_hotel_layout', $booking->id_hotel_layout)->get();
             $hotel_facilities = HotelFacilities::where('soft_delete', 0)->where('id_hotel', $booking->id_hotel)->first();
             $customer = Customer::find($booking->id_customer);
+            $customer_detail = CustomerPersonal::where('id_customer', $booking->id_customer)->first();
 
             $booking->hotel = $hotel;
             $booking->hotel_layout = $hotel_layout;
             $booking->hotel_layout_photo = $hotel_layout_photo;
             $booking->hotel_facilities = $hotel_facilities;
             $booking->customer = $customer;
+            $booking->customer->detail = $customer_detail;
         }
 
         if ($booking_type == 2) {
