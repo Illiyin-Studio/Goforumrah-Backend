@@ -494,7 +494,6 @@ class HotelController extends Controller
 
                     if (count($result[0]->block)) {
                         if ($result[0]->block[0]->price_breakdown->all_inclusive_price != 0) {
-                            $value['price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
                             $value['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
                         }
                     }
@@ -732,12 +731,14 @@ class HotelController extends Controller
         $payload['children_count'] = $children_count;
         $payload['check_in'] = $check_in;
         $payload['check_out'] = $check_out;
+        $number_of_person = $adult_count + $children_count;
 
         $data = Hotel::rightJoin('hotel_category', function ($join) {
             $join->on('hotel_category.id_hotel_category', '=', 'hotel.id_hotel_category');
         })
-            ->rightJoin('hotel_layout', function ($join) {
-                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel');
+            ->rightJoin('hotel_layout', function ($join) use ($number_of_person) {
+                $join->on('hotel_layout.id_hotel', '=', 'hotel.id_hotel')->orderBy('hotel_layout.price', 'ASC');
+                $number_of_person && $join->where('hotel_layout.guest_count', '>=', $number_of_person);
             })
             ->where('hotel.soft_delete', 0)
             ->where('hotel_layout.soft_delete', 0)
