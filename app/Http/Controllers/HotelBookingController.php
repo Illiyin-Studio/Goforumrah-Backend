@@ -206,6 +206,9 @@ class HotelBookingController extends Controller
             } catch (\Throwable $th) {
                 // throw $th;
             }
+            if($hotel_price == 0){
+                $hotel_price = $booking_days * $hotel_layout->price;
+            }
 
             $data->price_amount = $hotel_price;
             $data->save();

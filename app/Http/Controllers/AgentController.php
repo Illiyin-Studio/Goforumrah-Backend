@@ -421,13 +421,24 @@ class AgentController extends Controller
                 })
                 ->where(function ($query) use ($search) {
                     $search && $query->where('hotel_booking.fullname', 'like', "%$search%")
-                        ->orWhere('hotel_booking.email', 'like', "%$search%")
                         ->orWhere('hotel_booking.guest_fullname', 'like', "%$search%")
                         ->orWhere('hotel_booking.checkin', 'like', "%$search%")
                         ->orWhere('hotel_booking.checkout', 'like', "%$search%")
-                        ->orWhere('hotel_booking.phone', 'like', "%$search%")
                         ->orWhere('hotel_booking.price_amount', 'like', "%$search%");
-                });
+                })
+                ->select([
+                    'hotel_booking.id_hotel_booking',
+                    'hotel_booking.title',
+                    'hotel_booking.fullname',
+                    'hotel_booking.guest_title',
+                    'hotel_booking.guest_fullname',
+                    'hotel.property_name',
+                    'hotel_booking.checkin',
+                    'hotel_booking.checkout',
+                    'hotel_booking.status',
+                    'hotel_booking.price_amount'
+
+                ]);
 
             $bookingModel = 'hotel_booking';
         }

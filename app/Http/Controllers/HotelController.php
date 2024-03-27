@@ -481,7 +481,7 @@ class HotelController extends Controller
         $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
 
         $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
-        
+
         foreach ($data as $key => $value) {
             if ($value->hotel_id_bdc) {
                 try {
@@ -527,7 +527,6 @@ class HotelController extends Controller
 
             $value['goforumrah_price'] = $value->price;
             $value['price'] = round($totalPrice, 2);
-        
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -759,6 +758,51 @@ class HotelController extends Controller
             ])
             ->orderBy('hotel_layout.price', 'ASC')
             ->first();
+
+        $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
+        if ($data->hotel_id_bdc) {
+            $number_of_person = $adult_count + $children_count;
+            try {
+                $response = Http::withHeaders([
+                    'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                    'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $number_of_person . '&currency=USD&checkin_date=' . $check_in . '&hotel_id=' . $data->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $check_out);
+
+                $result = json_decode($response->getBody());
+
+                if (count($result[0]->block)) {
+                    if ($result[0]->block[0]->price_breakdown->all_inclusive_price != 0) {
+                        $data['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
+                    }
+                }
+            } catch (\Throwable $th) {
+                // throw $th;
+                $data['bookingdotcom_price'] = null;
+            }
+        } else {
+            $data['bookingdotcom_price'] = null;
+        }
+
+        $wholesaleCost = $data->price ?? null;
+        $bookingComPrice = $data['bookingdotcom_price'] ?? null;
+
+        // Represented as a percentage
+        $commissionRate = $priceCalculation->commission_rate ?? null;
+        $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
+        $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
+        $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
+        $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
+
+        $commission = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice)  * ($commissionRate / 100);
+        $processingFees =  ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($processingFeeRate / 100);
+        $salesAndMarketingCost = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($salesAndMarketingCostRate / 100);
+        $profitMargin = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($profitMarginRate / 100);
+
+        // Total price charged by OTA
+        $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+
+        $data['goforumrah_price'] = $data->price;
+        $data['price'] = round($totalPrice, 2);
 
         $hotel_amenities = HotelAmenities::where('id_hotel', $id_hotel)
             ->where('soft_delete', 0)
