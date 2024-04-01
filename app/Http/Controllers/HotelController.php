@@ -776,79 +776,80 @@ class HotelController extends Controller
                         $data['bookingdotcom_price'] = round($result[0]->block[0]->price_breakdown->all_inclusive_price, 2);
                     }
                 }
+                $hotel_rooms =  $result[0]->rooms;
 
                 //replace hotel data with booking com data
 
-                $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
-                $id_hotel = $requestData['id_hotel'] ?? null;
-                $room_name = $requestData['room_name'] ?? null;
-                $room_type = $requestData['room_type'] ?? null;
-                $number_of_room = $requestData['number_of_room'] ?? null;
-                $smoking_policy = $requestData['smoking_policy'] ?? null;
-                $guest_count = $requestData['guest_count'] ?? null;
-                $room_size = $requestData['room_size'] ?? null;
-                $price = $requestData['price'] ?? null;
-                $bed_layout = $requestData['bed_layout'] ?? null;
-                $amenities = $requestData['amenities'] ?? null;
-                $soft_delete = $requestData['soft_delete'] ?? null;
+                // $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
+                // $id_hotel = $requestData['id_hotel'] ?? null;
+                // $room_name = $requestData['room_name'] ?? null;
+                // $room_type = $requestData['room_type'] ?? null;
+                // $number_of_room = $requestData['number_of_room'] ?? null;
+                // $smoking_policy = $requestData['smoking_policy'] ?? null;
+                // $guest_count = $requestData['guest_count'] ?? null;
+                // $room_size = $requestData['room_size'] ?? null;
+                // $price = $requestData['price'] ?? null;
+                // $bed_layout = $requestData['bed_layout'] ?? null;
+                // $amenities = $requestData['amenities'] ?? null;
+                // $soft_delete = $requestData['soft_delete'] ?? null;
         
-                if($id_hotel_layout != null){
-                    $data = HotelLayout::find($id_hotel_layout);
-                    if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
+                // if($id_hotel_layout != null){
+                //     $data = HotelLayout::find($id_hotel_layout);
+                //     if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         
-                }else{
-                    if (!$id_hotel) return ResultHelpers::errors('ID Hotel must filled for new data.', 400, false);
+                // }else{
+                //     if (!$id_hotel) return ResultHelpers::errors('ID Hotel must filled for new data.', 400, false);
         
-                    $data = new HotelLayout();
-                    $data->soft_delete = 0;
-                }
+                //     $data = new HotelLayout();
+                //     $data->soft_delete = 0;
+                // }
         
-                $id_hotel && $data->id_hotel = $id_hotel;
-                $room_name && $data->room_name = $room_name;
-                $room_type && $data->room_type = $room_type;
-                $number_of_room && $data->number_of_room = $number_of_room;
-                $smoking_policy && $data->smoking_policy = $smoking_policy;
-                $guest_count && $data->guest_count = $guest_count;
-                $room_size && $data->room_size = $room_size;
-                $price && $data->price = $price;
-                $soft_delete != null && $data->soft_delete = $soft_delete;
+                // $id_hotel && $data->id_hotel = $id_hotel;
+                // $room_name && $data->room_name = $room_name;
+                // $room_type && $data->room_type = $room_type;
+                // $number_of_room && $data->number_of_room = $number_of_room;
+                // $smoking_policy && $data->smoking_policy = $smoking_policy;
+                // $guest_count && $data->guest_count = $guest_count;
+                // $room_size && $data->room_size = $room_size;
+                // $price && $data->price = $price;
+                // $soft_delete != null && $data->soft_delete = $soft_delete;
         
-                $data->save();
-                $id_hotel_layout = $data->id_hotel_layout;
+                // $data->save();
+                // $id_hotel_layout = $data->id_hotel_layout;
         
-                if($bed_layout){
-                    HotelBed::where('id_hotel_layout', $id_hotel_layout)
-                        ->update([
-                            'soft_delete' => 1
-                        ]);
-                    foreach ($bed_layout as $key => $value) {
-                        $bed = HotelBed::where('id_hotel_layout', $id_hotel_layout)
-                            ->where('bed_type', $value['bed_type'])
-                            ->first();
+                // if($bed_layout){
+                //     HotelBed::where('id_hotel_layout', $id_hotel_layout)
+                //         ->update([
+                //             'soft_delete' => 1
+                //         ]);
+                //     foreach ($bed_layout as $key => $value) {
+                //         $bed = HotelBed::where('id_hotel_layout', $id_hotel_layout)
+                //             ->where('bed_type', $value['bed_type'])
+                //             ->first();
             
-                        if(!$bed){
-                            $bed = new HotelBed();
-                            $bed->id_hotel_layout = $id_hotel_layout;
-                            $bed->bed_type = $value['bed_type'];
-                        }else $bed->soft_delete = 0;
+                //         if(!$bed){
+                //             $bed = new HotelBed();
+                //             $bed->id_hotel_layout = $id_hotel_layout;
+                //             $bed->bed_type = $value['bed_type'];
+                //         }else $bed->soft_delete = 0;
             
-                        $value['amount'] && $bed->amount = $value['amount'];
-                        $bed->save();
-                    }
-                }
+                //         $value['amount'] && $bed->amount = $value['amount'];
+                //         $bed->save();
+                //     }
+                // }
         
-                HotelAmenities::where('id_hotel_layout', $id_hotel_layout)
-                    ->forceDelete();
+                // HotelAmenities::where('id_hotel_layout', $id_hotel_layout)
+                //     ->forceDelete();
         
-                if($amenities){
-                    foreach ($amenities as $key => $value) {
-                        $new_amenitites = new HotelAmenities();
-                        $new_amenitites->id_hotel = $data->id_hotel;
-                        $new_amenitites->amenities_name = $value;
-                        $new_amenitites->id_hotel_layout = $id_hotel_layout;
-                        $new_amenitites->save();
-                    }
-                }
+                // if($amenities){
+                //     foreach ($amenities as $key => $value) {
+                //         $new_amenitites = new HotelAmenities();
+                //         $new_amenitites->id_hotel = $data->id_hotel;
+                //         $new_amenitites->amenities_name = $value;
+                //         $new_amenitites->id_hotel_layout = $id_hotel_layout;
+                //         $new_amenitites->save();
+                //     }
+                // }
             } catch (\Throwable $th) {
                 // throw $th;
                 $data['bookingdotcom_price'] = null;

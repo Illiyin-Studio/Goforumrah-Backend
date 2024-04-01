@@ -24,6 +24,7 @@ class PriceCalculationController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_price_calculation", type="int", example=1),
+     *              @OA\Property(property="wholesale_cost", type="int", example="100"),
      *              @OA\Property(property="commission_rate", type="int", example="15"),
      *              @OA\Property(property="processing_fee_rate", type="int", example="2.5"),
      *              @OA\Property(property="sales_marketing_cost_rate", type="int", example="15"),
@@ -56,6 +57,7 @@ class PriceCalculationController extends Controller
         $requestData = $request->only(
             [
                 'id_price_calculation',
+                'wholesale_cost',
                 'commission_rate',
                 'processing_fee_rate',
                 'sales_marketing_cost_rate',
@@ -67,6 +69,7 @@ class PriceCalculationController extends Controller
 
         $id_price_calculation = $requestData['id_price_calculation'] ?? null;
         $commission_rate = $requestData['commission_rate'] ?? null;
+        $wholesale_cost = $requestData['wholesale_cost'] ?? null;
         $processing_fee_rate = $requestData['processing_fee_rate'] ?? null;
         $sales_marketing_cost_rate = $requestData['sales_marketing_cost_rate'] ?? null;
         $profit_margin_rate = $requestData['profit_margin_rate'] ?? null;
@@ -82,6 +85,7 @@ class PriceCalculationController extends Controller
             $priceCalculation->soft_delete = 0;
         }
 
+        $wholesale_cost && $priceCalculation->wholesale_cost = $wholesale_cost;
         $commission_rate && $priceCalculation->commission_rate = $commission_rate;
         $processing_fee_rate && $priceCalculation->processing_fee_rate = $processing_fee_rate;
         $sales_marketing_cost_rate && $priceCalculation->sales_marketing_cost_rate = $sales_marketing_cost_rate;
