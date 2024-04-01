@@ -504,28 +504,27 @@ class HotelController extends Controller
             } else {
                 $value['bookingdotcom_price'] = null;
             }
-
-            $wholesaleCost = $value->price ?? null;
-            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
+            $bookingPrice = $value['bookingdotcom_price'] ?? $value->price;
 
             // Represented as a percentage
+            $wholesaleCost = $priceCalculation->wholesale_cost ?? null;
             $commissionRate = $priceCalculation->commission_rate ?? null;
             $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
             $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
             $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
             $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
 
-            $commission = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice)  * ($commissionRate / 100);
-            $processingFees =  ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($processingFeeRate / 100);
-            $salesAndMarketingCost = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($salesAndMarketingCostRate / 100);
-            $profitMargin = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($profitMarginRate / 100);
-            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+            $commission = $wholesaleCost   * ($commissionRate / 100);
+            $processingFees =  $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
 
             // Total price charged by OTA
-            $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
             $value['goforumrah_price'] = $value->price;
-            $value['price'] = round($totalPrice, 2);
+            $value['price'] = round($otaSellingPrice - $totalPrice, 2);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -792,18 +791,18 @@ class HotelController extends Controller
                 // $bed_layout = $requestData['bed_layout'] ?? null;
                 // $amenities = $requestData['amenities'] ?? null;
                 // $soft_delete = $requestData['soft_delete'] ?? null;
-        
+
                 // if($id_hotel_layout != null){
                 //     $data = HotelLayout::find($id_hotel_layout);
                 //     if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
+
                 // }else{
                 //     if (!$id_hotel) return ResultHelpers::errors('ID Hotel must filled for new data.', 400, false);
-        
+
                 //     $data = new HotelLayout();
                 //     $data->soft_delete = 0;
                 // }
-        
+
                 // $id_hotel && $data->id_hotel = $id_hotel;
                 // $room_name && $data->room_name = $room_name;
                 // $room_type && $data->room_type = $room_type;
@@ -813,10 +812,10 @@ class HotelController extends Controller
                 // $room_size && $data->room_size = $room_size;
                 // $price && $data->price = $price;
                 // $soft_delete != null && $data->soft_delete = $soft_delete;
-        
+
                 // $data->save();
                 // $id_hotel_layout = $data->id_hotel_layout;
-        
+
                 // if($bed_layout){
                 //     HotelBed::where('id_hotel_layout', $id_hotel_layout)
                 //         ->update([
@@ -826,21 +825,21 @@ class HotelController extends Controller
                 //         $bed = HotelBed::where('id_hotel_layout', $id_hotel_layout)
                 //             ->where('bed_type', $value['bed_type'])
                 //             ->first();
-            
+
                 //         if(!$bed){
                 //             $bed = new HotelBed();
                 //             $bed->id_hotel_layout = $id_hotel_layout;
                 //             $bed->bed_type = $value['bed_type'];
                 //         }else $bed->soft_delete = 0;
-            
+
                 //         $value['amount'] && $bed->amount = $value['amount'];
                 //         $bed->save();
                 //     }
                 // }
-        
+
                 // HotelAmenities::where('id_hotel_layout', $id_hotel_layout)
                 //     ->forceDelete();
-        
+
                 // if($amenities){
                 //     foreach ($amenities as $key => $value) {
                 //         $new_amenitites = new HotelAmenities();
@@ -858,7 +857,7 @@ class HotelController extends Controller
             $data['bookingdotcom_price'] = null;
         }
 
-        
+
         $wholesaleCost = $data->price ?? null;
         $bookingComPrice = $data['bookingdotcom_price'] ?? null;
 
