@@ -64,7 +64,7 @@ class BookingDotComController extends Controller
                 ])->get('https://booking-com.p.rapidapi.com/v1/static/hotels?country=sa&page='.$i);
     
                 $data = json_decode($response->getBody());
-                
+
                 if($data){
                     foreach ($data->result as $key => $value) {
                         $hotel = Hotel::where('property_name', $value->name)

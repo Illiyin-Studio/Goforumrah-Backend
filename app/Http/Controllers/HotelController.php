@@ -518,7 +518,7 @@ class HotelController extends Controller
             $processingFees =  $wholesaleCost * ($processingFeeRate / 100);
             $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
             $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
-            
+
             $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
 
             // Total price charged by OTA
@@ -777,79 +777,33 @@ class HotelController extends Controller
                     }
                 }
                 $hotel_rooms =  $result[0]->rooms;
+                $hotel_rooms_block =  $result[0]->block;
+
+                //get room type list
+                try {
+                    $response = Http::withHeaders([
+                        'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                        'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                    ])->get('https://booking-com.p.rapidapi.com/v1/static/room-types');
+
+                    $room_type_list = json_decode($response->getBody());
+                } catch (\Throwable $th) {
+                    // throw $th;
+                    $room_type_list = null;
+                }
 
                 //replace hotel data with booking com data
-
-                // $id_hotel_layout = $requestData['id_hotel_layout'] ?? null;
-                // $id_hotel = $requestData['id_hotel'] ?? null;
-                // $room_name = $requestData['room_name'] ?? null;
-                // $room_type = $requestData['room_type'] ?? null;
-                // $number_of_room = $requestData['number_of_room'] ?? null;
-                // $smoking_policy = $requestData['smoking_policy'] ?? null;
-                // $guest_count = $requestData['guest_count'] ?? null;
-                // $room_size = $requestData['room_size'] ?? null;
-                // $price = $requestData['price'] ?? null;
-                // $bed_layout = $requestData['bed_layout'] ?? null;
-                // $amenities = $requestData['amenities'] ?? null;
-                // $soft_delete = $requestData['soft_delete'] ?? null;
-
-                // if($id_hotel_layout != null){
-                //     $data = HotelLayout::find($id_hotel_layout);
-                //     if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-                // }else{
-                //     if (!$id_hotel) return ResultHelpers::errors('ID Hotel must filled for new data.', 400, false);
-
-                //     $data = new HotelLayout();
-                //     $data->soft_delete = 0;
-                // }
-
-                // $id_hotel && $data->id_hotel = $id_hotel;
-                // $room_name && $data->room_name = $room_name;
-                // $room_type && $data->room_type = $room_type;
-                // $number_of_room && $data->number_of_room = $number_of_room;
-                // $smoking_policy && $data->smoking_policy = $smoking_policy;
-                // $guest_count && $data->guest_count = $guest_count;
-                // $room_size && $data->room_size = $room_size;
-                // $price && $data->price = $price;
-                // $soft_delete != null && $data->soft_delete = $soft_delete;
-
-                // $data->save();
-                // $id_hotel_layout = $data->id_hotel_layout;
-
-                // if($bed_layout){
-                //     HotelBed::where('id_hotel_layout', $id_hotel_layout)
-                //         ->update([
-                //             'soft_delete' => 1
-                //         ]);
-                //     foreach ($bed_layout as $key => $value) {
-                //         $bed = HotelBed::where('id_hotel_layout', $id_hotel_layout)
-                //             ->where('bed_type', $value['bed_type'])
-                //             ->first();
-
-                //         if(!$bed){
-                //             $bed = new HotelBed();
-                //             $bed->id_hotel_layout = $id_hotel_layout;
-                //             $bed->bed_type = $value['bed_type'];
-                //         }else $bed->soft_delete = 0;
-
-                //         $value['amount'] && $bed->amount = $value['amount'];
-                //         $bed->save();
-                //     }
-                // }
-
-                // HotelAmenities::where('id_hotel_layout', $id_hotel_layout)
-                //     ->forceDelete();
-
-                // if($amenities){
-                //     foreach ($amenities as $key => $value) {
-                //         $new_amenitites = new HotelAmenities();
-                //         $new_amenitites->id_hotel = $data->id_hotel;
-                //         $new_amenitites->amenities_name = $value;
-                //         $new_amenitites->id_hotel_layout = $id_hotel_layout;
-                //         $new_amenitites->save();
-                //     }
-                // }
+                foreach ($hotel_rooms as $key => $room) {
+                    foreach ($hotel_rooms_block as $block) {
+                        if ($block->room_id == $key) {
+                            $hotel_layout = new HotelLayout();
+                            $hotel_layout->room_name = $block->name_without_policy;
+                            $hotel_layout->room_type = $room_type_list->result[$block->roomtype_id - 1]->name;
+                            $hotel_layout->number_of_room = $block->room_count;
+                            $hotel_layout->guest_count
+                        }
+                    }
+                }
             } catch (\Throwable $th) {
                 // throw $th;
                 $data['bookingdotcom_price'] = null;
@@ -859,26 +813,28 @@ class HotelController extends Controller
         }
 
 
-        $wholesaleCost = $data->price ?? null;
-        $bookingComPrice = $data['bookingdotcom_price'] ?? null;
+        $bookingPrice = $data['bookingdotcom_price'] ?? $data->price;
 
         // Represented as a percentage
+        $wholesaleCost = $priceCalculation->wholesale_cost ?? null;
         $commissionRate = $priceCalculation->commission_rate ?? null;
         $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
         $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
         $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
         $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
 
-        $commission = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice)  * ($commissionRate / 100);
-        $processingFees =  ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($processingFeeRate / 100);
-        $salesAndMarketingCost = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($salesAndMarketingCostRate / 100);
-        $profitMargin = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($profitMarginRate / 100);
+        $commission = $wholesaleCost   * ($commissionRate / 100);
+        $processingFees =  $wholesaleCost * ($processingFeeRate / 100);
+        $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+        $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+
+        $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
 
         // Total price charged by OTA
-        $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+        $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
         $data['goforumrah_price'] = $data->price;
-        $data['price'] = round($totalPrice, 2);
+        $data['price'] = round($otaSellingPrice + $totalPrice, 2);
 
         $hotel_amenities = HotelAmenities::where('id_hotel', $id_hotel)
             ->where('soft_delete', 0)
