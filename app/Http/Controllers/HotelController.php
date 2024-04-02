@@ -518,13 +518,14 @@ class HotelController extends Controller
             $processingFees =  $wholesaleCost * ($processingFeeRate / 100);
             $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
             $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+            
             $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
 
             // Total price charged by OTA
             $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
 
             $value['goforumrah_price'] = $value->price;
-            $value['price'] = round($otaSellingPrice - $totalPrice, 2);
+            $value['price'] = round($otaSellingPrice + $totalPrice, 2);
         }
 
         return ResultHelpers::success($data, 200, true);
