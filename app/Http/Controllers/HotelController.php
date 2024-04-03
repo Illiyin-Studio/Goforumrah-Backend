@@ -796,11 +796,59 @@ class HotelController extends Controller
                 foreach ($hotel_rooms as $key => $room) {
                     foreach ($hotel_rooms_block as $block) {
                         if ($block->room_id == $key) {
-                            $hotel_layout = new HotelLayout();
+                            $hotel_layout = HotelLayout::where('room_name', $block->name_without_policy)->where('id_hotel', $id_hotel)->first();
+
+                            if (!$hotel_layout) {
+                                $hotel_layout = new HotelLayout();
+                            }
+
                             $hotel_layout->room_name = $block->name_without_policy;
                             $hotel_layout->room_type = $room_type_list->result[$block->roomtype_id - 1]->name;
                             $hotel_layout->number_of_room = $block->room_count;
-                            $hotel_layout->guest_count
+                            $hotel_layout->guest_count = $block->nr_adults + $block->nr_children;
+                            $room_size = 0;
+                            foreach ($block->bh_room_highlights as $highlight) {
+                                foreach ($highlight->icon_list as $icon) {
+                                    if ($icon->icon == "room_size") {
+                                        $room_size = $highlight->name;
+                                        break 2;
+                                    }
+                                }
+                            }
+                            $hotel_layout->room_size = $room_size;
+                            $hotel_layout->price = $block->price_breakdown->all_inclusive_price != 0 && $block->price_breakdown->all_inclusive_price;
+                            // $hotel_layout->save();
+
+                            foreach ($room->bed_configurations[0]->bed_types as $bed) {
+                                $hotel_bed = HotelBed::where('hotel_type', $bed->name)
+                                    ->where('id_hotel_layout', $hotel_layout->id_hotel_layout)
+                                    ->first();
+                                    return $bed;
+                                if (!$hotel_bed) {
+                                    $hotel_bed = new HotelBed();
+                                }
+                                return$bed;
+                                $hotel_bed->id_hotel_layout = $hotel_layout->id_hotel_layout;
+                                $hotel_bed->bed_type = $bed->name;
+                                $hotel_bed->amount = $bed->count;
+                                // $hotel_bed->save();
+
+                            }
+
+                            return $room;
+                            foreach ($room->facilities as $facility) {
+
+                                $hotel_amenity = HotelAmenities::where('amenities_name', $facility->name)->where('id_hotel_layout', $hotel_layout->id_hotel_layout)->first();
+                                if (!$hotel_amenity) {
+                                    $hotel_amenity = new HotelAmenities();
+                                }
+                                $hotel_amenity->id_hotel = $id_hotel;
+                                $hotel_amenity->amenities_name = $facility->name;
+                                $hotel_amenity->id_hotel_layout = $hotel_layout->id_hotel_layout;
+                                // $hotel_amenity->name();
+                                // return $facility->name;
+
+                            }
                         }
                     }
                 }
