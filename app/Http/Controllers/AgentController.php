@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmailTemplateHelpers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Hash;
@@ -573,7 +574,7 @@ class AgentController extends Controller
 
             $hotel = Hotel::find($booking->id_hotel);
             $hotel_layout = HotelLayout::find($booking->id_hotel_layout);
-            $hotel_layout_photo = HotelLayoutPhoto::where('soft_delete', 0)->where( 'id_hotel_layout', $booking->id_hotel_layout)->get();
+            $hotel_layout_photo = HotelLayoutPhoto::where('soft_delete', 0)->where('id_hotel_layout', $booking->id_hotel_layout)->get();
             $hotel_facilities = HotelFacilities::where('soft_delete', 0)->where('id_hotel', $booking->id_hotel)->first();
             $customer = Customer::find($booking->id_customer);
             $customer_detail = CustomerPersonal::where('id_customer', $booking->id_customer)->first();
@@ -819,14 +820,9 @@ class AgentController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to verif your account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>' . env("CUSTOMER_URL") . '/verif-account?type=agent&email=' . $email . '&code=' . $email_code . '</p>
-                    </body>
-                ';
-
+                $customerUrl = env("CUSTOMER_URL");
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email='$email'&code='$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 
                 if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
@@ -935,15 +931,12 @@ class AgentController extends Controller
                     $mail->addBCC($data->email);
 
                     $mail->isHTML(true);
-
+                
                     $mail->Subject = 'GoforUmrah Mailer';
-                    $mail->Body = '  
-                        <body>
-                        <h1>Click link below to verif your account</h1>
-                        <p>--------------------------------------------------------------</p>
-                        <p>' . env("CUSTOMER_URL") . '/verif-account?type=agent&email=' . $data->email . '&code=' . $email_code . '</p>
-                        </body>
-                    ';
+
+                    $customerUrl =  env("CUSTOMER_URL");
+                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                    $mail->Body = "$emailTemplate";
 
                     // $mail->AltBody = plain text version of email body;
 
@@ -1103,14 +1096,10 @@ class AgentController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to change your password account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>' . env("CUSTOMER_URL") . '/reset-password?type=agent&email=' . $data->email . '&code=' . $forgot_code . '</p>
-                    </body>
-                ';
 
+                $customerUrl =  env("CUSTOMER_URL");
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=agent&email=$data->email&code=$forgot_code", 'Reset Password', 'To reset your password, please follow the instructions below. Enter the following code on the reset password page or click the button below if provided.', 'reset');
+                $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 
                 if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);

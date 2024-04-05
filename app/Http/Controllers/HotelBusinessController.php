@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmailTemplateHelpers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
-use PHPMailer\PHPMailer\PHPMailer;  
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 use App\Models\HotelBusiness;
@@ -86,11 +87,10 @@ class HotelBusinessController extends Controller
         $status = $requestData['status'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_hotel_business != null){
+        if ($id_hotel_business != null) {
             $data = HotelBusiness::find($id_hotel_business);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        }else{
+        } else {
             if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
             if (!$username) return ResultHelpers::errors('Username must filled for new data.', 400, false);
             if (!$firstname) return ResultHelpers::errors('Firstname must filled for new data.', 400, false);
@@ -103,7 +103,7 @@ class HotelBusinessController extends Controller
                 ->first();
 
             if ($usedData) return ResultHelpers::errors('Email or Username is already in use.', 400, false);
-            
+
             $data = new HotelBusiness();
         }
 
@@ -118,45 +118,40 @@ class HotelBusinessController extends Controller
         $soft_delete != null && $data->soft_delete = $soft_delete;
         $data->save();
 
-        if($data->status == 0){
+        if ($data->status == 0) {
             $email_code = Str::random(25);
             $data->email_code = $email_code;
             $data->save();
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($email);
                 $mail->addCC($email);
                 $mail->addBCC($email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to verif your account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/verif-account?type=business-hotel&email='.$email.'&code='.$email_code.'</p>
-                    </body>
-                ';
-    
+                $customerUrl =  env("CUSTOMER_URL");
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=business-hotel&email=email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $mail->Body = "$emailTemplate";
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
                 else  return ResultHelpers::success('Email has been sent.', 200, true);
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
@@ -208,7 +203,7 @@ class HotelBusinessController extends Controller
 
         $id_hotel_business = $requestData['id_hotel_business'] ?? null;
 
-        if($id_hotel_business != null){
+        if ($id_hotel_business != null) {
             $data = HotelBusiness::select(
                 'id_hotel_business',
                 'firstname',
@@ -218,7 +213,7 @@ class HotelBusinessController extends Controller
                 'phone',
                 'status',
             )
-            ->find($id_hotel_business);
+                ->find($id_hotel_business);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }
 
@@ -300,7 +295,7 @@ class HotelBusinessController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "hotelbusiness-".$data->id;
+        $auth_token->user_auth = "hotelbusiness-" . $data->id;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $useragent_info && $auth_token->useragent_info = $useragent_info;
@@ -364,58 +359,52 @@ class HotelBusinessController extends Controller
             ->orWhere('username', $email)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if($data->status == 0){
-            if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if ($data->status == 0) {
+            if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
                 $email_code = Str::random(25);
                 $data->email_code = $email_code;
 
                 require base_path("vendor/autoload.php");
                 $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-        
+
                 try {
                     $mail->SMTPDebug = 0;
                     $mail->isSMTP();
-                    $mail->Host = env('MAIL_HOST');             
+                    $mail->Host = env('MAIL_HOST');
                     $mail->SMTPAuth = true;
-                    $mail->Username = env('MAIL_USERNAME');   
-                    $mail->Password = env('MAIL_PASSWORD');       
-                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                    $mail->Port = env('MAIL_PORT');                          
-        
+                    $mail->Username = env('MAIL_USERNAME');
+                    $mail->Password = env('MAIL_PASSWORD');
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                    $mail->Port = env('MAIL_PORT');
+
                     $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                     $mail->addAddress($data->email);
                     $mail->addCC($data->email);
                     $mail->addBCC($data->email);
-        
-                    $mail->isHTML(true);               
-        
+
+                    $mail->isHTML(true);
+
                     $mail->Subject = 'GoforUmrah Mailer';
-                    $mail->Body = '  
-                        <body>
-                        <h1>Click link below to verif your account</h1>
-                        <p>--------------------------------------------------------------</p>
-                        <p>'.env("CUSTOMER_URL").'/verif-account?type=business-hotel&email='.$data->email.'&code='.$email_code.'</p>
-                        </body>
-                    ';
-        
+                    $customerUrl =  env("CUSTOMER_URL");
+                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=business-hotel&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                    $mail->Body = "$emailTemplate";
+
                     // $mail->AltBody = plain text version of email body;
-        
-                    if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                    else  {
+
+                    if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                    else {
                         $data->save();
                         return ResultHelpers::success('Email has been sent.', 200, true);
                     }
-        
                 } catch (Exception $e) {
                     return ResultHelpers::errors('Message could not be sent.', 400, false);
                 }
-
-            }else{
+            } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+                return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
             }
-        }else{
+        } else {
             return ResultHelpers::errors('Can\'t resend email code, because account was verified.', 400, false);
         }
 
@@ -475,12 +464,12 @@ class HotelBusinessController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->email_code == $code) {
+        if ($data->email_code == $code) {
             $data->email_code = null;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Account has been activated.', 200, true);
     }
 
@@ -532,55 +521,48 @@ class HotelBusinessController extends Controller
             ->orWhere('username', $email)
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-        
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $forgot_code = Str::random(25);
             $data->forgot_password = $forgot_code;
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'GoforUmrah Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Click link below to change your password account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/reset-password?type=business-hotel&email='.$data->email.'&code='.$forgot_code.'</p>
-                    </body>
-                ';
-    
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=customer&email=$data->email&code=$forgot_code", 'Change Password', 'To change your password, please follow the instructions below. Enter the following code on the change password page or click the button below if provided.', 'change');
+                $mail->Body = "$emailTemplate";
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->save();
                     return ResultHelpers::success('Email has been sent.', 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend forgot password email again.', 400, false);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -643,13 +625,13 @@ class HotelBusinessController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->forgot_password == $code) {
+        if ($data->forgot_password == $code) {
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Password has been changed.', 200, true);
     }
 }

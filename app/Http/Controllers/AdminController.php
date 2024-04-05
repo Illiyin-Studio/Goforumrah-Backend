@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\EmailTemplateHelpers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Hash;
@@ -248,13 +249,11 @@ class AdminController extends Controller
             $mail->isHTML(true);               
  
             $mail->Subject = 'GoforUmrah Mailer';
-            $mail->Body = '  
-                <body>
-                <h1>Click link below to verif your account</h1>
-                <p>--------------------------------------------------------------</p>
-                <p>'.env("CUSTOMER_URL").'/verif-account?type=admin&email='.$email.'&code='.$code_verification.'</p>
-                </body>
-            ';
+
+            
+            $customerUrl =  env("CUSTOMER_URL");
+            $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=admin&email=$email&code=$code_verification", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+            $mail->Body = "$emailTemplate";
  
             // $mail->AltBody = plain text version of email body;
  
