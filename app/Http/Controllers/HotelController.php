@@ -505,10 +505,10 @@ class HotelController extends Controller
             } else {
                 $value['bookingdotcom_price'] = null;
             }
-            $bookingPrice = $value['bookingdotcom_price'] ?? $value->price;
+            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
 
             // Represented as a percentage
-            $wholesaleCost = $priceCalculation->wholesale_cost ?? null;
+            $wholesaleCost = $value->price ?? null;
             $commissionRate = $priceCalculation->commission_rate ?? null;
             $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
             $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
@@ -520,13 +520,17 @@ class HotelController extends Controller
             $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
             $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
 
-            $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
+            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
 
             // Total price charged by OTA
             $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
-
+            if ($bookingComPrice == 0 || $bookingComPrice == null) {
+                $finalPrice = $totalPrice;
+            } else if ($bookingComPrice != 0 || $bookingComPrice != null) {
+                $finalPrice = $otaSellingPrice;
+            }
             $value['goforumrah_price'] = $value->price;
-            $value['price'] = round($otaSellingPrice + $totalPrice, 2);
+            $value['price'] = round($finalPrice, 2);
         }
 
         return ResultHelpers::success($data, 200, true);
@@ -802,7 +806,7 @@ class HotelController extends Controller
                             if (!$hotel_layout) {
                                 $hotel_layout = new HotelLayout();
                             }
-
+                            $hotel_layout->id_hotel = $id_hotel;
                             $hotel_layout->room_name = $block->name_without_policy;
                             $hotel_layout->room_type = $room_type_list->result[$block->roomtype_id - 1]->name;
                             $hotel_layout->number_of_room = $block->room_count;
@@ -872,10 +876,10 @@ class HotelController extends Controller
         }
 
 
-        $bookingPrice = $data['bookingdotcom_price'] ?? $data->price;
+        $bookingComPrice = $data['bookingdotcom_price'] ?? null;
 
         // Represented as a percentage
-        $wholesaleCost = $priceCalculation->wholesale_cost ?? null;
+        $wholesaleCost = $data->price ?? null;
         $commissionRate = $priceCalculation->commission_rate ?? null;
         $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
         $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
@@ -887,13 +891,17 @@ class HotelController extends Controller
         $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
         $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
 
-        $otaSellingPrice = $bookingPrice - ($sellingRateDiscount / 100 * $bookingPrice);
+        $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
 
         // Total price charged by OTA
         $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
-
+        if ($bookingComPrice == 0 || $bookingComPrice == null) {
+            $finalPrice = $totalPrice;
+        } else if ($bookingComPrice != 0 || $bookingComPrice != null) {
+            $finalPrice = $otaSellingPrice;
+        }
         $data['goforumrah_price'] = $data->price;
-        $data['price'] = round($otaSellingPrice + $totalPrice, 2);
+        $data['price'] = round($finalPrice, 2);
 
         $hotel_amenities = HotelAmenities::where('id_hotel', $id_hotel)
             ->where('soft_delete', 0)
@@ -959,35 +967,34 @@ class HotelController extends Controller
             $value['booking_ready'] = $booking_ready;
 
             $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
-            if ($data->hotel_id_bdc) {
-                try {
-                    $response = Http::withHeaders([
-                        'X-RapidAPI-Host' => env('RAPID_API_HOST'),
-                        'X-RapidAPI-Key' => env('RAPID_API_KEY'),
-                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $adult_count . '&currency=USD&checkin_date=' . $check_in . '&hotel_id=' . $data->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $check_out);
+            // if ($data->hotel_id_bdc) {
+            //     try {
+            //         $response = Http::withHeaders([
+            //             'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+            //             'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+            //         ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $adult_count . '&currency=USD&checkin_date=' . $check_in . '&hotel_id=' . $data->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $check_out);
 
-                    $result = json_decode($response->getBody());
+            //         $result = json_decode($response->getBody());
 
-                    $validate_bdc = false;
-                    foreach ($result[0]->block as $key_bdc => $value_bdc) {
-                        if ($value_bdc->name_without_policy == $value->room_type) {
-                            $validate_bdc = true;
-                            $value['price'] = round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
-                            $value['bookingdotcom_price'] = round($value_bdc->price_breakdown->all_inclusive_price, 2);
-                        }
+            //         $validate_bdc = false;
+            //         foreach ($result[0]->block as $key_bdc => $value_bdc) {
+            //             if ($value_bdc->name_without_policy == $value->room_type) {
+            //                 $validate_bdc = true;
+            //                 $value['price'] = round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2);
+            //                 $value['bookingdotcom_price'] = round($value_bdc->price_breakdown->all_inclusive_price, 2);
+            //             }
 
-                        if ($key_bdc === (count($result[0]->block) - 1)) {
-                            if (!$validate_bdc) $value['bookingdotcom_price'] = null;
-                        }
-                    }
-                } catch (\Throwable $th) {
-                    //throw $th;
-                    $value['bookingdotcom_price'] = null;
-                }
-            }
+            //             if ($key_bdc === (count($result[0]->block) - 1)) {
+            //                 if (!$validate_bdc) $value['bookingdotcom_price'] = null;
+            //             }
+            //         }
+            //     } catch (\Throwable $th) {
+            //         //throw $th;
+            //         $value['bookingdotcom_price'] = null;
+            //     }
+            // }
 
             $wholesaleCost = $value->price ?? null;
-            $bookingComPrice = $value['bookingdotcom_price'] ?? null;
 
             $commissionRate = $priceCalculation->commission_rate ?? null;
             $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
@@ -995,16 +1002,14 @@ class HotelController extends Controller
             $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
             $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? null;;
 
-            $commission = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice)  * ($commissionRate / 100);
-            $processingFees =  ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($processingFeeRate / 100);
-            $salesAndMarketingCost = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($salesAndMarketingCostRate / 100);
-            $profitMargin = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) * ($profitMarginRate / 100);
-            $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+            $commission = $wholesaleCost   * ($commissionRate / 100);
+            $processingFees =  $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
 
             // Total price charged by OTA
-            $totalPrice = ($bookingComPrice == null ? $wholesaleCost : $bookingComPrice) + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
-
-            $value['goforumrah_price'] = $value->price;
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+           
             $value['price'] = round($totalPrice, 2);
         }
 
