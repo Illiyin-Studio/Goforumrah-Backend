@@ -821,7 +821,7 @@ class AgentController extends Controller
 
                 $mail->Subject = 'GoforUmrah Mailer';
                 $customerUrl = env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email='$email'&code='$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email='$email'&code='$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify account');
                 $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 
@@ -935,7 +935,7 @@ class AgentController extends Controller
                     $mail->Subject = 'GoforUmrah Mailer';
 
                     $customerUrl =  env("CUSTOMER_URL");
-                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=agent&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify account');
                     $mail->Body = "$emailTemplate";
 
                     // $mail->AltBody = plain text version of email body;
@@ -1014,7 +1014,7 @@ class AgentController extends Controller
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
         if ($data->email_code == $code) {
-            $data->email_code = null;
+            $data->email_code = $code;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
@@ -1098,7 +1098,7 @@ class AgentController extends Controller
                 $mail->Subject = 'GoforUmrah Mailer';
 
                 $customerUrl =  env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=agent&email=$data->email&code=$forgot_code", 'Reset Password', 'To reset your password, please follow the instructions below. Enter the following code on the reset password page or click the button below if provided.', 'reset');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=agent&email=$data->email&code=$forgot_code", 'Reset Password', 'To reset your password, please follow the instructions below. Enter the following code on the reset password page or click the button below if provided.', 'reset your password');
                 $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 

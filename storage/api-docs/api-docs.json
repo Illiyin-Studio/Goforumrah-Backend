@@ -13756,10 +13756,6 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "wholesale_cost": {
-                                        "type": "integer",
-                                        "example": "100"
-                                    },
                                     "commission_rate": {
                                         "type": "integer",
                                         "example": "15"

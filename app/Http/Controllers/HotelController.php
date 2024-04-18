@@ -797,7 +797,7 @@ class HotelController extends Controller
                     $room_type_list = null;
                 }
 
-                //replace hotel data with booking com data
+                //replace hotel data with booking com dataX
                 foreach ($hotel_rooms as $key => $room) {
                     foreach ($hotel_rooms_block as $block) {
                         if ($block->room_id == $key) {
