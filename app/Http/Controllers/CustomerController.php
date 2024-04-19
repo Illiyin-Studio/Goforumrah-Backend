@@ -904,7 +904,7 @@ class CustomerController extends Controller
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
 
-        return ResultHelpers::success('Account has been activated.', 200, true);
+        return ResultHelpers::success('Account successfully activate.', 200, true);
     }
 
 
