@@ -894,6 +894,10 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
+        if($data->email_code == $code && $data->status == 1){
+            return ResultHelpers::success('Account already activated', 200, true);
+        }
+
         if ($data->email_code == $code) {
             $data->email_code = $code;
             $data->status = 1;

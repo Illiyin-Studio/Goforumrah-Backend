@@ -1013,13 +1013,17 @@ class AgentController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
+        if($data->email_code == $code && $data->status == 1){
+            return ResultHelpers::success('Account already activated', 200, true);
+        }
+        
         if ($data->email_code == $code) {
             $data->email_code = $code;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
 
-        return ResultHelpers::success('Account has been activated.', 200, true);
+        return ResultHelpers::success('Account successfully activate.', 200, true);
     }
 
 
