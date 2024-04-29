@@ -141,7 +141,7 @@ class CarBusinessAccountController extends Controller
                 $mail->Subject = 'GoforUmrah Mailer';
 
                 $customerUrl =  env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'Verify Account');
                 $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 
@@ -305,7 +305,7 @@ class CarBusinessAccountController extends Controller
                 $mail->Subject = 'GoforUmrah Mailer';
 
                 $customerUrl =  env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'Verify Account');
                 $mail->Body = "$emailTemplate";
                 // $mail->AltBody = plain text version of email body;
 
@@ -554,7 +554,7 @@ class CarBusinessAccountController extends Controller
                     $mail->Subject = 'GoforUmrah Mailer';
 
                     $customerUrl =  env("CUSTOMER_URL");
-                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                    $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=car-business&email=$data->email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'Verify Account');
                     $mail->Body = "$emailTemplate";
 
                     // $mail->AltBody = plain text version of email body;
