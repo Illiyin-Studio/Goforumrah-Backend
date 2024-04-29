@@ -145,7 +145,7 @@ class HotelBusinessController extends Controller
 
                 $mail->Subject = 'GoforUmrah Mailer';
                 $customerUrl =  env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=hotel-business&email=email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=hotel-business&email=$email&code=$email_code", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
                 $mail->Body = "$emailTemplate";
 
                 // $mail->AltBody = plain text version of email body;
@@ -464,8 +464,12 @@ class HotelBusinessController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
+        if($data->email_code == $code && $data->status == 1){
+            return ResultHelpers::success('Account already activated', 200, true);
+        }
+
         if ($data->email_code == $code) {
-            $data->email_code = null;
+            $data->email_code = $code;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
