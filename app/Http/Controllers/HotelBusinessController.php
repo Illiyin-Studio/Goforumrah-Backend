@@ -14,6 +14,7 @@ use PHPMailer\PHPMailer\Exception;
 
 use App\Models\HotelBusiness;
 use App\Models\AuthenticationToken;
+use App\Models\Hotel;
 
 class HotelBusinessController extends Controller
 {
@@ -214,6 +215,11 @@ class HotelBusinessController extends Controller
                 'status',
             )
                 ->find($id_hotel_business);
+
+            $hotel = Hotel::where('id_hotel_business', $data->id_hotel_business)->first();
+
+            $data['hotel'] = $hotel;
+
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
         }
 
@@ -464,7 +470,7 @@ class HotelBusinessController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
-        if($data->email_code == $code && $data->status == 1){
+        if ($data->email_code == $code && $data->status == 1) {
             return ResultHelpers::success('Account already activated', 200, true);
         }
 
