@@ -894,7 +894,7 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        if($data->email_code == $code && $data->status == 1){
+        if ($data->email_code == $code && $data->status == 1) {
             return ResultHelpers::success('Account already activated', 200, true);
         }
 
@@ -1500,8 +1500,8 @@ class CustomerController extends Controller
         if (!$data->fsocial_ids && $fsocial_ids) $data->fsocial_ids = $fsocial_ids;
         $data->save();
 
-        if($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
-        if($fsocial_ids && $data->fsocial_ids != $fsocial_ids) return ResultHelpers::errors('Wrong facebook social ids.', 400, false);
+        if ($gsocial_ids && $data->gsocial_ids != $gsocial_ids) return ResultHelpers::errors('Wrong google social ids.', 400, false);
+        if ($fsocial_ids && $data->fsocial_ids != $fsocial_ids) return ResultHelpers::errors('Wrong facebook social ids.', 400, false);
 
         $str_token = Str::random(100);
         $expired = Carbon::now()->endOfDay();
@@ -1578,21 +1578,33 @@ class CustomerController extends Controller
             $data->phone_code = $phone_code;
 
             $receiverNumber = $data->phone;
-            $message = "This is testing Code: " . $phone_code . ", from CodeSolikin.com";
+            $message = "Please enter this code to verify your account : $phone_code, from goforumrah.com";
 
             try {
-                $account_sid = env("TWILIO_SID");
-                $auth_token = env("TWILIO_TOKEN");
-                $twilio_number = env("TWILIO_FROM");
 
-                $client = new Client($account_sid, $auth_token);
-                $client->messages->create($receiverNumber, [
-                    'from' => $twilio_number,
-                    'body' => $message
-                ]);
+                $infobipAPI = ENV('INFOBIP_API');
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                    CURLOPT_URL => 'https://2v8jrl.api.infobip.com/sms/3/messages',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => '{"messages":[{"sender":"Goforumrah","destinations":[{"to":"' . $receiverNumber . '"}],"content":{"text":"' . $message . '"}}]}',
+                    CURLOPT_HTTPHEADER => array(
+                        "Authorization: App $infobipAPI",
+                        'Content-Type: application/json',
+                        'Accept: application/json'
+                    ),
+                ));
 
+                $response = curl_exec($curl);
+                curl_close($curl);
                 $data->save();
-                return ResultHelpers::success('SMS Sent Successfully.', 200, true);
+                return ResultHelpers::success('SMS Sent Successfully.' . $response, 200, true);
             } catch (Exception $e) {
                 return ResultHelpers::success('Error sent SMS.', 200, true);
             }
