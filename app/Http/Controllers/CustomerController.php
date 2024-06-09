@@ -1578,7 +1578,8 @@ class CustomerController extends Controller
             $data->phone_code = $phone_code;
 
             $receiverNumber = $data->phone;
-            $message = "Please enter this code to verify your account : $phone_code, from goforumrah.com";
+             
+            $message = "Please enter this code to complete your login: $phone_code, Goforumrah.com";
 
             try {
 
