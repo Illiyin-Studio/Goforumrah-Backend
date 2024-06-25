@@ -558,7 +558,7 @@ class HotelBusinessController extends Controller
 
                 $mail->Subject = 'GoforUmrah Mailer';
                 $customerUrl =  env("CUSTOMER_URL");
-                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=hotel-business&email=$data->email&code=$forgot_code", 'Change Password', 'To change your password, please follow the instructions below. Enter the following code on the change password page or click the button below if provided.', 'change');
+                $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/reset-password?type=business-hotel&email=$data->email&code=$forgot_code", 'Change Password', 'To change your password, please follow the instructions below. Enter the following code on the change password page or click the button below if provided.', 'change');
                 $mail->Body = "$emailTemplate";
 
                 // $mail->AltBody = plain text version of email body;
@@ -624,7 +624,6 @@ class HotelBusinessController extends Controller
             'code',
             'new_password',
         ]);
-
         $email = $requestData['email'] ?? null;
         $code = $requestData['code'] ?? null;
         $new_password = $requestData['new_password'] ?? null;
@@ -637,6 +636,9 @@ class HotelBusinessController extends Controller
         if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
 
         if ($data->forgot_password == $code) {
+            $check_same_password = Hash::check($new_password, $data->password);
+            if ($check_same_password) return ResultHelpers::errors('Your new password must be different to previously used password.', 400, false);
+
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
