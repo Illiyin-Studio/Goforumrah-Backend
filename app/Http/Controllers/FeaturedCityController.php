@@ -209,7 +209,7 @@ class FeaturedCityController extends Controller
 
         foreach ($availableHotel as $hotelCity) {
             if (!in_array($hotelCity->city, $featuredCityNames)) {
-                array_push($data, $hotelCity->city);
+                array_push($data, ['city'=>$hotelCity->city]);
             }
         }
         
