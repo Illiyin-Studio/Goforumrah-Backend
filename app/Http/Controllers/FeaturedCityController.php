@@ -195,11 +195,24 @@ class FeaturedCityController extends Controller
 
     public function availableCity()
     {
-        $data = Hotel::where('soft_delete', 0)
+        $data = [];
+        $availableHotel = Hotel::where('soft_delete', 0)
             ->groupBy('city')
             ->select('city')
             ->get();
 
+        $featuredCity = FeaturedCity::where('soft_delete', 0)
+            ->select('city')
+            ->get();
+
+        $featuredCityNames = $featuredCity->pluck('city')->toArray();
+
+        foreach ($availableHotel as $hotelCity) {
+            if (!in_array($hotelCity->city, $featuredCityNames)) {
+                array_push($data, $hotelCity->city);
+            }
+        }
+        
         return ResultHelpers::success($data, 200, true);
     }
 }
