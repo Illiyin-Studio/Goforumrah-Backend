@@ -170,14 +170,14 @@ Route::post('/mailchimp/create-contact', [mailchimpController::class, 'createCon
 Route::post('/car-business-booking/car-details', [CarBusinessBookingController::class, 'carDetails'])->name('car-business-booking--car-details');
 Route::post('/car-business-booking/passengers-reviews', [CarBusinessBookingController::class, 'passengersReviews'])->name('car-business-booking--passengers-reviews');
 
- // currency api
- Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
- Route::get('/multicurrency-check-currencies', [CurrencyController::class, 'checkCurrencies'])->name('multicurrency-check-currencies');
- Route::get('/multicurrency-show-all', [CurrencyController::class, 'showAll'])->name('multicurrency-show-all');
- Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
- Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
+// currency api
+Route::get('/multicurrency-ping', [CurrencyController::class, 'ping'])->name('multicurrency-ping');
+Route::get('/multicurrency-check-currencies', [CurrencyController::class, 'checkCurrencies'])->name('multicurrency-check-currencies');
+Route::get('/multicurrency-show-all', [CurrencyController::class, 'showAll'])->name('multicurrency-show-all');
+Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
+Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
 
- Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
+Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -384,7 +384,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-car-booking/booking-details', [AdminCarBookingController::class, 'bookingDetails'])->name('admin-car-booking--booking-details');
     Route::post('/admin-car-booking/update-status', [AdminCarBookingController::class, 'updateStatus'])->name('admin-car-booking--update-status');
 
-    
+
     Route::post('admin-email/create-email', [AdminEmailController::class, 'createEmail'])->name('admin-email--create-email');
     Route::post('admin-email/show-all', [AdminEmailController::class, 'showAll'])->name('admin-email--show-all');
     Route::post('admin-email/show', [AdminEmailController::class, 'show'])->name('admin-email--show');
@@ -424,6 +424,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/featured-city/store', [FeaturedCityController::class, 'store'])->name('featured-city--store');
     Route::post('/featured-city/show', [FeaturedCityController::class, 'show'])->name('featured-city--show');
+    Route::get('/featured-city/available-city', [FeaturedCityController::class, 'availableCity'])->name('featured-city--available-city');
 
     Route::get('/job/show-all', [JobController::class, 'showAll'])->name('job--show-all');
     Route::post('/job/show', [JobController::class, 'show'])->name('job--show');
@@ -449,10 +450,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/tour-package/mark-as-completed', [tourPackageController::class, 'markAsCompleted'])->name('tour-package--mark-as-completed');
     Route::post('/tour-package/customer-review', [tourPackageController::class, 'customerReview'])->name('tour-package--customer-review');
     Route::post('/tour-package/payment', [tourPackageController::class, 'payment'])->name('tour-package--payment');
-    
+
     // Booking.com Rapid-API
     Route::post('/booking-dot-com/hotels/synchronize', [BookingDotComController::class, 'hotelsSynchronize'])->name('booking-dot-com--hotels-synchronize');
-    
+
     Route::post('/withdraw/store', [WithdrawController::class, 'store'])->name('withdraw-store');
     Route::post('/withdraw/show', [WithdrawController::class, 'show'])->name('withdraw-show');
     Route::post('/withdraw/update-status', [WithdrawController::class, 'updateStatus'])->name('withdraw-update-status');

@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 use App\Models\FeaturedCity;
+use App\Models\Hotel;
 
 class FeaturedCityController extends Controller
 {
@@ -68,44 +69,42 @@ class FeaturedCityController extends Controller
 
         try {
             $data = FeaturedCity::find($id_featured_city);
-            if($data == null) {
+            if ($data == null) {
                 $data = FeaturedCity::where('city', $city)
                     ->first();
 
-                if($data == null) $data = new FeaturedCity();
+                if ($data == null) $data = new FeaturedCity();
             }
-            
+
             $id_featured_city && $data->id_featured_city = $id_featured_city;
             $city && $data->city = $city;
             $soft_delete !== null && $data->soft_delete = $soft_delete;
 
-        if($icon)
-        {
+            if ($icon) {
 
-            $image_64 = $icon; //your base64 encoded data
+                $image_64 = $icon; //your base64 encoded data
 
-            $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+                $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-            $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
-            // find substring fro replace here eg: data:image/png;base64,
+                // find substring fro replace here eg: data:image/png;base64,
 
-            $image = str_replace($replace, '', $image_64); 
+                $image = str_replace($replace, '', $image_64);
 
-            $image = str_replace(' ', '+', $image); 
-            $image = str_replace('svg+xml', 'svg', $image); 
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
 
-            $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-            $image_path = 'car_brands_icon/'.$image_name;
-            $image_path = str_replace('svg+xml', 'svg', $image_path); 
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'car_brands_icon/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
 
-            Storage::disk('public')->put($image_path, base64_decode($image));
-            $data->icon = $image_path;
-        }
+                Storage::disk('public')->put($image_path, base64_decode($image));
+                $data->icon = $image_path;
+            }
             $data->save();
 
             return ResultHelpers::success($data, 200, true);
-
         } catch (\Throwable $th) {
             throw $th;
         }
@@ -157,12 +156,49 @@ class FeaturedCityController extends Controller
 
         $id_featured_city = $requestData['id_featured_city'] ?? null;
 
-        if($id_featured_city){
+        if ($id_featured_city) {
             $data = FeaturedCity::find($id_featured_city);
-        }else{
+        } else {
             $data = FeaturedCity::where('soft_delete', 0)
                 ->get();
         }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/featured-city/available-city",
+     *      operationId="showAvailableCity",
+     *      tags={"Featured City"},
+     *      summary="Show available city",
+     *      description="Returns available city",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request",
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function availableCity()
+    {
+        $data = Hotel::where('soft_delete', 0)
+            ->groupBy('city')
+            ->select('city')
+            ->get();
 
         return ResultHelpers::success($data, 200, true);
     }
