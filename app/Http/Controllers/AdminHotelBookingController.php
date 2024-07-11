@@ -98,13 +98,12 @@ class AdminHotelBookingController extends Controller
 
     public function summary()
     {
-
         $bookings = HotelBooking::get(['price_amount', 'status']);
         $summary = [
             'total_revenue' => (int)$bookings->sum('price_amount'),
             'total_booking' => (int)$bookings->count(),
             'booking_canceled' => (int)$bookings->where('status', 4)->count(),
-            'booking_complete' => (int)$bookings->where('status', 2)->count(),
+            'booking_complete' => (int)HotelBooking::whereIn('status', [2, 6])->whereDate('checkout', '<=', Carbon::now())->count()
         ];
 
         $summary['total_revenue'] = number_format($summary['total_revenue'], 2);
@@ -192,7 +191,7 @@ class AdminHotelBookingController extends Controller
             }
         }
         if ($status) {
-            if($status === 6) $data->where('hotel_booking.reservation_status', 2);
+            if ($status === 6) $data->where('hotel_booking.reservation_status', 2);
             else $data->where('hotel_booking.status', $status);
         }
 
