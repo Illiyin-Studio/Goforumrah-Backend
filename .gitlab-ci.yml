@@ -28,7 +28,9 @@ packndeploy_laravel:
     - sftp -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'yes | sudo unzip '"$ZIP_FILE"' -d '"$UMARAH_API_DEPLOY_TEMP"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rsync -av '"$UMARAH_API_DEPLOY_TEMP $UMARAH_API_DEPLOY_DIR"
-    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && sudo $(which php8.1) $(which composer) install && $(which php8.1) artisan migrate | yes && $(which php8.1) artisan config:clear'
+    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && sudo $(which php8.1) $(which composer) install'
+    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && $(which php8.1) artisan migrate | yes'
+    - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && $(which php8.1) artisan config:clear'
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chown -R '"$UMARAH_API_INSTANCE_OWNED"' '"$UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 755 '"$UMARAH_API_DEPLOY_DIR"
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 777 '"$UMARAH_API_STORAGE_DIR"
