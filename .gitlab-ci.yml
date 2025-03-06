@@ -1,7 +1,6 @@
 stages:
   - packndeploy
 
-#Final
 image: faisaladiprayugo/ubuntu:v5
 
 cache:
