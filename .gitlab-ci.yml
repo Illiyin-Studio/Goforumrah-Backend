@@ -37,4 +37,5 @@ packndeploy_laravel:
     - ssh -o StrictHostKeyChecking=no $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rm -f '"$ZIP_FILE"
     - rm -f $ZIP_FILE
   only:
+    - staging
     - production
