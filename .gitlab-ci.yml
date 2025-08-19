@@ -38,4 +38,4 @@ packndeploy_laravel:
     - rm -f $ZIP_FILE
   only:
     - staging
-    - production
+    # - production
