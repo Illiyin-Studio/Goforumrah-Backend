@@ -13,270 +13,287 @@ use App\Models\FeaturedCity;
 use App\Models\Hotel;
 use App\Models\HotelPhoto;
 use App\Models\HotelLayout;
+use App\Models\PriceCalculation;
 
 class HomepageController extends Controller
 {
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/homepage/airline-partners",
-     *      operationId="showHomepageAirlinePartners",
-     *      tags={"Homepage"},
-     *      summary="Show homepage airline partners",
-     *      description="Returns homepage airline partners data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request",
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function airlinePartners(Request $request)
-    {
-        $data = AirlinePartners::where('soft_delete', 0)
-            ->select([
-                'id_airline_partners',
-                'name_partner',
-                'icon',
-            ])
-            ->get();
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /**
+   * @OA\Get(
+   *      path="/homepage/airline-partners",
+   *      operationId="showHomepageAirlinePartners",
+   *      tags={"Homepage"},
+   *      summary="Show homepage airline partners",
+   *      description="Returns homepage airline partners data",
+   *      @OA\Response(
+   *          response=200,
+   *          description="Successful Operation",
+   *       ),
+   *      @OA\Response(
+   *          response=400,
+   *          description="Bad Request",
+   *      ),
+   *      @OA\Response(
+   *          response=401,
+   *          description="Unauthorized",
+   *      ),
+   *      @OA\Response(
+   *          response=500,
+   *          description="Server Error"
+   *      )
+   * )
+   */
+  public function airlinePartners(Request $request)
+  {
+    $data = AirlinePartners::where('soft_delete', 0)
+      ->select([
+        'id_airline_partners',
+        'name_partner',
+        'icon',
+      ])
+      ->get();
 
-        foreach ($data as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->icon);
-            $value['icon'] = $url_photo;
-        }
-
-        return ResultHelpers::success($data, 200, true);
+    foreach ($data as $key => $value) {
+      $url_photo = Storage::disk('public')->url($value->icon);
+      $value['icon'] = $url_photo;
     }
 
+    return ResultHelpers::success($data, 200, true);
+  }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/homepage/car-brands",
-     *      operationId="showHomepageCarBrands",
-     *      tags={"Homepage"},
-     *      summary="Show homepage car brands",
-     *      description="Returns homepage car brands data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request",
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function carBrands(Request $request)
-    {
-        $data = CarBrands::where('soft_delete', 0)
-            ->select([
-                'id_car_brands',
-                'name_brand',
-                'icon',
-            ])
-            ->get();
 
-        foreach ($data as $key => $value) {
-            $url_photo = Storage::disk('public')->url($value->icon);
-            $value['icon'] = $url_photo;
-        }
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /**
+   * @OA\Get(
+   *      path="/homepage/car-brands",
+   *      operationId="showHomepageCarBrands",
+   *      tags={"Homepage"},
+   *      summary="Show homepage car brands",
+   *      description="Returns homepage car brands data",
+   *      @OA\Response(
+   *          response=200,
+   *          description="Successful Operation",
+   *       ),
+   *      @OA\Response(
+   *          response=400,
+   *          description="Bad Request",
+   *      ),
+   *      @OA\Response(
+   *          response=401,
+   *          description="Unauthorized",
+   *      ),
+   *      @OA\Response(
+   *          response=500,
+   *          description="Server Error"
+   *      )
+   * )
+   */
+  public function carBrands(Request $request)
+  {
+    $data = CarBrands::where('soft_delete', 0)
+      ->select([
+        'id_car_brands',
+        'name_brand',
+        'icon',
+      ])
+      ->get();
 
-        return ResultHelpers::success($data, 200, true);
+    foreach ($data as $key => $value) {
+      $url_photo = Storage::disk('public')->url($value->icon);
+      $value['icon'] = $url_photo;
     }
 
+    return ResultHelpers::success($data, 200, true);
+  }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/homepage/blogs",
-     *      operationId="showHomepageBlogs",
-     *      tags={"Homepage"},
-     *      summary="Show homepage blogs",
-     *      description="Returns homepage blogs data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request",
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function blogs(Request $request)
-    {
-        $data = Blog::where('featured', 1)
-            ->where('soft_delete', 0)
-            ->inRandomOrder()
-            ->limit(3)
-            ->get();
 
-        foreach ($data as $key => $value) {
-            if($value->title_icon) {
-                $url_photo = Storage::disk('public')->url($value->title_icon);
-                $value['title_icon'] = $url_photo;
-            }
-        }
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /**
+   * @OA\Get(
+   *      path="/homepage/blogs",
+   *      operationId="showHomepageBlogs",
+   *      tags={"Homepage"},
+   *      summary="Show homepage blogs",
+   *      description="Returns homepage blogs data",
+   *      @OA\Response(
+   *          response=200,
+   *          description="Successful Operation",
+   *       ),
+   *      @OA\Response(
+   *          response=400,
+   *          description="Bad Request",
+   *      ),
+   *      @OA\Response(
+   *          response=401,
+   *          description="Unauthorized",
+   *      ),
+   *      @OA\Response(
+   *          response=500,
+   *          description="Server Error"
+   *      )
+   * )
+   */
+  public function blogs(Request $request)
+  {
+    $data = Blog::where('featured', 1)
+      ->where('soft_delete', 0)
+      ->inRandomOrder()
+      ->limit(3)
+      ->get();
 
-        return ResultHelpers::success($data, 200, true);
+    foreach ($data as $key => $value) {
+      if ($value->title_icon) {
+        $url_photo = Storage::disk('public')->url($value->title_icon);
+        $value['title_icon'] = $url_photo;
+      }
     }
 
+    return ResultHelpers::success($data, 200, true);
+  }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/homepage/perfect-trip",
-     *      operationId="showHomepagePerfectTrip",
-     *      tags={"Homepage"},
-     *      summary="Show homepage perfect trip",
-     *      description="Returns homepage perfect trip data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request",
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function perfectTrip(Request $request)
-    {
-        $data = FeaturedCity::where('soft_delete', 0)
-            ->select([
-                'city',
-                'icon',
-            ])
-            ->limit(6)
-            ->get();
 
-        foreach ($data as $key => $value) {
-            $accommodations = Hotel::where('soft_delete', 0)
-                ->where('city', 'LIKE', '%'.$value->city.'%')
-                ->count();
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /**
+   * @OA\Get(
+   *      path="/homepage/perfect-trip",
+   *      operationId="showHomepagePerfectTrip",
+   *      tags={"Homepage"},
+   *      summary="Show homepage perfect trip",
+   *      description="Returns homepage perfect trip data",
+   *      @OA\Response(
+   *          response=200,
+   *          description="Successful Operation",
+   *       ),
+   *      @OA\Response(
+   *          response=400,
+   *          description="Bad Request",
+   *      ),
+   *      @OA\Response(
+   *          response=401,
+   *          description="Unauthorized",
+   *      ),
+   *      @OA\Response(
+   *          response=500,
+   *          description="Server Error"
+   *      )
+   * )
+   */
+  public function perfectTrip(Request $request)
+  {
+    $data = FeaturedCity::where('soft_delete', 0)
+      ->select([
+        'city',
+        'icon',
+      ])
+      ->limit(6)
+      ->get();
 
-            $value['accommodations'] = $accommodations;
+    foreach ($data as $key => $value) {
+      $accommodations = Hotel::where('soft_delete', 0)
+        ->where('city', 'LIKE', '%' . $value->city . '%')
+        ->count();
 
-            // if($value->icon) {
-            //     $url_photo = $value->icon && strpos($value->icon, 'http') === 0
-            //     ? $value->icon
-            //     : ($value->icon !== null ? Storage::disk('public')->url($value->icon) : null);
-            //     $value['icon'] = $url_photo;
-            // }
-        }
+      $value['accommodations'] = $accommodations;
 
-        return ResultHelpers::success($data, 200, true);
+      // if($value->icon) {
+      //     $url_photo = $value->icon && strpos($value->icon, 'http') === 0
+      //     ? $value->icon
+      //     : ($value->icon !== null ? Storage::disk('public')->url($value->icon) : null);
+      //     $value['icon'] = $url_photo;
+      // }
     }
 
+    return ResultHelpers::success($data, 200, true);
+  }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Get(
-     *      path="/homepage/featured-hotels",
-     *      operationId="showHomepageFeaturedHotels",
-     *      tags={"Homepage"},
-     *      summary="Show homepage featured hotels",
-     *      description="Returns homepage featured hotels data",
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request",
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function featuredHotels(Request $request)
-    {
-        $data = FeaturedCity::where('soft_delete', 0)
-            ->select([
-                'city',
-            ])
-            ->limit(6)
-            ->get();
 
-        foreach ($data as $key => $value) {
-            $hotels = Hotel::where('city', $value->city)
-                ->where('soft_delete', 0)
-                ->select([
-                    'id_hotel',
-                    'property_name',
-                    'star_rating',
-                    'street_address',
-                    'street_address2',
-                ])
-                ->get();
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  /**
+   * @OA\Get(
+   *      path="/homepage/featured-hotels",
+   *      operationId="showHomepageFeaturedHotels",
+   *      tags={"Homepage"},
+   *      summary="Show homepage featured hotels",
+   *      description="Returns homepage featured hotels data",
+   *      @OA\Response(
+   *          response=200,
+   *          description="Successful Operation",
+   *       ),
+   *      @OA\Response(
+   *          response=400,
+   *          description="Bad Request",
+   *      ),
+   *      @OA\Response(
+   *          response=401,
+   *          description="Unauthorized",
+   *      ),
+   *      @OA\Response(
+   *          response=500,
+   *          description="Server Error"
+   *      )
+   * )
+   */
+  public function featuredHotels(Request $request)
+  {
+    $data = FeaturedCity::where('soft_delete', 0)
+      ->select([
+        'city',
+      ])
+      ->limit(6)
+      ->get();
 
-            foreach ($hotels as $key_hotels => $value_hotels) {
-                $hotel_photo = HotelPhoto::where('id_hotel', $value_hotels->id_hotel)
-                    ->where('soft_delete', 0)
-                    ->select('photo')
-                    ->first();
+    foreach ($data as $key => $value) {
+      $hotels = Hotel::where('city', $value->city)
+        ->where('soft_delete', 0)
+        ->select([
+          'id_hotel',
+          'property_name',
+          'star_rating',
+          'street_address',
+          'street_address2',
+        ])
+        ->get();
 
-                $hotel_layout = HotelLayout::where('id_hotel', $value_hotels->id_hotel)
-                    ->where('soft_delete', 0)
-                    ->orderBy('price', 'ASC')
-                    ->select('price')
-                    ->first();
+      foreach ($hotels as $key_hotels => $value_hotels) {
+        $hotel_photo = HotelPhoto::where('id_hotel', $value_hotels->id_hotel)
+          ->where('soft_delete', 0)
+          ->select('photo')
+          ->first();
 
-                if($hotel_layout){
-                    $value_hotels['price_per_night'] = $hotel_layout->price;
-                }else $value_hotels['price_per_night'] = 0;
+        $hotel_layout = HotelLayout::where('id_hotel', $value_hotels->id_hotel)
+          ->where('soft_delete', 0)
+          ->orderBy('price', 'ASC')
+          ->select('price')
+          ->first();
 
-                if($hotel_photo !== null) $value_hotels['hotel_photo'] = $hotel_photo->photo;
-                else $value_hotels['hotel_photo'] = null;
+        if ($hotel_layout) {
+          $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
+          $wholesaleCost = $hotel_layout->price ?? null;
+          if ($wholesaleCost && $priceCalculation) {
+            $commissionRate = $priceCalculation->commission_rate ?? null;
+            $processingFeeRate = $priceCalculation->processing_fee_rate ?? null;
+            $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? null;
+            $profitMarginRate = $priceCalculation->profit_margin_rate ?? null;
 
-            }
+            $commission = $wholesaleCost * ($commissionRate / 100);
+            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
 
-            $value['hotels'] = $hotels;
-        }
+            $totalPrice = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+            $value_hotels['price_per_night'] = round($totalPrice, 2);
+          } else {
+            $value_hotels['price_per_night'] = $hotel_layout->price;
+          }
+        } else $value_hotels['price_per_night'] = 0;
 
-        return ResultHelpers::success($data, 200, true);
+        if ($hotel_photo !== null) $value_hotels['hotel_photo'] = $hotel_photo->photo;
+        else $value_hotels['hotel_photo'] = null;
+      }
+
+      $value['hotels'] = $hotels;
     }
+
+    return ResultHelpers::success($data, 200, true);
+  }
 }

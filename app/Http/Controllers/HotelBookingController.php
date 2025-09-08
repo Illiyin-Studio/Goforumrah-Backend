@@ -17,6 +17,8 @@ use App\Models\HotelAmenities;
 use App\Models\HotelBookingPayment;
 use App\Models\HotelBookingSpecialRequest;
 use App\Models\HotelTermsPayment;
+use App\Models\PriceCalculation;
+use Illuminate\Support\Facades\Log;
 
 class HotelBookingController extends Controller
 {
@@ -52,7 +54,7 @@ class HotelBookingController extends Controller
      *              @OA\Property(property="guest_fullname", type="string", example="Solikin Al Nasr"),
      *              @OA\Property(property="adult_count", type="int", example="2"),
      *              @OA\Property(property="children_count", type="int", example="1"),
-     *              @OA\Property(property="special_request", type="object", 
+     *              @OA\Property(property="special_request", type="object",
      *                  type="array", example={"Non-Smoking","'I'd like a large bed","I'd like a room on high floor"},
      *                  @OA\Items(
      *                      @OA\Property(type="string"),
@@ -167,8 +169,8 @@ class HotelBookingController extends Controller
         $note && $data->note = $note;
 
         if ($checkin && $checkout) {
-            $checkin_date = Carbon::parse($checkin);
-            $checkout_date = Carbon::parse($checkout);
+            $checkin_date = Carbon::parse($checkin)->startOfDay();
+            $checkout_date = Carbon::parse($checkout)->startOfDay();
             $booking_days = $checkout_date->diffInDays($checkin_date);
 
             $booked_room_count = HotelBooking::whereDate('checkout', $checkin_date->format('Y-m-d'))
@@ -181,33 +183,73 @@ class HotelBookingController extends Controller
                 return ResultHelpers::errors('This hotel layout was not available on that day', 400, false);
             }
 
-            $hotel_price = $booking_days * $hotel_layout->price;
+            $wholesaleCost = $hotel_layout->price;
+            $bookingComPrice = null;
 
-            $hotel_terms_payment = HotelTermsPayment::first();
-            if(!$hotel_terms_payment) {
-                $hotel_terms_payment = new HotelTermsPayment();
-                $hotel_terms_payment->save();
-            }
-            $percent_price_hotel = round((100 - $hotel_terms_payment->discount_from_bookingdotcom) / 100, 2);
+            $priceCalculation = PriceCalculation::where('soft_delete', 0)->first();
 
-            try {
-                $response = Http::withHeaders([
-                    'X-RapidAPI-Host' => env('RAPID_API_HOST'),
-                    'X-RapidAPI-Key' => env('RAPID_API_KEY'),
-                ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms='.$adult_count.'&currency=USD&checkin_date='.$checkin_date->copy()->toDateString().'&hotel_id='.$hotel->hotel_id_bdc.'&locale=en-gb&checkout_date='.$checkout_date->copy()->toDateString());
-                
-                $result = json_decode($response->getBody());
+            if ($hotel->hotel_id_bdc) {
+                try {
+                    $response = Http::withHeaders([
+                        'X-RapidAPI-Host' => env('RAPID_API_HOST'),
+                        'X-RapidAPI-Key' => env('RAPID_API_KEY'),
+                    ])->get('https://booking-com.p.rapidapi.com/v1/hotels/room-list?units=imperial&adults_number_by_rooms=' . $adult_count . '&currency=USD&checkin_date=' . $checkin_date->copy()->toDateString() . '&hotel_id=' . $hotel->hotel_id_bdc . '&locale=en-gb&checkout_date=' . $checkout_date->copy()->toDateString());
 
-                foreach ($result[0]->block as $key_bdc => $value_bdc) {
-                    if($value_bdc->name_without_policy == $hotel_layout->room_type){
-                        $hotel_price = ($booking_days * round($value_bdc->price_breakdown->all_inclusive_price * $percent_price_hotel, 2));
+                    $result = json_decode($response->getBody());
+
+                    if (isset($result[0]->block) && count($result[0]->block)) {
+                        foreach ($result[0]->block as $key_bdc => $value_bdc) {
+                            if ($value_bdc->name_without_policy == $hotel_layout->room_type && $value_bdc->price_breakdown->all_inclusive_price > 0) {
+                                $bookingComPrice = round($value_bdc->price_breakdown->all_inclusive_price, 2);
+                                break;
+                            }
+                        }
                     }
+                } catch (\Throwable $th) {
+                    Log::warning('Booking.com API call failed for hotel booking', [
+                        'hotel_id' => $hotel->id_hotel,
+                        'hotel_id_bdc' => $hotel->hotel_id_bdc,
+                        'error' => $th->getMessage()
+                    ]);
                 }
-            } catch (\Throwable $th) {
-                // throw $th;
             }
-            if($hotel_price == 0){
-                $hotel_price = $booking_days * $hotel_layout->price;
+
+            $commissionRate = $priceCalculation->commission_rate ?? 15;
+            $processingFeeRate = $priceCalculation->processing_fee_rate ?? 2.5;
+            $salesAndMarketingCostRate = $priceCalculation->sales_marketing_cost_rate ?? 15;
+            $profitMarginRate = $priceCalculation->profit_margin_rate ?? 40;
+            $sellingRateDiscount = $priceCalculation->selling_rate_discount ?? 30;
+
+            $commission = $wholesaleCost * ($commissionRate / 100);
+            $processingFees = $wholesaleCost * ($processingFeeRate / 100);
+            $salesAndMarketingCost = $wholesaleCost * ($salesAndMarketingCostRate / 100);
+            $profitMargin = $wholesaleCost * ($profitMarginRate / 100);
+
+            $finalPricePerDay = 0;
+            if ($bookingComPrice && $bookingComPrice > 0) {
+                $otaSellingPrice = $bookingComPrice - ($sellingRateDiscount / 100 * $bookingComPrice);
+                $finalPricePerDay = $otaSellingPrice;
+            } else {
+                $finalPricePerDay = $wholesaleCost + $commission + $processingFees + $salesAndMarketingCost + $profitMargin;
+            }
+
+            if ($finalPricePerDay <= 0) {
+                $finalPricePerDay = $wholesaleCost * 1.5;
+            }
+
+            $hotel_price = $booking_days * round($finalPricePerDay, 2);
+
+            if ($hotel_price <= 0) {
+                $data = [
+                    'hotel_id' => $hotel->id_hotel,
+                    'hotel_layout_id' => $hotel_layout->id_hotel_layout,
+                    'booking_days' => $booking_days,
+                    'wholesale_cost' => $wholesaleCost,
+                    'booking_com_price' => $bookingComPrice,
+                    'final_price_per_day' => $finalPricePerDay,
+                    'calculated_price' => $hotel_price
+                ];
+                return ResultHelpers::errors($data, 400, false);
             }
 
             $data->price_amount = $hotel_price;
@@ -467,7 +509,7 @@ class HotelBookingController extends Controller
      *      summary="Show hotel booking",
      *      description="Returns hotel booking data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> 
+     *          description="<b>Note:</b><br>
                 - id_hotel_booking is get from Hotel Booking <br>
                 - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
      *          required=true,
