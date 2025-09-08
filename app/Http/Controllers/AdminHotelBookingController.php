@@ -274,7 +274,7 @@ class AdminHotelBookingController extends Controller
 
         $booking = HotelBooking::leftJoin('hotel', 'hotel_booking.id_hotel', '=', 'hotel.id_hotel')
             ->with(['HotelPhoto' => function ($query) {
-                $query->select('id_hotel', 'photo')->first();
+                $query->select('id_hotel', 'photo')->where('soft_delete', 0)->first();
             }])
             ->select([
                 'hotel_booking.id_hotel_booking',
@@ -407,5 +407,56 @@ class AdminHotelBookingController extends Controller
 
         $hotelBooking->save();
         return ResultHelpers::success($message, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/admin-hotel-booking/delete",
+     *      operationId="adminHotelBookingDelete",
+     *      tags={"Admin Hotel Booking"},
+     *      summary="Delete hotel booking (soft delete)",
+     *      description="Soft delete hotel booking data by setting soft_delete field to 1",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_hotel_booking</b> is <b>required</b><br>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_hotel_booking", type="int", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function delete(Request $request)
+    {
+        $requestData = $request->only(['id_hotel_booking']);
+        $id_hotel_booking = $requestData['id_hotel_booking'] ?? null;
+
+        if (!$id_hotel_booking) return ResultHelpers::errors('id_hotel_booking is required', 400, false);
+
+        $hotelBooking = HotelBooking::find($id_hotel_booking);
+        if (!$hotelBooking) return ResultHelpers::errors('Hotel Booking not found', 400, false);
+
+        $hotelBooking->soft_delete = 1;
+        $hotelBooking->save();
+
+        return ResultHelpers::success('Hotel booking has been deleted successfully', 200, true);
     }
 }
