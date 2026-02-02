@@ -421,6 +421,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/flight-booking/store', [FlightBookingController::class, 'store'])->name('flight-booking--store');
     Route::post('/flight-booking/show', [FlightBookingController::class, 'show'])->name('flight-booking--show');
+    Route::put('/flight-booking/update-status/{id}', [FlightBookingController::class, 'updateStatus'])->name('flight-booking--update-status');
+    Route::delete('/flight-booking/destroy/{id}', [FlightBookingController::class, 'destroy'])->name('flight-booking--destroy');
 
     Route::post('/car-brands/store', [CarBrandsController::class, 'store'])->name('car-brands--store');
 
