@@ -50,6 +50,7 @@ use App\Http\Controllers\EmailSubscriptionsController;
 use App\Http\Controllers\CronjobController;
 use App\Http\Controllers\AirlinePartnersController;
 use App\Http\Controllers\FlightBookingController;
+use App\Http\Controllers\FlightPaymentController;
 use App\Http\Controllers\CarBrandsController;
 use App\Http\Controllers\CarBusinessFleetPhotoController;
 use App\Http\Controllers\HomepageController;
@@ -82,6 +83,7 @@ use App\Http\Controllers\WithdrawController;
 
 
 Route::post('/admin/login', [AdminController::class, 'login'])->name('admin--login');
+Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs']);
 
 Route::post('/hotel-business/store', [HotelBusinessController::class, 'store'])->name('hotel-business--store');
 Route::post('/hotel-business/login', [HotelBusinessController::class, 'login'])->name('hotel-business--login');
@@ -176,8 +178,6 @@ Route::get('/multicurrency-check-currencies', [CurrencyController::class, 'check
 Route::get('/multicurrency-show-all', [CurrencyController::class, 'showAll'])->name('multicurrency-show-all');
 Route::post('/multicurrency-show', [CurrencyController::class, 'show'])->name('multicurrency-show');
 Route::post('/multicurrency-convert', [CurrencyController::class, 'convert'])->name('multicurrency-convert');
-
-Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs'])->name('admin-email--contact-us');
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -419,10 +419,57 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/airline-partners/store', [AirlinePartnersController::class, 'store'])->name('airline-partners--store');
 
-    Route::post('/flight-booking/store', [FlightBookingController::class, 'store'])->name('flight-booking--store');
-    Route::post('/flight-booking/show', [FlightBookingController::class, 'show'])->name('flight-booking--show');
-    Route::put('/flight-booking/update-status/{id}', [FlightBookingController::class, 'updateStatus'])->name('flight-booking--update-status');
-    Route::delete('/flight-booking/destroy/{id}', [FlightBookingController::class, 'destroy'])->name('flight-booking--destroy');
+    // ============================================================
+    // FLIGHT BOOKING GROUP
+    // ============================================================
+    Route::prefix('flight-booking')->group(function () {
+    
+    // CREATE/UPDATE BOOKING
+    Route::post('/store', [FlightBookingController::class, 'store'])
+        ->name('flight-booking.store');
+    
+    // VIEW BOOKING (Support GET & POST untuk backward compatibility)
+    Route::match(['GET', 'POST'], '/show', [FlightBookingController::class, 'show'])
+        ->name('flight-booking.show');
+    
+    // DETAIL BOOKING (Single booking detail)
+    Route::post('/detail', [FlightBookingController::class, 'detail'])
+        ->name('flight-booking.detail');
+    
+    // UPDATE STATUS TO CONFIRMED
+    Route::post('/confirm', [FlightBookingController::class, 'confirm'])
+        ->name('flight-booking.confirm');
+    
+    // CANCEL BOOKING (Soft Delete)
+    Route::post('/cancel', [FlightBookingController::class, 'cancel'])
+        ->name('flight-booking.cancel');
+    
+    // GET BOOKING HISTORY (Per Customer)
+    Route::get('/history/{id_customer}', [FlightBookingController::class, 'history'])
+        ->name('flight-booking.history');
+    
+    // CHECK EXPIRED BOOKINGS (Cron Job)
+    Route::get('/check-expired', [FlightBookingController::class, 'checkExpiredBookings'])
+        ->name('flight-booking.check-expired');
+    
+    // CRON ALIAS (Backward compatibility)
+    Route::get('/cron-check', [FlightBookingController::class, 'checkExpiredBookings'])
+        ->name('flight-booking.cron');
+    });
+
+    // ============================================================
+    // FLIGHT PAYMENT GROUP (Separated like Hotel)
+    // ============================================================
+    Route::prefix('flight-payments')->group(function () {
+    
+    // STORE PAYMENT
+    Route::post('/store', [FlightPaymentController::class, 'store'])
+        ->name('flight-payments.store');
+    
+    // SHOW PAYMENT HISTORY
+    Route::post('/show', [FlightPaymentController::class, 'show'])
+        ->name('flight-payments.show');
+    });     
 
     Route::post('/car-brands/store', [CarBrandsController::class, 'store'])->name('car-brands--store');
 

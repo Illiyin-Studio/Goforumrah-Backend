@@ -1861,7 +1861,7 @@
                 "description": "Returns admin hotel booking data",
                 "operationId": "adminHotelBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>\n                 - complete : status =(status 6) or ( reservation_status = 2) <br>\n                 - remove <b>status</b> and <b>filter</b> to show all hotel booking data",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>\r\n                 - complete : status =(status 6) or ( reservation_status = 2) <br>\r\n                 - remove <b>status</b> and <b>filter</b> to show all hotel booking data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1959,7 +1959,7 @@
                 "description": "Returns admin Hotel booking Update status",
                 "operationId": "adminHotelBookingUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_hotel_booking is required <br>\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>\n                 - <b>note = </b> admin note for booking suspend status <br>\n                 - soft_delete ( 1 = delete ) <br>\n                 - remove <b>status</b> to delete booking <br>\n                 - remove <b>soft_delete</b> to update status booking",
+                    "description": "<b>Note:</b><br>\r\n                 - id_hotel_booking is required <br>\r\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>\r\n                 - <b>note = </b> admin note for booking suspend status <br>\r\n                 - soft_delete ( 1 = delete ) <br>\r\n                 - remove <b>status</b> to delete booking <br>\r\n                 - remove <b>soft_delete</b> to update status booking",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8866,7 +8866,7 @@
                 "description": "Returns flight booking data",
                 "operationId": "storeFlightBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\r\n     * <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -8874,15 +8874,104 @@
                                 "properties": {
                                     "id_flight_booking": {
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     },
                                     "id_customer": {
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     },
                                     "mfref": {
                                         "type": "string",
                                         "example": "mfref_mystifly"
+                                    },
+                                    "airline_name": {
+                                        "type": "string",
+                                        "example": "Garuda Indonesia"
+                                    },
+                                    "flight_number": {
+                                        "type": "string",
+                                        "example": "GA-980"
+                                    },
+                                    "origin": {
+                                        "type": "string",
+                                        "example": "CGK"
+                                    },
+                                    "destination": {
+                                        "type": "string",
+                                        "example": "JED"
+                                    },
+                                    "departure_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-05-10 10:00:00"
+                                    },
+                                    "arrival_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-05-10 16:00:00"
+                                    },
+                                    "total_price": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 15000000
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "IDR"
+                                    },
+                                    "contact_fullname": {
+                                        "type": "string",
+                                        "example": "Ahmad Fauzi"
+                                    },
+                                    "contact_email": {
+                                        "type": "string",
+                                        "example": "ahmad.fauzi@example.com"
+                                    },
+                                    "contact_phone": {
+                                        "type": "string",
+                                        "example": "081234567890"
+                                    },
+                                    "passengers": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "Mr"
+                                                },
+                                                "firstname": {
+                                                    "type": "string",
+                                                    "example": "Ahmad"
+                                                },
+                                                "lastname": {
+                                                    "type": "string",
+                                                    "example": "Fauzi"
+                                                },
+                                                "identity_number": {
+                                                    "type": "string",
+                                                    "example": "317101234567890"
+                                                },
+                                                "nationality": {
+                                                    "type": "string",
+                                                    "example": "ID"
+                                                },
+                                                "date_of_birth": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "1990-05-15"
+                                                },
+                                                "passport_expiry": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2030-10-20"
+                                                },
+                                                "passenger_type": {
+                                                    "type": "string",
+                                                    "example": "adult"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
                                     }
                                 },
                                 "type": "object"
@@ -8906,28 +8995,83 @@
                 }
             }
         },
-        "/flight-booking/show": {
+        "/flight-booking/history/{id_customer}": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get booking history for a specific customer",
+                "operationId": "getBookingHistory",
+                "parameters": [
+                    {
+                        "name": "id_customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "404": {
+                        "description": "Data Not Found"
+                    }
+                }
+            }
+        },
+        "/flight-booking/check-expired": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Check and update expired flight bookings",
+                "operationId": "checkExpiredFlightBooking",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/payment-store": {
             "post": {
                 "tags": [
                     "Flight Booking"
                 ],
-                "summary": "Show flight booking",
-                "description": "Returns flight booking data",
-                "operationId": "showFlightBooking",
+                "summary": "Store Flight Booking Payment",
+                "operationId": "4895593a7adba09c15c3852ac5194e81",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.\r\n                <br> - Remove id_customer to retrieve all flight bookings.\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
-                    "required": false,
+                    "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
+                                "required": [
+                                    "id_flight_booking",
+                                    "amount",
+                                    "payment_method"
+                                ],
                                 "properties": {
-                                    "id_customer": {
+                                    "id_flight_booking": {
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 2
                                     },
-                                    "sort": {
-                                        "type": "integer",
-                                        "example": "1"
+                                    "amount": {
+                                        "type": "number",
+                                        "example": 1500000
+                                    },
+                                    "payment_method": {
+                                        "type": "string",
+                                        "example": "midtrans_va"
+                                    },
+                                    "transaction_id": {
+                                        "type": "string",
+                                        "example": "TRX-MIDTRANS-998877"
                                     }
                                 },
                                 "type": "object"
@@ -8937,16 +9081,45 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Payment recorded successfully"
                     },
                     "400": {
                         "description": "Bad Request"
                     },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
                     "500": {
-                        "description": "Server Error"
+                        "description": "Internal Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/show": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get detailed flight booking(s)",
+                "operationId": "getFlightBookingShow",
+                "parameters": [
+                    {
+                        "name": "id_customer",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "id_flight_booking",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
                     }
                 }
             }
@@ -9854,7 +10027,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "storeHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\n                    <br> - special_request is <b>array datatype</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\r\n                    <br> - special_request is <b>array datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10036,7 +10209,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "showHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)\n                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\r\n                <br> - Remove id_customer to retrieve all booking hotels\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)\r\n                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10085,7 +10258,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "detailHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                - id_hotel_booking is get from Hotel Booking <br>\n                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br>\r\n                - id_hotel_booking is get from Hotel Booking <br>\r\n                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11346,7 +11519,7 @@
                 "description": "Returns hotel data",
                 "operationId": "storeHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - Fill in the id_hotel object for update data Hotel\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\n                    <br> - draft (0 = Active, 1 = Drafted)\n                    <br> - featured_status (0 = unfeatured, 1 = featured)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - Fill in the id_hotel object for update data Hotel\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\r\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\r\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\r\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\r\n                    <br> - draft (0 = Active, 1 = Drafted)\r\n                    <br> - featured_status (0 = unfeatured, 1 = featured)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11505,7 +11678,7 @@
                 "description": "Returns hotel property data",
                 "operationId": "showHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - benefits is <b>array datatype</b>\n                    <br> - room_facilities is <b>array datatype</b>\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\n                    <br> - limit is for set limit retrive data",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - benefits is <b>array datatype</b>\r\n                    <br> - room_facilities is <b>array datatype</b>\r\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\r\n                    <br> - limit is for set limit retrive data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11674,7 +11847,7 @@
                 "description": "Returns hotel data",
                 "operationId": "showByStatusHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\r\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -15279,6 +15452,18 @@
                         "description": "Server Error"
                     }
                 }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Gunakan token hasil login admin di sini",
+                "name": "Token Based Backup",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
             }
         }
     }
