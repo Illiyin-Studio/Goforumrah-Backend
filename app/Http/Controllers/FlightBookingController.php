@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @OA\Tag(
+ *     name="Flight Booking",
+ *     description="API Endpoints for Flight Booking Management"
+ * )
+ */
 class FlightBookingController extends Controller
 {
     /**
@@ -31,49 +37,58 @@ class FlightBookingController extends Controller
 
     /**
      * @OA\Post(
-     * path="/flight-booking/store",
-     * operationId="storeFlightBooking",
-     * tags={"Flight Booking"},
-     * summary="Store or update flight booking",
-     * description="Returns flight booking data",
-     * @OA\RequestBody(
-     * description="<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking
-     * <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
-     * required=true,
-     * @OA\JsonContent(
-     * type="object",
-     * @OA\Property(property="id_flight_booking", type="integer", example=1),
-     * @OA\Property(property="id_customer", type="integer", example=1),
-     * @OA\Property(property="mfref", type="string", example="mfref_mystifly"),
-     * @OA\Property(property="airline_name", type="string", example="Garuda Indonesia"),
-     * @OA\Property(property="flight_number", type="string", example="GA-980"),
-     * @OA\Property(property="origin", type="string", example="CGK"),
-     * @OA\Property(property="destination", type="string", example="JED"),
-     * @OA\Property(property="departure_time", type="string", format="date-time", example="2026-05-10 10:00:00"),
-     * @OA\Property(property="arrival_time", type="string", format="date-time", example="2026-05-10 16:00:00"),
-     * @OA\Property(property="total_price", type="number", format="decimal", example=15000000),
-     * @OA\Property(property="currency", type="string", example="IDR"),
-     * @OA\Property(property="contact_fullname", type="string", example="Ahmad Fauzi"),
-     * @OA\Property(property="contact_email", type="string", example="ahmad.fauzi@example.com"),
-     * @OA\Property(property="contact_phone", type="string", example="081234567890"),
-     * @OA\Property(property="passengers", type="array",
-     * @OA\Items(
-     * @OA\Property(property="title", type="string", example="Mr"),
-     * @OA\Property(property="firstname", type="string", example="Ahmad"),
-     * @OA\Property(property="lastname", type="string", example="Fauzi"),
-     * @OA\Property(property="identity_number", type="string", example="317101234567890"),
-     * @OA\Property(property="nationality", type="string", example="ID"),
-     * @OA\Property(property="date_of_birth", type="string", format="date", example="1990-05-15"),
-     * @OA\Property(property="passport_expiry", type="string", format="date", example="2030-10-20"),
-     * @OA\Property(property="passenger_type", type="string", example="adult")
-     * )
-     * )
-     * )
-     * ),
-     * @OA\Response(response=200, description="Successful Operation"),
-     * @OA\Response(response=400, description="Bad Request"),
-     * @OA\Response(response=401, description="Unauthorized"),
-     * @OA\Response(response=500, description="Server Error")
+     *     path="/flight-booking/store",
+     *     operationId="storeFlightBooking",
+     *     tags={"Flight Booking"},
+     *     summary="Store or update flight booking",
+     *     description="Create new flight booking or update existing one. Remove id_flight_booking for new booking.",
+     *     @OA\RequestBody(
+     *         description="Flight booking data. Remove id_flight_booking for new booking. id_customer is required for new data.",
+     *         required=true,
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="id_flight_booking", type="integer", example=1, description="Optional - Only for update"),
+     *             @OA\Property(property="id_customer", type="integer", example=1, description="Required for new booking"),
+     *             @OA\Property(property="mfref", type="string", example="mfref_mystifly"),
+     *             @OA\Property(property="airline_name", type="string", example="Garuda Indonesia"),
+     *             @OA\Property(property="flight_number", type="string", example="GA-980"),
+     *             @OA\Property(property="origin", type="string", example="CGK"),
+     *             @OA\Property(property="destination", type="string", example="JED"),
+     *             @OA\Property(property="departure_time", type="string", format="date-time", example="2026-05-10 10:00:00"),
+     *             @OA\Property(property="arrival_time", type="string", format="date-time", example="2026-05-10 16:00:00"),
+     *             @OA\Property(property="total_price", type="number", format="decimal", example=15000000),
+     *             @OA\Property(property="currency", type="string", example="IDR"),
+     *             @OA\Property(property="contact_fullname", type="string", example="Ahmad Fauzi"),
+     *             @OA\Property(property="contact_email", type="string", example="ahmad.fauzi@example.com"),
+     *             @OA\Property(property="contact_phone", type="string", example="081234567890"),
+     *             @OA\Property(
+     *                 property="passengers",
+     *                 type="array",
+     *                 @OA\Items(
+     *                     @OA\Property(property="title", type="string", example="Mr"),
+     *                     @OA\Property(property="firstname", type="string", example="Ahmad"),
+     *                     @OA\Property(property="lastname", type="string", example="Fauzi"),
+     *                     @OA\Property(property="identity_number", type="string", example="317101234567890"),
+     *                     @OA\Property(property="nationality", type="string", example="ID"),
+     *                     @OA\Property(property="date_of_birth", type="string", format="date", example="1990-05-15"),
+     *                     @OA\Property(property="passport_expiry", type="string", format="date", example="2030-10-20"),
+     *                     @OA\Property(property="passenger_type", type="string", example="adult")
+     *                 )
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Data saved successfully"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=400, description="Bad Request"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=500, description="Server Error")
      * )
      */
     public function store(Request $request)
@@ -139,125 +154,69 @@ class FlightBookingController extends Controller
 
     /**
      * @OA\Get(
-     * path="/flight-booking/history/{id_customer}",
-     * operationId="getBookingHistory",
-     * tags={"Flight Booking"},
-     * summary="Get booking history for a specific customer",
-     * @OA\Parameter(name="id_customer", in="path", required=true, @OA\Schema(type="integer")),
-     * @OA\Response(response=200, description="Successful Operation"),
-     * @OA\Response(response=404, description="Data Not Found")
+     *     path="/flight-booking/show",
+     *     operationId="getFlightBookingShowGet",
+     *     tags={"Flight Booking"},
+     *     summary="Get flight bookings (GET method)",
+     *     description="Retrieve flight bookings with optional filters using GET method",
+     *     @OA\Parameter(
+     *         name="id_customer",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="integer"),
+     *         description="Filter by customer ID"
+     *     ),
+     *     @OA\Parameter(
+     *         name="id_flight_booking",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="integer"),
+     *         description="Get specific booking by ID"
+     *     ),
+     *     @OA\Parameter(
+     *         name="sort",
+     *         in="query",
+     *         required=false,
+     *         @OA\Schema(type="integer", enum={1, 2}),
+     *         description="Sort order: 1=newest first (desc), 2=oldest first (asc)"
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             type="array",
+     *             @OA\Items(type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=500, description="Server Error")
      * )
-     */
-    public function history($id_customer)
-    {
-        try {
-            $history = FlightBooking::with(['Passengers'])
-                ->where('id_customer', $id_customer)
-                ->where('soft_delete', 0)
-                ->orderBy('created_at', 'desc')
-                ->get();
-
-            if ($history->isEmpty()) {
-                return response()->json(['status' => 'error', 'message' => 'No booking history found'], 404);
-            }
-
-            return response()->json(['status' => 'success', 'data' => $history], 200);
-        } catch (\Exception $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
-        }
-    }
-
-    /**
-     * @OA\Get(
-     * path="/flight-booking/check-expired",
-     * operationId="checkExpiredFlightBooking",
-     * tags={"Flight Booking"},
-     * summary="Check and update expired flight bookings",
-     * @OA\Response(response=200, description="Successful Operation"),
-     * @OA\Response(response=500, description="Server Error")
-     * )
-     */
-    public function checkExpiredBookings()
-    {
-        $now = Carbon::now();
-        $expired = FlightBooking::where('status', 'pending')
-            ->where('payment_deadline', '<', $now)
-            ->where('soft_delete', 0)
-            ->update(['status' => 'expired']);
-
-        return response()->json(['status' => 'success', 'message' => $expired . ' bookings expired.']);
-    }
-
-    /**
+     * 
      * @OA\Post(
-     * path="/flight-booking/payment-store",
-     * summary="Store Flight Booking Payment",
-     * tags={"Flight Booking"},
-     * @OA\RequestBody(
-     * required=true,
-     * @OA\JsonContent(
-     * required={"id_flight_booking", "amount", "payment_method"},
-     * @OA\Property(property="id_flight_booking", type="integer", example=2),
-     * @OA\Property(property="amount", type="number", example=1500000),
-     * @OA\Property(property="payment_method", type="string", example="midtrans_va"),
-     * @OA\Property(property="transaction_id", type="string", example="TRX-MIDTRANS-998877")
-     * )
-     * ),
-     * @OA\Response(response=200, description="Payment recorded successfully"),
-     * @OA\Response(response=400, description="Bad Request"),
-     * @OA\Response(response=500, description="Internal Server Error")
+     *     path="/flight-booking/show",
+     *     operationId="getFlightBookingShowPost",
+     *     tags={"Flight Booking"},
+     *     summary="Get flight bookings (POST method)",
+     *     description="Retrieve flight bookings with optional filters using POST method (for admin with complex filters)",
+     *     @OA\RequestBody(
+     *         required=false,
+     *         @OA\JsonContent(
+     *             type="object",
+     *             @OA\Property(property="id_customer", type="integer", example=1),
+     *             @OA\Property(property="id_flight_booking", type="integer", example=1),
+     *             @OA\Property(property="sort", type="integer", example=1, description="1=newest first, 2=oldest first")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             type="array",
+     *             @OA\Items(type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=500, description="Server Error")
      * )
      */
-    public function storePayment(Request $request)
-    {
-        DB::beginTransaction();
-        try {
-            $payment = \App\Models\FlightBookingPayment::create([
-                'id_flight_booking' => $request->id_flight_booking,
-                'amount' => $request->amount,
-                'payment_method' => $request->payment_method,
-                'transaction_id' => $request->transaction_id,
-                'status' => 'success'
-            ]);
-
-            FlightBooking::where('id_flight_booking', $request->id_flight_booking)->update(['status' => 'paid']);
-            $ticketNumber = $this->issueTicket($request->id_flight_booking);
-
-            DB::commit();
-            $payment->ticket_number = $ticketNumber; 
-
-            return response()->json(['status' => 'success', 'message' => 'Payment recorded and Ticket Issued!', 'data' => $payment], 200);
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 500);
-        }
-    }
-
-    /**
-     * @OA\Get(
-     * path="/flight-booking/show",
-     * operationId="getFlightBookingShow",
-     * tags={"Flight Booking"},
-     * summary="Get detailed flight booking(s)",
-     * @OA\Parameter(name="id_customer", in="query", required=false, @OA\Schema(type="integer")),
-     * @OA\Parameter(name="id_flight_booking", in="query", required=false, @OA\Schema(type="integer")),
-     * @OA\Response(response=200, description="Successful Operation")
-     * )
-     * * @OA\Post(
-    * path="/flight-booking/show",
-    * summary="Get flight bookings (with filters)",
-    * tags={"Flight Booking"},
-    * @OA\RequestBody(
-    *   @OA\JsonContent(
-    *     @OA\Property(property="id_customer", type="integer"),
-    *     @OA\Property(property="id_flight_booking", type="integer"),
-    *     @OA\Property(property="sort", type="integer", example=1)
-    *   )
-    * ),
-    * @OA\Response(response=200, ...)
-    * )
-    */
-    
     public function show(Request $request)
     {
         $query = FlightBooking::with(['Customer', 'Passengers'])->where('soft_delete', 0);
@@ -277,23 +236,292 @@ class FlightBookingController extends Controller
         return response()->json($data, 200);
     }
 
-    public function updateStatus(Request $request, $id)
+    /**
+     * @OA\Post(
+     *     path="/flight-booking/detail",
+     *     operationId="getFlightBookingDetail",
+     *     tags={"Flight Booking"},
+     *     summary="Get detailed flight booking by ID",
+     *     description="Get complete flight booking details including passengers and payments",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"id_flight_booking"},
+     *             @OA\Property(property="id_flight_booking", type="integer", example=1)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=404, description="Booking not found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     */
+    public function detail(Request $request)
     {
-        $booking = FlightBooking::find($id);
-        if ($booking) {
-            $booking->update(['status' => $request->status]);
-            return response()->json(['status' => 'success', 'message' => 'Status updated']);
+        try {
+            $booking = FlightBooking::with(['Customer', 'Passengers', 'Payments'])
+                ->where('id_flight_booking', $request->id_flight_booking)
+                ->where('soft_delete', 0)
+                ->first();
+
+            if (!$booking) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Booking not found'
+                ], 404);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $booking
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
         }
-        return response()->json(['status' => 'error', 'message' => 'Booking not found'], 404);
     }
 
-    public function destroy($id)
+    /**
+     * @OA\Post(
+     *     path="/flight-booking/confirm",
+     *     operationId="confirmFlightBooking",
+     *     tags={"Flight Booking"},
+     *     summary="Confirm flight booking",
+     *     description="Update booking status from pending to confirmed. User confirms they want to proceed with payment.",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"id_flight_booking"},
+     *             @OA\Property(property="id_flight_booking", type="integer", example=1)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Booking confirmed successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Booking confirmed successfully"),
+     *             @OA\Property(property="data", type="object")
+     *         )
+     *     ),
+     *     @OA\Response(response=404, description="Booking not found"),
+     *     @OA\Response(response=400, description="Invalid status transition"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     */
+    public function confirm(Request $request)
     {
-        $booking = FlightBooking::find($id);
-        if ($booking) {
-            $booking->update(['soft_delete' => 1]);
-            return response()->json(['status' => 'success', 'message' => 'Booking deleted']);
+        try {
+            $booking = FlightBooking::where('id_flight_booking', $request->id_flight_booking)
+                ->where('soft_delete', 0)
+                ->first();
+
+            if (!$booking) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Booking not found'
+                ], 404);
+            }
+
+            // Hanya pending yang bisa diconfirm
+            if ($booking->status !== 'pending') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Only pending bookings can be confirmed. Current status: ' . $booking->status
+                ], 400);
+            }
+
+            $booking->update(['status' => 'confirmed']);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Booking confirmed successfully',
+                'data' => $booking->fresh()->load('Passengers')
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
         }
-        return response()->json(['status' => 'error', 'message' => 'Booking not found'], 404);
+    }
+
+    /**
+     * @OA\Post(
+     *     path="/flight-booking/cancel",
+     *     operationId="cancelFlightBooking",
+     *     tags={"Flight Booking"},
+     *     summary="Cancel flight booking",
+     *     description="Cancel booking (soft delete). Updates status to 'canceled' and sets soft_delete flag.",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"id_flight_booking"},
+     *             @OA\Property(property="id_flight_booking", type="integer", example=1),
+     *             @OA\Property(property="cancellation_reason", type="string", example="Customer requested cancellation")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Booking canceled successfully",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="Booking canceled successfully")
+     *         )
+     *     ),
+     *     @OA\Response(response=404, description="Booking not found"),
+     *     @OA\Response(response=400, description="Cannot cancel issued ticket"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     */
+    public function cancel(Request $request)
+    {
+        try {
+            $booking = FlightBooking::where('id_flight_booking', $request->id_flight_booking)
+                ->where('soft_delete', 0)
+                ->first();
+
+            if (!$booking) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Booking not found'
+                ], 404);
+            }
+
+            // Tidak bisa cancel kalau sudah issued
+            if ($booking->status === 'issued') {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Cannot cancel issued ticket. Please contact support for refund.'
+                ], 400);
+            }
+
+            $booking->update([
+                'status' => 'canceled',
+                'soft_delete' => 1
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Booking canceled successfully'
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/flight-booking/history/{id_customer}",
+     *     operationId="getFlightBookingHistory",
+     *     tags={"Flight Booking"},
+     *     summary="Get booking history for specific customer",
+     *     description="Retrieve all flight bookings for a customer, ordered by creation date",
+     *     @OA\Parameter(
+     *         name="id_customer",
+     *         in="path",
+     *         required=true,
+     *         @OA\Schema(type="integer"),
+     *         description="Customer ID"
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(
+     *                 property="data",
+     *                 type="array",
+     *                 @OA\Items(type="object")
+     *             )
+     *         )
+     *     ),
+     *     @OA\Response(response=404, description="No booking history found"),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     */
+    public function history($id_customer)
+    {
+        try {
+            $history = FlightBooking::with(['Passengers'])
+                ->where('id_customer', $id_customer)
+                ->where('soft_delete', 0)
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            if ($history->isEmpty()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'No booking history found'
+                ], 404);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $history
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * @OA\Get(
+     *     path="/flight-booking/check-expired",
+     *     operationId="checkExpiredFlightBookings",
+     *     tags={"Flight Booking"},
+     *     summary="Check and update expired flight bookings (Cron Job)",
+     *     description="Automatically update pending bookings to expired if payment deadline has passed. Should be run periodically via cron.",
+     *     @OA\Response(
+     *         response=200,
+     *         description="Successful operation",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="status", type="string", example="success"),
+     *             @OA\Property(property="message", type="string", example="5 bookings expired."),
+     *             @OA\Property(property="expired_count", type="integer", example=5)
+     *         )
+     *     ),
+     *     @OA\Response(response=500, description="Server Error")
+     * )
+     */
+    public function checkExpiredBookings()
+    {
+        try {
+            $now = Carbon::now();
+            $expired = FlightBooking::where('status', 'pending')
+                ->where('payment_deadline', '<', $now)
+                ->where('soft_delete', 0)
+                ->update(['status' => 'expired']);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => $expired . ' bookings expired.',
+                'expired_count' => $expired
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

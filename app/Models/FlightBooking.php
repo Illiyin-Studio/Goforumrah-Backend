@@ -11,8 +11,8 @@ class FlightBooking extends Model
 
     protected $table = 'flight_booking';
     protected $primaryKey = 'id_flight_booking';
+
     protected $fillable = [
-        'id_flight_booking',
         'id_customer',
         'booking_reference',
         'external_booking_id',
@@ -33,6 +33,13 @@ class FlightBooking extends Model
         'soft_delete'
     ];
 
+    protected $casts = [
+        'departure_time' => 'datetime',
+        'arrival_time' => 'datetime',
+        'payment_deadline' => 'datetime',
+        'total_price' => 'decimal:2'
+    ];
+
     public function Customer()
     {
         return $this->belongsTo(Customer::class, 'id_customer', 'id_customer');
@@ -43,8 +50,8 @@ class FlightBooking extends Model
         return $this->hasMany(FlightBookingPassenger::class, 'id_flight_booking', 'id_flight_booking');
     }
 
-    public function Payment()
+    public function Payments()
     {
-        return $this->hasOne(FlightBookingPayment::class, 'id_flight_booking', 'id_flight_booking');
+        return $this->hasMany(FlightBookingPayment::class, 'id_flight_booking', 'id_flight_booking');
     }
 }

@@ -8863,20 +8863,22 @@
                     "Flight Booking"
                 ],
                 "summary": "Store or update flight booking",
-                "description": "Returns flight booking data",
+                "description": "Create new flight booking or update existing one. Remove id_flight_booking for new booking.",
                 "operationId": "storeFlightBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\r\n     * <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
+                    "description": "Flight booking data. Remove id_flight_booking for new booking. id_customer is required for new data.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "id_flight_booking": {
+                                        "description": "Optional - Only for update",
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "id_customer": {
+                                        "description": "Required for new booking",
                                         "type": "integer",
                                         "example": 1
                                     },
@@ -8981,7 +8983,27 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data saved successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "description": "Bad Request"
@@ -8995,17 +9017,314 @@
                 }
             }
         },
+        "/flight-booking/show": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get flight bookings (GET method)",
+                "description": "Retrieve flight bookings with optional filters using GET method",
+                "operationId": "getFlightBookingShowGet",
+                "parameters": [
+                    {
+                        "name": "id_customer",
+                        "in": "query",
+                        "description": "Filter by customer ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "id_flight_booking",
+                        "in": "query",
+                        "description": "Get specific booking by ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sort order: 1=newest first (desc), 2=oldest first (asc)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                1,
+                                2
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get flight bookings (POST method)",
+                "description": "Retrieve flight bookings with optional filters using POST method (for admin with complex filters)",
+                "operationId": "getFlightBookingShowPost",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "sort": {
+                                        "description": "1=newest first, 2=oldest first",
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/detail": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get detailed flight booking by ID",
+                "description": "Get complete flight booking details including passengers and payments",
+                "operationId": "getFlightBookingDetail",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/confirm": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Confirm flight booking",
+                "description": "Update booking status from pending to confirmed. User confirms they want to proceed with payment.",
+                "operationId": "confirmFlightBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Booking confirmed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Booking confirmed successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "400": {
+                        "description": "Invalid status transition"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/cancel": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Cancel flight booking",
+                "description": "Cancel booking (soft delete). Updates status to 'canceled' and sets soft_delete flag.",
+                "operationId": "cancelFlightBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "cancellation_reason": {
+                                        "type": "string",
+                                        "example": "Customer requested cancellation"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Booking canceled successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Booking canceled successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "400": {
+                        "description": "Cannot cancel issued ticket"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/flight-booking/history/{id_customer}": {
             "get": {
                 "tags": [
                     "Flight Booking"
                 ],
-                "summary": "Get booking history for a specific customer",
-                "operationId": "getBookingHistory",
+                "summary": "Get booking history for specific customer",
+                "description": "Retrieve all flight bookings for a customer, ordered by creation date",
+                "operationId": "getFlightBookingHistory",
                 "parameters": [
                     {
                         "name": "id_customer",
                         "in": "path",
+                        "description": "Customer ID",
                         "required": true,
                         "schema": {
                             "type": "integer"
@@ -9014,10 +9333,32 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Data Not Found"
+                        "description": "No booking history found"
+                    },
+                    "500": {
+                        "description": "Server Error"
                     }
                 }
             }
@@ -9027,11 +9368,33 @@
                 "tags": [
                     "Flight Booking"
                 ],
-                "summary": "Check and update expired flight bookings",
-                "operationId": "checkExpiredFlightBooking",
+                "summary": "Check and update expired flight bookings (Cron Job)",
+                "description": "Automatically update pending bookings to expired if payment deadline has passed. Should be run periodically via cron.",
+                "operationId": "checkExpiredFlightBookings",
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "5 bookings expired."
+                                        },
+                                        "expired_count": {
+                                            "type": "integer",
+                                            "example": 5
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "500": {
                         "description": "Server Error"
@@ -9039,13 +9402,14 @@
                 }
             }
         },
-        "/flight-booking/payment-store": {
+        "/flight-payments/store": {
             "post": {
                 "tags": [
-                    "Flight Booking"
+                    "Flight Payment"
                 ],
-                "summary": "Store Flight Booking Payment",
-                "operationId": "4895593a7adba09c15c3852ac5194e81",
+                "summary": "Store flight booking payment",
+                "description": "Record payment for a flight booking. Automatically updates booking status to 'paid' and issues ticket.",
+                "operationId": "storeFlightPayment",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -9058,18 +9422,22 @@
                                 ],
                                 "properties": {
                                     "id_flight_booking": {
+                                        "description": "Booking ID to pay for",
                                         "type": "integer",
                                         "example": 2
                                     },
                                     "amount": {
+                                        "description": "Payment amount",
                                         "type": "number",
-                                        "example": 1500000
+                                        "example": 15000000
                                     },
                                     "payment_method": {
+                                        "description": "Payment method (e.g., midtrans_va, credit_card, bank_transfer)",
                                         "type": "string",
                                         "example": "midtrans_va"
                                     },
                                     "transaction_id": {
+                                        "description": "External payment transaction ID",
                                         "type": "string",
                                         "example": "TRX-MIDTRANS-998877"
                                     }
@@ -9081,45 +9449,159 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Payment recorded successfully"
+                        "description": "Payment recorded successfully and ticket issued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Payment recorded and Ticket Issued!"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id_flight_payment": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "id_flight_booking": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "amount": {
+                                                    "type": "number",
+                                                    "example": 15000000
+                                                },
+                                                "payment_method": {
+                                                    "type": "string",
+                                                    "example": "midtrans_va"
+                                                },
+                                                "transaction_id": {
+                                                    "type": "string",
+                                                    "example": "TRX-MIDTRANS-998877"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "success"
+                                                },
+                                                "ticket_number": {
+                                                    "description": "Generated ticket number",
+                                                    "type": "string",
+                                                    "example": "ETKT-NXZDPTSKQN8E"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "400": {
-                        "description": "Bad Request"
+                        "description": "Bad Request - Invalid booking or payment data"
+                    },
+                    "404": {
+                        "description": "Booking not found"
                     },
                     "500": {
-                        "description": "Internal Server Error"
+                        "description": "Server Error"
                     }
                 }
             }
         },
-        "/flight-booking/show": {
-            "get": {
+        "/flight-payments/show": {
+            "post": {
                 "tags": [
-                    "Flight Booking"
+                    "Flight Payment"
                 ],
-                "summary": "Get detailed flight booking(s)",
-                "operationId": "getFlightBookingShow",
-                "parameters": [
-                    {
-                        "name": "id_customer",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
-                        }
-                    },
-                    {
-                        "name": "id_flight_booking",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "integer"
+                "summary": "Show flight payment history",
+                "description": "Retrieve payment history for flight bookings. Can filter by booking ID or customer ID.",
+                "operationId": "showFlightPayments",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "description": "Filter by specific booking ID",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "id_customer": {
+                                        "description": "Filter by customer ID (via booking relationship)",
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
                         }
                     }
-                ],
+                },
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id_flight_payment": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "id_flight_booking": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "amount": {
+                                                        "type": "number",
+                                                        "example": 15000000
+                                                    },
+                                                    "payment_method": {
+                                                        "type": "string",
+                                                        "example": "midtrans_va"
+                                                    },
+                                                    "transaction_id": {
+                                                        "type": "string",
+                                                        "example": "TRANS-ID-889900"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "example": "success"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "example": "2026-02-03T08:09:51.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No payment records found"
+                    },
+                    "500": {
+                        "description": "Server Error"
                     }
                 }
             }
@@ -15466,5 +15948,15 @@
                 "scheme": "bearer"
             }
         }
-    }
+    },
+    "tags": [
+        {
+            "name": "Flight Booking",
+            "description": "API Endpoints for Flight Booking Management"
+        },
+        {
+            "name": "Flight Payment",
+            "description": "API Endpoints for Flight Payment Management"
+        }
+    ]
 }

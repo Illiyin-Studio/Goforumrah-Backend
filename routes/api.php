@@ -458,7 +458,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     });
 
     // ============================================================
-    // FLIGHT PAYMENT GROUP (Separated like Hotel)
+    // FLIGHT PAYMENT GROUP
     // ============================================================
     Route::prefix('flight-payments')->group(function () {
     
