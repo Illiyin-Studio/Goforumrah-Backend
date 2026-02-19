@@ -270,7 +270,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/search-by-name', [HotelController::class, 'searchByName'])->name('hotel--search-by-name');
     Route::post('/hotel/price-calculation', [HotelController::class, 'priceCalculation'])->name('hotel--price-calculation');
 
-    Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store˚∑');
+    Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
     Route::post('/hotel-layout/store-v2', [HotelLayoutController::class, 'storeV2'])->name('hotel-layout--store-v2');
     Route::post('/hotel-layout/store-v3', [HotelLayoutController::class, 'storeV3'])->name('hotel-layout--store-v3');
     Route::post('/hotel-layout/show', [HotelLayoutController::class, 'show'])->name('hotel-layout--show');
