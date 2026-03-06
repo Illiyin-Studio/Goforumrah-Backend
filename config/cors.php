@@ -19,7 +19,11 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['http://localhost:3000'],
+    'allowed_origins' => [
+    'http://localhost:3000',
+    'http://localhost:3001',
+    'https://sena-multiperforated-disreputably.ngrok-free.dev'
+],
 
     'allowed_origins_patterns' => [],
 

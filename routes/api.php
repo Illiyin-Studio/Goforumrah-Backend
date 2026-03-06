@@ -83,6 +83,8 @@ use App\Http\Controllers\WithdrawController;
 
 
 Route::post('/admin/login', [AdminController::class, 'login'])->name('admin--login');
+Route::post('/admin/store', [AdminController::class, 'store']);
+Route::get('/admin/verify', [AdminController::class, 'verifyAdmin']);
 Route::post('admin-email/contact-us', [AdminEmailController::class, 'contactUs']);
 
 Route::post('/hotel-business/store', [HotelBusinessController::class, 'store'])->name('hotel-business--store');
@@ -268,6 +270,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/hotel/detailForAdmin', [HotelController::class, 'detailForAdmin'])->name('hotel--detail-for-admin');
     Route::post('/hotel/import', [HotelController::class, 'import'])->name('hotel--import');
     Route::post('/hotel/search-by-name', [HotelController::class, 'searchByName'])->name('hotel--search-by-name');
+    Route::post('/hotel/update-profile-icon/{id}', [HotelController::class, 'updateProfileIcon'])->name('hotel--update-profile-icon');
     Route::post('/hotel/price-calculation', [HotelController::class, 'priceCalculation'])->name('hotel--price-calculation');
 
     Route::post('/hotel-layout/store', [HotelLayoutController::class, 'store'])->name('hotel-layout--store');
@@ -424,35 +427,27 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     // ============================================================
     Route::prefix('flight-booking')->group(function () {
     
-    // CREATE/UPDATE BOOKING
     Route::post('/store', [FlightBookingController::class, 'store'])
         ->name('flight-booking.store');
     
-    // VIEW BOOKING (Support GET & POST untuk backward compatibility)
     Route::match(['GET', 'POST'], '/show', [FlightBookingController::class, 'show'])
         ->name('flight-booking.show');
     
-    // DETAIL BOOKING (Single booking detail)
     Route::post('/detail', [FlightBookingController::class, 'detail'])
         ->name('flight-booking.detail');
     
-    // UPDATE STATUS TO CONFIRMED
     Route::post('/confirm', [FlightBookingController::class, 'confirm'])
         ->name('flight-booking.confirm');
     
-    // CANCEL BOOKING (Soft Delete)
     Route::post('/cancel', [FlightBookingController::class, 'cancel'])
         ->name('flight-booking.cancel');
     
-    // GET BOOKING HISTORY (Per Customer)
     Route::get('/history/{id_customer}', [FlightBookingController::class, 'history'])
         ->name('flight-booking.history');
     
-    // CHECK EXPIRED BOOKINGS (Cron Job)
     Route::get('/check-expired', [FlightBookingController::class, 'checkExpiredBookings'])
         ->name('flight-booking.check-expired');
     
-    // CRON ALIAS (Backward compatibility)
     Route::get('/cron-check', [FlightBookingController::class, 'checkExpiredBookings'])
         ->name('flight-booking.cron');
     });
@@ -462,11 +457,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     // ============================================================
     Route::prefix('flight-payments')->group(function () {
     
-    // STORE PAYMENT
     Route::post('/store', [FlightPaymentController::class, 'store'])
         ->name('flight-payments.store');
-    
-    // SHOW PAYMENT HISTORY
+
     Route::post('/show', [FlightPaymentController::class, 'show'])
         ->name('flight-payments.show');
     });     

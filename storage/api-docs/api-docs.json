@@ -10,7 +10,7 @@
     },
     "servers": [
         {
-            "url": "http://127.0.0.1:8000/api",
+            "url": "https://sena-multiperforated-disreputably.ngrok-free.dev/api",
             "description": "API Server"
         }
     ],
@@ -9094,10 +9094,6 @@
                                         "type": "integer",
                                         "example": 1
                                     },
-                                    "id_flight_booking": {
-                                        "type": "integer",
-                                        "example": 1
-                                    },
                                     "sort": {
                                         "description": "1=newest first, 2=oldest first",
                                         "type": "integer",
@@ -12104,6 +12100,81 @@
                         "description": "Server Error"
                     }
                 }
+            }
+        },
+        "/api/hotel/update-profile-icon/{id}": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Update Profile Icon Hotel",
+                "description": "Mengunggah dan memperbarui foto profil utama hotel. Hanya bisa dilakukan oleh pemilik hotel.",
+                "operationId": "updateProfileIcon",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID Hotel yang akan diupdate fotonya",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "profile_icon": {
+                                        "description": "File gambar (jpg, jpeg, png, webp)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Update berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profile icon updated successfully"
+                                        },
+                                        "url": {
+                                            "type": "string",
+                                            "example": "https://ngrok.../storage/hotel_profile_icon/123.jpg"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized access"
+                    },
+                    "404": {
+                        "description": "Hotel not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/hotel/status": {

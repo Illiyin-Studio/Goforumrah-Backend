@@ -12,8 +12,6 @@ class VerifyCsrfToken extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        'api/flight-booking/payment-store', // Pastikan ada prefix 'api/' kalau di api.php
-        'api/flight-booking/*',
-        //
-    ];
+    'api/*', // Ini akan membebaskan semua route yang diawali /api/ dari pengecekan CSRF
+];
 }

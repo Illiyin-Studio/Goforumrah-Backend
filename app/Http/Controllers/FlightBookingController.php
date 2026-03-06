@@ -202,7 +202,6 @@ class FlightBookingController extends Controller
      *         @OA\JsonContent(
      *             type="object",
      *             @OA\Property(property="id_customer", type="integer", example=1),
-     *             @OA\Property(property="id_flight_booking", type="integer", example=1),
      *             @OA\Property(property="sort", type="integer", example=1, description="1=newest first, 2=oldest first")
      *         )
      *     ),

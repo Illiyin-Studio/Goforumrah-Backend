@@ -33,6 +33,10 @@ class FlightBooking extends Model
         'soft_delete'
     ];
 
+    protected $hidden = [
+        'id_flight_booking',
+    ];
+
     protected $casts = [
         'departure_time' => 'datetime',
         'arrival_time' => 'datetime',
