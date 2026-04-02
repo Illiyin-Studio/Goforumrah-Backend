@@ -10,11 +10,7 @@
     },
     "servers": [
         {
-<<<<<<< Updated upstream
-            "url": "http://127.0.0.1:8000/api",
-=======
-            "url": "https://agnes-nonfireproof-nondefectively.ngrok-free.dev/api",
->>>>>>> Stashed changes
+            "url": "https://sena-multiperforated-disreputably.ngrok-free.dev/api",
             "description": "API Server"
         }
     ],
@@ -1865,7 +1861,7 @@
                 "description": "Returns admin hotel booking data",
                 "operationId": "adminHotelBookingData",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>\n                 - complete : status =(status 6) or ( reservation_status = 2) <br>\n                 - remove <b>status</b> and <b>filter</b> to show all hotel booking data",
+                    "description": "<b>Note:</b><br>\r\n                 - filter (1 = today, 2 = weekly, 3 = monthly, 4 = current year)<br>\r\n                 - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)<br>\r\n                 - complete : status =(status 6) or ( reservation_status = 2) <br>\r\n                 - remove <b>status</b> and <b>filter</b> to show all hotel booking data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -1963,7 +1959,7 @@
                 "description": "Returns admin Hotel booking Update status",
                 "operationId": "adminHotelBookingUpdateStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                 - id_hotel_booking is required <br>\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>\n                 - <b>note = </b> admin note for booking suspend status <br>\n                 - soft_delete ( 1 = delete ) <br>\n                 - remove <b>status</b> to delete booking <br>\n                 - remove <b>soft_delete</b> to update status booking",
+                    "description": "<b>Note:</b><br>\r\n                 - id_hotel_booking is required <br>\r\n                 - - status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled, 5 = suspend, 6 = completed )<br>\r\n                 - <b>note = </b> admin note for booking suspend status <br>\r\n                 - soft_delete ( 1 = delete ) <br>\r\n                 - remove <b>status</b> to delete booking <br>\r\n                 - remove <b>soft_delete</b> to update status booking",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -6995,185 +6991,6 @@
                 }
             }
         },
-        "/car/show": {
-            "post": {
-                "tags": [
-                    "Car"
-                ],
-                "summary": "Show list of cars for customer",
-                "description": "Returns car data with filters by city, region, brand, and price range",
-                "operationId": "showCar",
-                "requestBody": {
-                    "description": "<b>Note:</b><br>\r\n     *              - Remove the object or fill with null value if the filter is not used <br>\r\n     *              - price_range format: '100-1000' <br>\r\n     *              - sort (1: Recommended, 2: lowest_price, 3: highest_price) default = 1 <br>\r\n     *              - show_per_page default = 10",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "city": {
-                                        "type": "string",
-                                        "example": "Makkah"
-                                    },
-                                    "region": {
-                                        "type": "string",
-                                        "example": "Saudi Arabia"
-                                    },
-                                    "car_brand": {
-                                        "type": "string",
-                                        "example": "Toyota"
-                                    },
-                                    "price_range": {
-                                        "type": "string",
-                                        "example": "100-1000"
-                                    },
-                                    "sort": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "show_per_page": {
-                                        "type": "integer",
-                                        "example": "10"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/car/detail": {
-            "post": {
-                "tags": [
-                    "Car"
-                ],
-                "summary": "Show detail of a car fleet",
-                "description": "Returns car fleet detail with photos, facilities, and business info",
-                "operationId": "detailCar",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "id_car_business_fleet": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/car/filters/city": {
-            "post": {
-                "tags": [
-                    "Car"
-                ],
-                "summary": "Get list of available cities for car",
-                "description": "Returns distinct cities from car_business_location",
-                "operationId": "filterCarCity",
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/car/filters/region": {
-            "post": {
-                "tags": [
-                    "Car"
-                ],
-                "summary": "Get list of available regions for car",
-                "description": "Returns distinct regions from car_business_location",
-                "operationId": "filterCarRegion",
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/car/filters/brand": {
-            "post": {
-                "tags": [
-                    "Car"
-                ],
-                "summary": "Get list of available car brands",
-                "description": "Returns distinct car brands from car_business_fleet",
-                "operationId": "filterCarBrand",
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
         "/cities/autocomplete": {
             "post": {
                 "tags": [
@@ -9046,26 +8863,117 @@
                     "Flight Booking"
                 ],
                 "summary": "Store or update flight booking",
-                "description": "Returns flight booking data",
+                "description": "Create new flight booking or update existing one. Remove id_flight_booking for new booking.",
                 "operationId": "storeFlightBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_flight_booking object for create new data Flight Booking\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>",
+                    "description": "Flight booking data. Remove id_flight_booking for new booking. id_customer is required for new data.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
                                     "id_flight_booking": {
+                                        "description": "Optional - Only for update",
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     },
                                     "id_customer": {
+                                        "description": "Required for new booking",
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     },
                                     "mfref": {
                                         "type": "string",
                                         "example": "mfref_mystifly"
+                                    },
+                                    "airline_name": {
+                                        "type": "string",
+                                        "example": "Garuda Indonesia"
+                                    },
+                                    "flight_number": {
+                                        "type": "string",
+                                        "example": "GA-980"
+                                    },
+                                    "origin": {
+                                        "type": "string",
+                                        "example": "CGK"
+                                    },
+                                    "destination": {
+                                        "type": "string",
+                                        "example": "JED"
+                                    },
+                                    "departure_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-05-10 10:00:00"
+                                    },
+                                    "arrival_time": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2026-05-10 16:00:00"
+                                    },
+                                    "total_price": {
+                                        "type": "number",
+                                        "format": "decimal",
+                                        "example": 15000000
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "example": "IDR"
+                                    },
+                                    "contact_fullname": {
+                                        "type": "string",
+                                        "example": "Ahmad Fauzi"
+                                    },
+                                    "contact_email": {
+                                        "type": "string",
+                                        "example": "ahmad.fauzi@example.com"
+                                    },
+                                    "contact_phone": {
+                                        "type": "string",
+                                        "example": "081234567890"
+                                    },
+                                    "passengers": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "title": {
+                                                    "type": "string",
+                                                    "example": "Mr"
+                                                },
+                                                "firstname": {
+                                                    "type": "string",
+                                                    "example": "Ahmad"
+                                                },
+                                                "lastname": {
+                                                    "type": "string",
+                                                    "example": "Fauzi"
+                                                },
+                                                "identity_number": {
+                                                    "type": "string",
+                                                    "example": "317101234567890"
+                                                },
+                                                "nationality": {
+                                                    "type": "string",
+                                                    "example": "ID"
+                                                },
+                                                "date_of_birth": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "1990-05-15"
+                                                },
+                                                "passport_expiry": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2030-10-20"
+                                                },
+                                                "passenger_type": {
+                                                    "type": "string",
+                                                    "example": "adult"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
                                     }
                                 },
                                 "type": "object"
@@ -9075,7 +8983,27 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Data saved successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "400": {
                         "description": "Bad Request"
@@ -9090,15 +9018,73 @@
             }
         },
         "/flight-booking/show": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get flight bookings (GET method)",
+                "description": "Retrieve flight bookings with optional filters using GET method",
+                "operationId": "getFlightBookingShowGet",
+                "parameters": [
+                    {
+                        "name": "id_customer",
+                        "in": "query",
+                        "description": "Filter by customer ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "id_flight_booking",
+                        "in": "query",
+                        "description": "Get specific booking by ID",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Sort order: 1=newest first (desc), 2=oldest first (asc)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                1,
+                                2
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            },
             "post": {
                 "tags": [
                     "Flight Booking"
                 ],
-                "summary": "Show flight booking",
-                "description": "Returns flight booking data",
-                "operationId": "showFlightBooking",
+                "summary": "Get flight bookings (POST method)",
+                "description": "Retrieve flight bookings with optional filters using POST method (for admin with complex filters)",
+                "operationId": "getFlightBookingShowPost",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer.\r\n                <br> - Remove id_customer to retrieve all flight bookings.\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1",
                     "required": false,
                     "content": {
                         "application/json": {
@@ -9106,11 +9092,12 @@
                                 "properties": {
                                     "id_customer": {
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     },
                                     "sort": {
+                                        "description": "1=newest first, 2=oldest first",
                                         "type": "integer",
-                                        "example": "1"
+                                        "example": 1
                                     }
                                 },
                                 "type": "object"
@@ -9120,13 +9107,494 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Successful Operation"
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/detail": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get detailed flight booking by ID",
+                "description": "Get complete flight booking details including passengers and payments",
+                "operationId": "getFlightBookingDetail",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/confirm": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Confirm flight booking",
+                "description": "Update booking status from pending to confirmed. User confirms they want to proceed with payment.",
+                "operationId": "confirmFlightBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Booking confirmed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Booking confirmed successfully"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
                     },
                     "400": {
-                        "description": "Bad Request"
+                        "description": "Invalid status transition"
                     },
-                    "401": {
-                        "description": "Unauthorized"
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/cancel": {
+            "post": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Cancel flight booking",
+                "description": "Cancel booking (soft delete). Updates status to 'canceled' and sets soft_delete flag.",
+                "operationId": "cancelFlightBooking",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "cancellation_reason": {
+                                        "type": "string",
+                                        "example": "Customer requested cancellation"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Booking canceled successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Booking canceled successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "400": {
+                        "description": "Cannot cancel issued ticket"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/history/{id_customer}": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Get booking history for specific customer",
+                "description": "Retrieve all flight bookings for a customer, ordered by creation date",
+                "operationId": "getFlightBookingHistory",
+                "parameters": [
+                    {
+                        "name": "id_customer",
+                        "in": "path",
+                        "description": "Customer ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No booking history found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-booking/check-expired": {
+            "get": {
+                "tags": [
+                    "Flight Booking"
+                ],
+                "summary": "Check and update expired flight bookings (Cron Job)",
+                "description": "Automatically update pending bookings to expired if payment deadline has passed. Should be run periodically via cron.",
+                "operationId": "checkExpiredFlightBookings",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "5 bookings expired."
+                                        },
+                                        "expired_count": {
+                                            "type": "integer",
+                                            "example": 5
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-payments/store": {
+            "post": {
+                "tags": [
+                    "Flight Payment"
+                ],
+                "summary": "Store flight booking payment",
+                "description": "Record payment for a flight booking. Automatically updates booking status to 'paid' and issues ticket.",
+                "operationId": "storeFlightPayment",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "id_flight_booking",
+                                    "amount",
+                                    "payment_method"
+                                ],
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "description": "Booking ID to pay for",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "amount": {
+                                        "description": "Payment amount",
+                                        "type": "number",
+                                        "example": 15000000
+                                    },
+                                    "payment_method": {
+                                        "description": "Payment method (e.g., midtrans_va, credit_card, bank_transfer)",
+                                        "type": "string",
+                                        "example": "midtrans_va"
+                                    },
+                                    "transaction_id": {
+                                        "description": "External payment transaction ID",
+                                        "type": "string",
+                                        "example": "TRX-MIDTRANS-998877"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Payment recorded successfully and ticket issued",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Payment recorded and Ticket Issued!"
+                                        },
+                                        "data": {
+                                            "properties": {
+                                                "id_flight_payment": {
+                                                    "type": "integer",
+                                                    "example": 3
+                                                },
+                                                "id_flight_booking": {
+                                                    "type": "integer",
+                                                    "example": 2
+                                                },
+                                                "amount": {
+                                                    "type": "number",
+                                                    "example": 15000000
+                                                },
+                                                "payment_method": {
+                                                    "type": "string",
+                                                    "example": "midtrans_va"
+                                                },
+                                                "transaction_id": {
+                                                    "type": "string",
+                                                    "example": "TRX-MIDTRANS-998877"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "success"
+                                                },
+                                                "ticket_number": {
+                                                    "description": "Generated ticket number",
+                                                    "type": "string",
+                                                    "example": "ETKT-NXZDPTSKQN8E"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request - Invalid booking or payment data"
+                    },
+                    "404": {
+                        "description": "Booking not found"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/flight-payments/show": {
+            "post": {
+                "tags": [
+                    "Flight Payment"
+                ],
+                "summary": "Show flight payment history",
+                "description": "Retrieve payment history for flight bookings. Can filter by booking ID or customer ID.",
+                "operationId": "showFlightPayments",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_flight_booking": {
+                                        "description": "Filter by specific booking ID",
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "id_customer": {
+                                        "description": "Filter by customer ID (via booking relationship)",
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id_flight_payment": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "id_flight_booking": {
+                                                        "type": "integer",
+                                                        "example": 2
+                                                    },
+                                                    "amount": {
+                                                        "type": "number",
+                                                        "example": 15000000
+                                                    },
+                                                    "payment_method": {
+                                                        "type": "string",
+                                                        "example": "midtrans_va"
+                                                    },
+                                                    "transaction_id": {
+                                                        "type": "string",
+                                                        "example": "TRANS-ID-889900"
+                                                    },
+                                                    "status": {
+                                                        "type": "string",
+                                                        "example": "success"
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "example": "2026-02-03T08:09:51.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No payment records found"
                     },
                     "500": {
                         "description": "Server Error"
@@ -10037,7 +10505,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "storeHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\n                    <br> - special_request is <b>array datatype</b>",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - id_customer is get from Customer Account <b>(required for new data)</b>\r\n                    <br> - id_hotel is get from Hotel <b>(required for new data)</b>\r\n                    <br> - id_hotel_layout is get from Hotel Layout <b>(required for new data)</b>\r\n                    <br> - special_request is <b>array datatype</b>",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10219,7 +10687,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "showHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\n                <br> - Remove id_customer to retrieve all booking hotels\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)\n                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
+                    "description": "<b>Note:</b><br> - Fill id_customer to retrieve based on id_customer\r\n                <br> - Remove id_customer to retrieve all booking hotels\r\n                <br> - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)\r\n                <br> - Sort (1 = Newest, 2 = Oldest) default: 1\r\n                <br> - reservation_status (0 = Need confirmation, 1 = Checked In, 2 = Checked Out, 3 = Rejected)\r\n                <br> - checkout ( 1 = already checkout ) or deleted if not needed",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -10268,7 +10736,7 @@
                 "description": "Returns hotel booking data",
                 "operationId": "detailHotelBooking",
                 "requestBody": {
-                    "description": "<b>Note:</b><br>\n                - id_hotel_booking is get from Hotel Booking <br>\n                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
+                    "description": "<b>Note:</b><br>\r\n                - id_hotel_booking is get from Hotel Booking <br>\r\n                - Status (0 = need to fill out the payment form, 1 = Waiting creditcard verification, 2 = Confirmed, 3 = Rejected, 4 = Cancelled)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11529,7 +11997,7 @@
                 "description": "Returns hotel data",
                 "operationId": "storeHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\n                    <br> - Fill in the id_hotel object for update data Hotel\n                    <br> - Empty object if you don't want to change data\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\n                    <br> - draft (0 = Active, 1 = Drafted)\n                    <br> - featured_status (0 = unfeatured, 1 = featured)\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_hotel object for create new data Hotel <b>or</b>\r\n                    <br> - Fill in the id_hotel object for update data Hotel\r\n                    <br> - Empty object if you don't want to change data\r\n                    <br> - id_hotel_business is get from Hotel Business Account <b>(required for new data)</b>\r\n                    <br> - id_hotel_category is get from Hotel Category <b>(required for new data)</b>\r\n                    <br> - type_hotel (1 = One Hotel, 2 = Multiple Hotel)\r\n                    <br> - multiple_hotel (0 = No, 1 = Yes) for <b>''do you own multiple hotels?''</b>\r\n                    <br> - draft (0 = Active, 1 = Drafted)\r\n                    <br> - featured_status (0 = unfeatured, 1 = featured)\r\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11634,6 +12102,81 @@
                 }
             }
         },
+        "/api/hotel/update-profile-icon/{id}": {
+            "post": {
+                "tags": [
+                    "Hotel"
+                ],
+                "summary": "Update Profile Icon Hotel",
+                "description": "Mengunggah dan memperbarui foto profil utama hotel. Hanya bisa dilakukan oleh pemilik hotel.",
+                "operationId": "updateProfileIcon",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID Hotel yang akan diupdate fotonya",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "profile_icon": {
+                                        "description": "File gambar (jpg, jpeg, png, webp)",
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Update berhasil",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "success"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Profile icon updated successfully"
+                                        },
+                                        "url": {
+                                            "type": "string",
+                                            "example": "https://ngrok.../storage/hotel_profile_icon/123.jpg"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized access"
+                    },
+                    "404": {
+                        "description": "Hotel not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/hotel/status": {
             "post": {
                 "tags": [
@@ -11688,7 +12231,7 @@
                 "description": "Returns hotel property data",
                 "operationId": "showHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - benefits is <b>array datatype</b>\n                    <br> - room_facilities is <b>array datatype</b>\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\n                    <br> - limit is for set limit retrive data",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - benefits is <b>array datatype</b>\r\n                    <br> - room_facilities is <b>array datatype</b>\r\n                    <br> - sort (1: Recommended, 2: lowest_price, 3: highest_price, 4: rating, 5: hotel_star) default = 1\r\n                    <br> - limit is for set limit retrive data",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -11857,7 +12400,7 @@
                 "description": "Returns hotel data",
                 "operationId": "showByStatusHotel",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\r\n                    <br> - status (1 = Getting Access (Pending), 2 = Getting Online (Approved), 3 = Rejected)\r\n                    <br> - limit for limit retrieve data (fill with -1 for unlimited retrieve data)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -15464,5 +16007,27 @@
                 }
             }
         }
-    }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Gunakan token hasil login admin di sini",
+                "name": "Token Based Backup",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Flight Booking",
+            "description": "API Endpoints for Flight Booking Management"
+        },
+        {
+            "name": "Flight Payment",
+            "description": "API Endpoints for Flight Payment Management"
+        }
+    ]
 }

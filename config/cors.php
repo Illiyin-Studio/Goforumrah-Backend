@@ -19,16 +19,7 @@ return [
 
     'allowed_methods' => ['*'],
 
-<<<<<<< Updated upstream
     'allowed_origins' => ['*'],
-=======
-    'allowed_origins' => [
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'https://agnes-nonfireproof-nondefectively.ngrok-free.dev',
-    'https://goforumrah.vercel.app',
-],
->>>>>>> Stashed changes
 
     'allowed_origins_patterns' => [],
 
@@ -38,6 +29,6 @@ return [
 
     'max_age' => 0,
 
-    'supports_credentials' => false,
+    'supports_credentials' => true,
 
 ];

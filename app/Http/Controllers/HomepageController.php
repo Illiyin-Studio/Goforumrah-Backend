@@ -195,12 +195,11 @@ class HomepageController extends Controller
 
       $value['accommodations'] = $accommodations;
 
-      // if($value->icon) {
-      //     $url_photo = $value->icon && strpos($value->icon, 'http') === 0
-      //     ? $value->icon
-      //     : ($value->icon !== null ? Storage::disk('public')->url($value->icon) : null);
-      //     $value['icon'] = $url_photo;
-      // }
+      if ($value->icon) {
+        $value['icon'] = strpos($value->icon, 'http') === 0
+          ? $value->icon
+          : Storage::disk('public')->url($value->icon);
+      }
     }
 
     return ResultHelpers::success($data, 200, true);
@@ -251,15 +250,11 @@ class HomepageController extends Controller
           'star_rating',
           'street_address',
           'street_address2',
+          'profile_icon',
         ])
         ->get();
 
       foreach ($hotels as $key_hotels => $value_hotels) {
-        $hotel_photo = HotelPhoto::where('id_hotel', $value_hotels->id_hotel)
-          ->where('soft_delete', 0)
-          ->select('photo')
-          ->first();
-
         $hotel_layout = HotelLayout::where('id_hotel', $value_hotels->id_hotel)
           ->where('soft_delete', 0)
           ->orderBy('price', 'ASC')
@@ -287,8 +282,24 @@ class HomepageController extends Controller
           }
         } else $value_hotels['price_per_night'] = 0;
 
-        if ($hotel_photo !== null) $value_hotels['hotel_photo'] = $hotel_photo->photo;
-        else $value_hotels['hotel_photo'] = null;
+        // Cek profile_icon dari tabel hotel dulu (support http URL & storage path)
+        if ($value_hotels->profile_icon) {
+          $value_hotels['hotel_photo'] = strpos($value_hotels->profile_icon, 'http') === 0
+            ? $value_hotels->profile_icon
+            : Storage::disk('public')->url($value_hotels->profile_icon);
+        } else {
+          // Fallback ke tabel hotel_photos jika profile_icon kosong
+          $hotel_photo = HotelPhoto::where('id_hotel', $value_hotels->id_hotel)
+            ->where('soft_delete', 0)
+            ->select('photo')
+            ->first();
+          $value_hotels['hotel_photo'] = $hotel_photo
+            ? (strpos($hotel_photo->photo, 'http') === 0
+                ? $hotel_photo->photo
+                : Storage::disk('public')->url($hotel_photo->photo))
+            : null;
+        }
+        unset($value_hotels['profile_icon']);
       }
 
       $value['hotels'] = $hotels;

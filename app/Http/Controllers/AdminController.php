@@ -93,11 +93,20 @@ class AdminController extends Controller
             $data = new Admin();
         }
 
-        $email && $data->email = $email;
-        $username && $data->username = $username;
-        $password && $password = Hash::make($password);
-        $password && $data->password = $password;
-        $soft_delete != null && $data->soft_delete = $soft_delete;
+        // Simpan email dan username jika ada inputnya
+        if ($email) $data->email = $email;
+        if ($username) $data->username = $username;
+
+        // Proses password: Hanya di-hash jika ada password baru yang diinput
+        if ($password) {
+            $data->password = Hash::make($password);
+        }
+
+        // Simpan status soft_delete jika tidak null
+        if ($soft_delete !== null) {
+            $data->soft_delete = $soft_delete;
+        }
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -143,58 +152,56 @@ class AdminController extends Controller
      * )
      */
     public function login(Request $request)
-    {
-        $requestData = $request->only([
+{
+    $emailInput = $request->input('email');
+    $password = $request->input('password');
+
+    $data = Admin::where(function($query) use ($emailInput) {
+            $query->where('email', $emailInput)
+                  ->orWhere('username', $emailInput);
+        })
+        ->where('soft_delete', 0) 
+        ->select([
+            'id_admin as id',
+            'username',
             'email',
             'password',
-            'useragent_info',
-            'device_info',
-            'location_info',
-        ]);
+        ])
+        ->first();
 
-        $email = $requestData['email'] ?? null;
-        $password = $requestData['password'] ?? null;
-        $useragent_info = $requestData['useragent_info'] ?? null;
-        $device_info = $requestData['device_info'] ?? null;
-        $location_info = $requestData['location_info'] ?? null;
-
-        $data = Admin::where('email', $email)
-            ->orWhere('username', $email)
-            ->select([
-                'id_admin as id',
-                'username',
-                'email',
-                'password',
-            ])
-            ->first();
-
-        if (!$data) return ResultHelpers::errors('Data not found.', 400, false);
-
-        $decrypt = Hash::check($password, $data->password);
-        if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
-
-        $str_token = Str::random(100);
-        $expired = Carbon::now()->endOfDay();
-
-        $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "admin-".$data->id;
-        $auth_token->token = $str_token;
-        $auth_token->expired = $expired;
-        $useragent_info && $auth_token->useragent_info = $useragent_info;
-        $device_info && $auth_token->device_info = $device_info;
-        $location_info && $auth_token->location_info = $location_info;
-        $auth_token->online = 1;
-        $auth_token->save();
-
-        $data['token'] = $str_token;
-        unset($data['password']);
-
-        AuthenticationToken::where('user_auth', 'api')
-            ->where('expired', '<=', $expired->copy()->subDays(3))
-            ->forceDelete();
-
-        return ResultHelpers::success($data, 200, true);
+    if (!$data) {
+        return ResultHelpers::errors('Akun tidak ditemukan atau tidak aktif.', 404, false);
     }
+
+    if (!Hash::check($password, $data->password)) {
+        return ResultHelpers::errors('Password yang Anda masukkan salah.', 401, false);
+    }
+
+    $str_token = Str::random(100);
+    $expired = Carbon::now()->endOfDay();
+
+    $auth_token = new AuthenticationToken();
+    $auth_token->user_auth = "admin-" . $data->id;
+    $auth_token->token = $str_token;
+    $auth_token->expired = $expired;
+    
+    $auth_token->useragent_info = $request->input('useragent_info');
+    $auth_token->device_info = $request->input('device_info');
+    $auth_token->location_info = $request->input('location_info');
+    
+    $auth_token->online = 1;
+    $auth_token->save();
+
+    $result = $data->toArray();
+    $result['token'] = $str_token;
+    unset($result['password']); 
+
+    AuthenticationToken::where('user_auth', "admin-" . $data->id)
+        ->where('expired', '<', Carbon::now())
+        ->delete();
+
+    return ResultHelpers::success($result, 200, true);
+}
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -227,10 +234,11 @@ class AdminController extends Controller
      *      )
      * )
      */
-    public function sendEmail(Request $request) {
+        public function sendEmail(Request $request)
+    {
         require base_path("vendor/autoload.php");
-        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
- 
+        $mail = new PHPMailer(true);
+
         try {
             $mail->SMTPDebug = 0;
             $mail->isSMTP();
@@ -240,29 +248,80 @@ class AdminController extends Controller
             $mail->Password = env('MAIL_PASSWORD');       
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
             $mail->Port = env('MAIL_PORT');                          
- 
+        
             $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-            $mail->addAddress('solikinikilos1@gmail.com');
-            $mail->addCC('solikinikilos1@gmail.com');
-            $mail->addBCC('solikinikilos1@gmail.com');
- 
+
+            // ✅ ambil email dari request
+            $email = $request->input('email');
+            if (!$email) {
+                return ResultHelpers::errors('Email is required.', 400, false);
+            }
+
+            // ✅ pastikan admin ada
+            $admin = Admin::where('email', $email)->first();
+            if (!$admin) {
+                return ResultHelpers::errors('Admin not found.', 404, false);
+            }
+
+            $mail->addAddress($email);
+            $mail->addCC($email);
+            $mail->addBCC($email);
+        
             $mail->isHTML(true);               
- 
             $mail->Subject = 'GoforUmrah Mailer';
 
-            
-            $customerUrl =  env("CUSTOMER_URL");
-            $emailTemplate = EmailTemplateHelpers::EmailVerify("$customerUrl/verif-account?type=admin&email=$email&code=$code_verification", 'Activate your account', 'Before you sign in, need to verify your identity. Enter the following code on the sign-in page or click the button below.', 'verify');
-            $mail->Body = "$emailTemplate";
- 
-            // $mail->AltBody = plain text version of email body;
- 
-            if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-            else  return ResultHelpers::success('Email has been sent.', 200, true);
- 
+            // ✅ generate verification code
+            $code_verification = Str::random(40);
+
+            // ✅ SIMPAN KE DATABASE (INI YANG HILANG)
+            $admin->verification_code = $code_verification;
+            $admin->email_verified_at = null;
+            $admin->save();
+
+            // ✅ URL verify (PASTIKAN KE API, BUKAN PAGE FE)
+            $appUrl = env("APP_URL");
+
+            $emailTemplate = EmailTemplateHelpers::EmailVerify(
+                "$appUrl/api/admin/verify?email=$email&code=$code_verification",
+                'Activate your account',
+                'Before you sign in, need to verify your identity. Click the button below.',
+                'verify'
+            );
+
+            $mail->Body = $emailTemplate;
+        
+            if (!$mail->send()) {
+                return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+            }
+
+            return ResultHelpers::success('Email has been sent.', 200, true);
+        
         } catch (Exception $e) {
-            return ResultHelpers::errors($e, 400, false);
-            return ResultHelpers::errors('Message could not be sent.', 400, false);
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
+    }
+
+    public function verifyAdmin(Request $request)
+    {
+        $email = $request->query('email');
+        $code  = $request->query('code');
+
+        if (!$email || !$code) {
+            return ResultHelpers::errors('Invalid verification data.', 400, false);
+        }
+
+        $admin = Admin::where('email', $email)
+            ->where('verification_code', $code)
+            ->first();
+
+        if (!$admin) {
+            return ResultHelpers::errors('Verification link invalid or expired.', 400, false);
+        }
+
+        $admin->email_verified_at = now();
+        $admin->verification_code = null;
+        $admin->save();
+
+        return ResultHelpers::success('Admin account verified.', 200, true);
     }
 }

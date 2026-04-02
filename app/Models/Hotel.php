@@ -11,6 +11,7 @@ class Hotel extends Model
 {
     protected $table = 'hotel';
     protected $primaryKey = 'id_hotel';
+    protected $appends = ['profile_icon'];
     protected $fillable = [
         'id_hotel', 'id_hotel_business', 'id_hotel_category', 'type_hotel', 'property_name', 'profile_icon',
         'description', 'star_rating', 'contact_name', 'phone', 'alternative_phone', 'multiple_hotel', 'street_address',
@@ -59,17 +60,17 @@ class Hotel extends Model
     }
 
     protected function ProfileIcon(): Attribute
-    {
-        if (property_exists((object)$this->attributes, 'profile_icon')) {
-            if ($this->attributes['profile_icon']) {
-                return Attribute::make(
-                    get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
-                );
-            } else return Attribute::make(
-                get: fn ($value) => null,
-            );
-        } else return Attribute::make(
-            get: fn ($value) => null,
-        );
-    }
+{
+    return Attribute::make(
+        get: function ($value) {
+            if (!$value) return "https://picsum.photos/400/300?random=1";
+
+            if (Storage::disk('public')->exists($value)) {
+                return Storage::disk('public')->url($value);
+            }
+
+            return "https://picsum.photos/seed/" . $this->id_hotel . "/400/300";
+        },
+    );
+}
 }

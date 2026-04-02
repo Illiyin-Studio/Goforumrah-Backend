@@ -165,6 +165,86 @@ class HotelController extends Controller
   }
 
 
+  /**
+     * @OA\Post(
+     * path="/api/hotel/update-profile-icon/{id}",
+     * summary="Update Profile Icon Hotel",
+     * description="Mengunggah dan memperbarui foto profil utama hotel. Hanya bisa dilakukan oleh pemilik hotel.",
+     * operationId="updateProfileIcon",
+     * tags={"Hotel"},
+     * security={{"bearerAuth":{}}},
+     * @OA\Parameter(
+     * name="id",
+     * in="path",
+     * description="ID Hotel yang akan diupdate fotonya",
+     * required=true,
+     * @OA\Schema(type="integer")
+     * ),
+     * @OA\RequestBody(
+     * required=true,
+     * @OA\MediaType(
+     * mediaType="multipart/form-data",
+     * @OA\Schema(
+     * @OA\Property(
+     * property="profile_icon",
+     * description="File gambar (jpg, jpeg, png, webp)",
+     * type="string",
+     * format="binary"
+     * )
+     * )
+     * )
+     * ),
+     * @OA\Response(
+     * response=200,
+     * description="Update berhasil",
+     * @OA\JsonContent(
+     * @OA\Property(property="status", type="string", example="success"),
+     * @OA\Property(property="message", type="string", example="Profile icon updated successfully"),
+     * @OA\Property(property="url", type="string", example="https://ngrok.../storage/hotel_profile_icon/123.jpg")
+     * )
+     * ),
+     * @OA\Response(response=403, description="Unauthorized access"),
+     * @OA\Response(response=404, description="Hotel not found")
+     * )
+     */
+    public function updateProfileIcon(Request $request, $id)
+    {
+        $request->validate([
+            'profile_icon' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
+        $hotel = \App\Models\Hotel::where('id_hotel', $id)
+            ->where('id_hotel_business', auth()->user()->id)
+            ->first();
+
+        if (!$hotel) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Unauthorized. Anda bukan pemilik hotel ini atau hotel tidak ditemukan.'
+            ], 403);
+        }
+
+        if ($request->hasFile('profile_icon')) {
+            if ($hotel->getRawOriginal('profile_icon')) {
+                \Storage::disk('public')->delete($hotel->getRawOriginal('profile_icon'));
+            }
+
+            $file = $request->file('profile_icon');
+            $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $path = $file->storeAs('hotel_profile_icon', $filename, 'public');
+
+            $hotel->update(['profile_icon' => $path]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Profile icon updated successfully',
+                'url' => $hotel->profile_icon
+            ], 200);
+        }
+
+        return response()->json(['status' => 'error', 'message' => 'No file uploaded'], 400);
+    }
+
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
   /**
@@ -572,33 +652,33 @@ class HotelController extends Controller
    *      )
    * )
    */
-  public function listProperty(Request $request)
-  {
-    $requestData = $request->only([
-      'id_hotel_business',
-    ]);
+    public function listProperty(Request $request)
+    {
+      $requestData = $request->only([
+        'id_hotel_business',
+      ]);
 
-    $id_hotel_business = $requestData['id_hotel_business'] ?? null;
+      $id_hotel_business = $requestData['id_hotel_business'] ?? null;
 
-    $data = Hotel::where('soft_delete', 0)
-      ->where('id_hotel_business', $id_hotel_business)
-      ->select([
-        'hotel.id_hotel',
-        'hotel.property_name',
-        'hotel.description',
-        'hotel.star_rating',
-        'hotel.street_address',
-        'hotel.country',
-        'hotel.city',
-        'hotel.postcode',
-        'hotel.viewed',
-      ])
-      ->with('HotelPhoto')
-      ->orderBy('id_hotel', 'DESC')
-      ->get();
+      $data = Hotel::where('soft_delete', 0)
+        ->where('id_hotel_business', $id_hotel_business)
+        ->select([
+          'hotel.id_hotel',
+          'hotel.property_name',
+          'hotel.description',
+          'hotel.star_rating',
+          'hotel.street_address',
+          'hotel.country',
+          'hotel.city',
+          'hotel.postcode',
+          'hotel.viewed',
+        ])
+        ->with('HotelPhoto')
+        ->orderBy('id_hotel', 'DESC')
+        ->get();
 
-    return ResultHelpers::success($data, 200, true);
-  }
+      return ResultHelpers::success($data, 200, true);
+    }
 
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
