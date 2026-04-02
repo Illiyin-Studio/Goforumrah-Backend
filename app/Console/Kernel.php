@@ -14,9 +14,10 @@ class Kernel extends ConsoleKernel
      * @return void
      */
     protected function schedule(Schedule $schedule)
-    {
-        // $schedule->command('inspire')->hourly();
-    }
+{
+    // Memanggil fungsi check-expired setiap menit
+    $schedule->call('App\Http\Controllers\FlightBookingController@checkExpiredBookings')->everyMinute();
+}
 
     /**
      * Register the commands for the application.
