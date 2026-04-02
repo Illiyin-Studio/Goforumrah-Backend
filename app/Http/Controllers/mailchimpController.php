@@ -38,8 +38,8 @@ class mailchimpController extends Controller
         $mailchimp = new \MailchimpMarketing\ApiClient();
 
         $mailchimp->setConfig([
-            'apiKey' => 'c725edfaf7ddb6eff9f991be115f3c89-us21',
-            'server' => 'us21'
+        'apiKey' => env('MAILCHIMP_API_KEY'),
+        'server' => env('MAILCHIMP_SERVER')
         ]);
 
         $response = $mailchimp->ping->get();
@@ -102,11 +102,11 @@ class mailchimpController extends Controller
 
         $mailchimp = new \MailchimpMarketing\ApiClient();
         $mailchimp->setConfig([
-            'apiKey' => '628d29b17089d716ef6e3b16288a70d3-us21',
-            'server' => 'us21'
+        'apiKey' => env('MAILCHIMP_API_KEY'),
+        'server' => env('MAILCHIMP_SERVER')
         ]);
 
-        $list_id = "93f3644cfa";
+        $list_id = env('MAILCHIMP_LIST_ID');
 
         $subscriber_hash = md5(strtolower($email));
 
