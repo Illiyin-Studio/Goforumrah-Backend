@@ -10,7 +10,11 @@
     },
     "servers": [
         {
+<<<<<<< Updated upstream
             "url": "http://127.0.0.1:8000/api",
+=======
+            "url": "https://agnes-nonfireproof-nondefectively.ngrok-free.dev/api",
+>>>>>>> Stashed changes
             "description": "API Server"
         }
     ],
@@ -6984,6 +6988,185 @@
                     },
                     "401": {
                         "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car/show": {
+            "post": {
+                "tags": [
+                    "Car"
+                ],
+                "summary": "Show list of cars for customer",
+                "description": "Returns car data with filters by city, region, brand, and price range",
+                "operationId": "showCar",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\r\n     *              - Remove the object or fill with null value if the filter is not used <br>\r\n     *              - price_range format: '100-1000' <br>\r\n     *              - sort (1: Recommended, 2: lowest_price, 3: highest_price) default = 1 <br>\r\n     *              - show_per_page default = 10",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Makkah"
+                                    },
+                                    "region": {
+                                        "type": "string",
+                                        "example": "Saudi Arabia"
+                                    },
+                                    "car_brand": {
+                                        "type": "string",
+                                        "example": "Toyota"
+                                    },
+                                    "price_range": {
+                                        "type": "string",
+                                        "example": "100-1000"
+                                    },
+                                    "sort": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "show_per_page": {
+                                        "type": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car/detail": {
+            "post": {
+                "tags": [
+                    "Car"
+                ],
+                "summary": "Show detail of a car fleet",
+                "description": "Returns car fleet detail with photos, facilities, and business info",
+                "operationId": "detailCar",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_car_business_fleet": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car/filters/city": {
+            "post": {
+                "tags": [
+                    "Car"
+                ],
+                "summary": "Get list of available cities for car",
+                "description": "Returns distinct cities from car_business_location",
+                "operationId": "filterCarCity",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car/filters/region": {
+            "post": {
+                "tags": [
+                    "Car"
+                ],
+                "summary": "Get list of available regions for car",
+                "description": "Returns distinct regions from car_business_location",
+                "operationId": "filterCarRegion",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/car/filters/brand": {
+            "post": {
+                "tags": [
+                    "Car"
+                ],
+                "summary": "Get list of available car brands",
+                "description": "Returns distinct car brands from car_business_fleet",
+                "operationId": "filterCarBrand",
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
                     },
                     "500": {
                         "description": "Server Error"
