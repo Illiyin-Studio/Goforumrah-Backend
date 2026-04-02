@@ -121,6 +121,23 @@ class HotelBookingController extends Controller
         $special_request = $requestData['special_request'] ?? null;
         $note = $requestData['note'] ?? null;
 
+        // Validate checkin & checkout — reject if contains 'undefined' or invalid date format
+        if ($checkin && (str_contains($checkin, 'undefined') || !strtotime($checkin))) {
+            return ResultHelpers::errors(
+                'checkin date is invalid. Received: "' . $checkin . '". Expected format: "YYYY-MM-DD" or "YYYY-MM-DD HH:MM:SS". Please ensure the time value is not undefined before sending.',
+                400,
+                false
+            );
+        }
+
+        if ($checkout && (str_contains($checkout, 'undefined') || !strtotime($checkout))) {
+            return ResultHelpers::errors(
+                'checkout date is invalid. Received: "' . $checkout . '". Expected format: "YYYY-MM-DD" or "YYYY-MM-DD HH:MM:SS". Please ensure the time value is not undefined before sending.',
+                400,
+                false
+            );
+        }
+
         if ($id_hotel_booking != null) {
             $data = HotelBooking::find($id_hotel_booking);
             if (!$data) return ResultHelpers::errors('Data not found.', 400, false);

@@ -28,4 +28,9 @@ class CarBusinessFleet extends Model
     {
         return $this->hasOne(CarBusinessCompanyDetails::class, 'id_car_business', 'id_car_business');
     }
+
+    public function Facilities()
+{
+    return $this->hasMany(CarBusinessFleetFacilities::class, 'id_car_business_fleet')->where('soft_delete', 0);
+}
 }
