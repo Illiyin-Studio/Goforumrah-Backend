@@ -208,6 +208,13 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/agent/linked-devices/status-online', [AgentLinkedDevicesController::class, 'statusOnline'])->name('agent-linked-devices--status-online');
     Route::post('/agent/linked-devices/status-offline', [AgentLinkedDevicesController::class, 'statusOffline'])->name('agent-linked-devices--status-offline');
 
+    
+    Route::post('/car/show', [App\Http\Controllers\CarController::class, 'show']);
+    Route::post('/car/detail', [App\Http\Controllers\CarController::class, 'detail']);
+    Route::post('/car/filters/city', [App\Http\Controllers\CarController::class, 'filtersCity']);
+    Route::post('/car/filters/region', [App\Http\Controllers\CarController::class, 'filtersRegion']);
+    Route::post('/car/filters/brand', [App\Http\Controllers\CarController::class, 'filtersBrand']);
+
     Route::post('/car-business/details/store', [CarBusinessController::class, 'detailsStore'])->name('car-business--details-store');
     Route::post('/car-business/details/show', [CarBusinessController::class, 'detailsShow'])->name('car-business--details-show');
     Route::post('/car-business/location/store', [CarBusinessController::class, 'locationStore'])->name('car-business--location-store');
