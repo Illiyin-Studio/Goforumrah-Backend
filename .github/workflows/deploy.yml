@@ -1,0 +1,43 @@
+name: Pack & Deploy Umarah API
+
+on:
+  push:
+    branches:
+      - staging
+      - production
+
+jobs:
+  packndeploy_laravel:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Execute Pack & Deploy
+        env:
+          UMARAH_API_INSTANCE_KEY: ${{ secrets.UMARAH_API_INSTANCE_KEY }}
+        run: |
+          # 1. Load environment file sesuai nama branch (.staging.env / .production.env)
+          source .${GITHUB_REF_NAME}.env
+
+          # 2. Setup SSH Agent dan tambahkan Private Key
+          eval $(ssh-agent -s)
+          ssh-add <(echo "$UMARAH_API_INSTANCE_KEY")
+
+          # 3. Jalankan alur deployment (Optimized dengan BatchMode & tanpa apt update)
+          echo "Creating ZIP file for $ZIP_FILE..."
+          zip -r $ZIP_FILE *
+          ls -lah
+
+          sftp -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'yes | sudo unzip '"$ZIP_FILE"' -d '"$UMARAH_API_DEPLOY_TEMP"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rsync -av '"$UMARAH_API_DEPLOY_TEMP $UMARAH_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'cd '"$UMARAH_API_DEPLOY_DIR"' && sudo $(which php8.1) $(which composer) install && yes | $(which php8.1) artisan migrate && $(which php8.1) artisan config:clear'
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chown -R '"$UMARAH_API_INSTANCE_OWNED"' '"$UMARAH_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 755 '"$UMARAH_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 777 '"$UMARAH_API_STORAGE_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo chmod -R 777 '"$UMARAH_API_BOOTSTRTAP_CACHE_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rm -rf '"$UMARAH_API_DEPLOY_TEMP"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $UMARAH_API_INSTANCE_USER@$UMARAH_API_INSTANCE_HOST 'sudo rm -f '"$ZIP_FILE"
+          rm -f $ZIP_FILE
